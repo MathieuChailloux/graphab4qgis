@@ -232,6 +232,13 @@ class UseGraphabProject:
         # try to load the source.tif file
         path_to_sourcetif = os.path.join(path_to_directory, "source.tif")
         self.stringToRaster(path_to_sourcetif)
+        
+        # try to load the patches.shp file
+        path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
+        self.stringToVector(path_to_patchesshp)
+        
+        
+        # A VENIR : implémenter xmltopython2.py pour avoir un objet projet et le parcourir afin de set tous les linkset et données
 
     #--------------------------------------------------------------------------
 
