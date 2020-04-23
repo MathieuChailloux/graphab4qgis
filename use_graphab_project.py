@@ -43,6 +43,8 @@ from .resources import *
 from .use_graphab_project_dockwidget import UseGraphabProjectDockWidget
 import os.path
 
+# Module to convert graphab xml file to python object
+from .xmlToPython import convertXmlToPy
 
 class UseGraphabProject:
     """QGIS Plugin Implementation."""
@@ -238,7 +240,13 @@ class UseGraphabProject:
         self.stringToVector(path_to_patchesshp)
         
         
-        # A VENIR : implémenter xmltopython2.py pour avoir un objet projet et le parcourir afin de set tous les linkset et données
+        # creation of an python object named 'project' using my lib 'xmlToPython'
+        project = convertXmlToPy(filename)
+        # get all graphab linksets and add them in qgis layer
+        for linkset in project.costLinks:
+            linksetFile = linkset.name+"-links.shp"
+            path_to_linkset = os.path.join(path_to_directory, linksetFile)
+            self.setLinkset(path_to_linkset)
 
     #--------------------------------------------------------------------------
 
@@ -292,6 +300,26 @@ class UseGraphabProject:
         # Check if string is provided
 
         fileInfo = QFileInfo(vector)
+        path = fileInfo.filePath()
+        baseName = fileInfo.baseName()
+
+        layer = QgsVectorLayer(path, baseName)
+        QgsProject.instance().addMapLayer(layer)
+
+        if layer.isValid() is True:
+            print ("Layer was loaded successfully!")
+
+        else:
+            print ("Unable to read basename and file path - Your string is probably invalid")
+
+    #--------------------------------------------------------------------------
+    
+    def setLinkset(self, linkset):
+        # Check if string is provided
+        # add linkset as a layer
+        # A VENIR : AJOUTER LES DONNEES CSV POUR CHAQUE LINKSET
+
+        fileInfo = QFileInfo(linkset)
         path = fileInfo.filePath()
         baseName = fileInfo.baseName()
 
