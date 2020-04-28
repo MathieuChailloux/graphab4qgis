@@ -33,7 +33,8 @@ from qgis.core import (
     QgsRasterLayer,
     QgsSingleBandGrayRenderer,
     QgsRasterBandStats,
-    QgsContrastEnhancement
+    QgsContrastEnhancement,
+    QgsVectorLayerJoinInfo
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -228,29 +229,36 @@ class UseGraphabProject:
         self.dockwidget, "Select graphab project","", '*.xml')
         self.dockwidget.lineEdit.setText(filename)
         
+        # creation of a python object named 'project' using my lib 'xmlToPython'
+        project = convertXmlToPy(filename)
+        
+        # creation of a layers group with the name of the Graphab project
+        root = QgsProject.instance().layerTreeRoot()
+        projectGroup = root.addGroup(project.name)
+        
         # get the path to the directory of the project
         path_to_directory = os.path.dirname(filename)
         
-        # try to load the source.tif file
+        # try to load the source.tif file in 'projectGroup' layers group
         path_to_sourcetif = os.path.join(path_to_directory, "source.tif")
-        self.stringToRaster(path_to_sourcetif)
+        self.stringToRaster(path_to_sourcetif, projectGroup)
         
-        # try to load the patches.shp file
+        # try to load the patches.shp file in 'projectGroup' layers group
         path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
-        self.stringToVector(path_to_patchesshp)
+        self.stringToVector(path_to_patchesshp, projectGroup)
         
-        
-        # creation of an python object named 'project' using my lib 'xmlToPython'
-        project = convertXmlToPy(filename)
-        # get all graphab linksets and add them in qgis layer
+        # get all graphab linksets and add them in qgis layers group 'Linksets' with for each a new layers group
+        linksetsGroup = projectGroup.insertGroup(0, 'Linksets')
         for linkset in project.costLinks:
-            linksetFile = linkset.name+"-links.shp"
-            path_to_linkset = os.path.join(path_to_directory, linksetFile)
-            self.setLinkset(path_to_linkset)
+            linksetFile = linkset.name+"-links"
+            path_to_linkset = os.path.join(path_to_directory, linksetFile+".shp")
+            csv_path = os.path.join(path_to_directory, linksetFile+".csv")
+            linksetGroup = linksetsGroup.addGroup(linkset.name)
+            self.setLinkset(path_to_linkset, csv_path, linksetGroup)
 
     #--------------------------------------------------------------------------
 
-    def stringToRaster(self, raster):
+    def stringToRaster(self, raster, group):
         # Check if string is provided
 
         fileInfo = QFileInfo(raster)
@@ -258,12 +266,13 @@ class UseGraphabProject:
         baseName = fileInfo.baseName()
 
         layer = QgsRasterLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer)
+        QgsProject.instance().addMapLayer(layer, False)
+        group.insertLayer(0, layer)
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
             # change color of layer that was add
-            layer = self.iface.activeLayer()
+            # layer = self.iface.activeLayer()
             myGrayRenderer = QgsSingleBandGrayRenderer(layer.dataProvider(), 1)
             layer.setRenderer(myGrayRenderer)
             
@@ -296,7 +305,7 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def stringToVector(self, vector):
+    def stringToVector(self, vector, group):
         # Check if string is provided
 
         fileInfo = QFileInfo(vector)
@@ -304,7 +313,8 @@ class UseGraphabProject:
         baseName = fileInfo.baseName()
 
         layer = QgsVectorLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer)
+        QgsProject.instance().addMapLayer(layer, False)
+        group.insertLayer(0, layer)
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
@@ -314,7 +324,7 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def setLinkset(self, linkset):
+    def setLinkset(self, linkset, csv_path, group):
         # Check if string is provided
         # add linkset as a layer
         # A VENIR : AJOUTER LES DONNEES CSV POUR CHAQUE LINKSET
@@ -323,12 +333,33 @@ class UseGraphabProject:
         path = fileInfo.filePath()
         baseName = fileInfo.baseName()
 
-        layer = QgsVectorLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer)
+        layer = QgsVectorLayer(path, baseName, "ogr")
+        QgsProject.instance().addMapLayer(layer, False)
+        group.insertLayer(0, layer)
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
-
+            csv_uri = 'file:///' + csv_path + '?delimiter=,'            
+            infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
+            
+            if infoLyr.isValid() is True:
+                print ("Csv file was loaded successfully!")
+                group.addLayer(infoLyr)
+                
+                joinObject = QgsVectorLayerJoinInfo()                
+                
+                joinObject.setJoinFieldName('Id')
+                joinObject.setTargetFieldName('Id')
+                
+                joinObject.setJoinLayerId(infoLyr.id())
+                joinObject.setUsingMemoryCache(True)
+                joinObject.setJoinLayer(infoLyr)
+                
+                layer.addJoin(joinObject)
+                
+            else:
+                print ("Unable to read basename and file path - Your string is probably invalid")
+            
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
 
