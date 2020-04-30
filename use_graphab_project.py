@@ -25,7 +25,7 @@
 import os # This is is needed in the pyqgis console also
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
-from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtGui import QIcon, QColor
 from qgis.PyQt.QtWidgets import QAction, QFileDialog
 from qgis.core import (
     QgsProject,
@@ -34,7 +34,8 @@ from qgis.core import (
     QgsSingleBandGrayRenderer,
     QgsRasterBandStats,
     QgsContrastEnhancement,
-    QgsVectorLayerJoinInfo
+    QgsVectorLayerJoinInfo,
+    QgsFillSymbol
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -227,6 +228,11 @@ class UseGraphabProject:
         # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
         filename, _filter = QFileDialog.getOpenFileName(
         self.dockwidget, "Select graphab project","", '*.xml')
+        
+        # when you close the window but you haven't select a file
+        if filename is None or filename == '':
+            return
+        
         self.dockwidget.lineEdit.setText(filename)
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
@@ -243,9 +249,13 @@ class UseGraphabProject:
         path_to_sourcetif = os.path.join(path_to_directory, "source.tif")
         self.stringToRaster(path_to_sourcetif, projectGroup)
         
-        # try to load the patches.shp file in 'projectGroup' layers group
+        # try to load the patches.shp file in 'projectGroup' layers group and the patches.csv file if it exists
         path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
-        self.stringToVector(path_to_patchesshp, projectGroup)
+        path_to_patchescsv = os.path.join(path_to_directory, "patches.csv")
+        if os.path.isfile(path_to_patchescsv):
+            self.setPatches(path_to_patchesshp, projectGroup, path_to_patchescsv)
+        else:
+            self.setPatches(path_to_patchesshp, projectGroup)
         
         # get all graphab linksets and add them in qgis layers group 'Linksets' with for each a new layers group
         linksetsGroup = projectGroup.insertGroup(0, 'Linksets')
@@ -305,7 +315,7 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def stringToVector(self, vector, group):
+    def setPatches(self, vector, group, csv_path = None):
         # Check if string is provided
 
         fileInfo = QFileInfo(vector)
@@ -318,6 +328,38 @@ class UseGraphabProject:
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
+            for field in layer.fields():
+                print(field.name(), field.type())
+                
+            # create a new symbol
+            symbol = QgsFillSymbol.createSimple({'line_style': 'dash', 'color': 'green'})
+             
+            # apply symbol to layer renderer
+            layer.renderer().setSymbol(symbol)
+             
+            # repaint the layer
+            layer.triggerRepaint()
+            
+            if csv_path is not None:
+                csv_uri = 'file:///' + csv_path + '?delimiter=,'            
+                infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
+                
+                if infoLyr.isValid() is True:
+                    print ("Csv file was loaded successfully!")
+                    for field in infoLyr.fields():
+                        print(field.name(), field.type())
+                    QgsProject.instance().addMapLayer(infoLyr, False)
+                    group.addLayer(infoLyr)
+                    
+                    joinObject = QgsVectorLayerJoinInfo()         
+                    
+                    joinObject.setJoinLayerId(infoLyr.id())
+                    joinObject.setJoinFieldName('Id')
+                    joinObject.setTargetFieldName('Id')
+                    joinObject.setUsingMemoryCache(True)
+                    joinObject.setJoinLayer(infoLyr)
+                    
+                    layer.addJoin(joinObject)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -339,23 +381,28 @@ class UseGraphabProject:
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
+            for field in layer.fields():
+                print(field.name(), field.type())
+            
             csv_uri = 'file:///' + csv_path + '?delimiter=,'            
             infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
             
             if infoLyr.isValid() is True:
                 print ("Csv file was loaded successfully!")
+                for field in infoLyr.fields():
+                    print(field.name(), field.type())
+                QgsProject.instance().addMapLayer(infoLyr, False)
                 group.addLayer(infoLyr)
                 
-                joinObject = QgsVectorLayerJoinInfo()                
+                # joinObject = QgsVectorLayerJoinInfo()         
                 
-                joinObject.setJoinFieldName('Id')
-                joinObject.setTargetFieldName('Id')
+                # joinObject.setJoinLayerId(infoLyr.id())
+                # joinObject.setJoinFieldName('ID1-ID2')
+                # joinObject.setTargetFieldName('Id')
+                # joinObject.setUsingMemoryCache(True)
+                # joinObject.setJoinLayer(infoLyr)
                 
-                joinObject.setJoinLayerId(infoLyr.id())
-                joinObject.setUsingMemoryCache(True)
-                joinObject.setJoinLayer(infoLyr)
-                
-                layer.addJoin(joinObject)
+                # layer.addJoin(joinObject)
                 
             else:
                 print ("Unable to read basename and file path - Your string is probably invalid")
