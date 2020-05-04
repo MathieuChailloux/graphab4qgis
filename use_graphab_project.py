@@ -266,6 +266,20 @@ class UseGraphabProject:
             csv_path = os.path.join(path_to_directory, linksetFile+".csv")
             linksetGroup = linksetsGroup.addGroup(linkset.name)
             self.setLinkset(path_to_linkset, csv_path, linksetGroup, linkset.type)
+            
+        # get all graphab graph and add them in qgis layers group 'Graphs' with for each a new layers group
+        graphsGroup = projectGroup.insertGroup(0, 'Graphs')
+        for graph in project.graphs:
+            path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
+            csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
+            path_to_graph = os.path.join(path_to_directory, graph.name+".shp")
+            graphGroup = graphsGroup.addGroup(graph.name)
+            if os.path.isfile(path_to_graph):
+                self.setGraph(path_to_graph, path_to_linkset, graphGroup, graph.costLink.type)
+            else:
+                path_to_graph = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
+                self.setGraph(path_to_graph, path_to_linkset, csv_path, graphGroup, graph.costLink.type)
+            
 
     #--------------------------------------------------------------------------
 
@@ -314,6 +328,30 @@ class UseGraphabProject:
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
 
+    #--------------------------------------------------------------------------
+    
+    def setGraph(self, graph, linkset, csv_path, group, _type):
+        # Check if string is provided
+
+        fileInfo = QFileInfo(graph)
+        path = fileInfo.filePath()
+        baseName = fileInfo.baseName()
+
+        layer = QgsVectorLayer(path, baseName)
+        QgsProject.instance().addMapLayer(layer, False)
+        group.insertLayer(0, layer)
+
+        if layer.isValid() is True:
+            print ("Layer was loaded successfully!")
+            for field in layer.fields():
+                print(field.name(), field.type())
+            
+            self.setLinkset(linkset, csv_path, group, _type)
+
+        else:
+            print ("Unable to read basename and file path - Your string is probably invalid")
+            
+    
     #--------------------------------------------------------------------------
     
     def setPatches(self, vector, group, csv_path = None):
