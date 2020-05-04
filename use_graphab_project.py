@@ -35,7 +35,8 @@ from qgis.core import (
     QgsRasterBandStats,
     QgsContrastEnhancement,
     QgsVectorLayerJoinInfo,
-    QgsFillSymbol
+    QgsFillSymbol,
+    QgsLineSymbol
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -264,7 +265,7 @@ class UseGraphabProject:
             path_to_linkset = os.path.join(path_to_directory, linksetFile+".shp")
             csv_path = os.path.join(path_to_directory, linksetFile+".csv")
             linksetGroup = linksetsGroup.addGroup(linkset.name)
-            self.setLinkset(path_to_linkset, csv_path, linksetGroup)
+            self.setLinkset(path_to_linkset, csv_path, linksetGroup, linkset.type)
 
     #--------------------------------------------------------------------------
 
@@ -331,14 +332,7 @@ class UseGraphabProject:
             for field in layer.fields():
                 print(field.name(), field.type())
                 
-            # create a new symbol
-            symbol = QgsFillSymbol.createSimple({'line_style': 'dash', 'color': 'green'})
-             
-            # apply symbol to layer renderer
-            layer.renderer().setSymbol(symbol)
-             
-            # repaint the layer
-            layer.triggerRepaint()
+            self.colorizeFill(layer, '#65A252')
             
             if csv_path is not None:
                 csv_uri = 'file:///' + csv_path + '?delimiter=,'            
@@ -366,7 +360,7 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def setLinkset(self, linkset, csv_path, group):
+    def setLinkset(self, linkset, csv_path, group, _type):
         # Check if string is provided
         # add linkset as a layer
         # A VENIR : AJOUTER LES DONNEES CSV POUR CHAQUE LINKSET
@@ -383,6 +377,16 @@ class UseGraphabProject:
             print ("Layer was loaded successfully!")
             for field in layer.fields():
                 print(field.name(), field.type())
+                
+            # Set up of the color which depends of the type of the linkset
+            print(_type)
+            if(_type) == 1:
+                self.colorizeLine(layer, '#B8C45D')
+            elif(_type) == 2:
+                self.colorizeLine(layer, '#25372B')
+            else:
+                self.colorizeLine(layer, '#BCC3AC')
+                    
             
             csv_uri = 'file:///' + csv_path + '?delimiter=,'            
             infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
@@ -404,12 +408,44 @@ class UseGraphabProject:
                 
                 # layer.addJoin(joinObject)
                 
+                
+                
             else:
                 print ("Unable to read basename and file path - Your string is probably invalid")
             
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
 
+    #--------------------------------------------------------------------------
+    
+    def colorizeLine(self, layer, color):
+        # change color of the layer with the color asked
+        # this fonction works only with layer which represents lines
+        
+        # create a new symbol
+        symbol = QgsLineSymbol.createSimple({'line_style': 'solid', 'color': color})
+         
+        # apply symbol to layer renderer
+        layer.renderer().setSymbol(symbol)
+         
+        # repaint the layer
+        layer.triggerRepaint()
+    
+    #--------------------------------------------------------------------------
+    
+    def colorizeFill(self, layer, color):
+        # change color of the layer with the color asked
+        # this fonction works only with layer which represents things like circle or square
+        
+        # create a new symbol
+        symbol = QgsFillSymbol.createSimple({'line_style': 'solid', 'color': color})
+         
+        # apply symbol to layer renderer
+        layer.renderer().setSymbol(symbol)
+         
+        # repaint the layer
+        layer.triggerRepaint()
+    
     #--------------------------------------------------------------------------
 
     def run(self):
