@@ -510,6 +510,7 @@ class UseGraphabProject:
          
         # repaint the layer
         layer.triggerRepaint()
+        self.iface.layerTreeView().refreshLayerSymbology(layer.id())
     
     #--------------------------------------------------------------------------
     
@@ -525,6 +526,7 @@ class UseGraphabProject:
          
         # repaint the layer
         layer.triggerRepaint()
+        self.iface.layerTreeView().refreshLayerSymbology(layer.id())
     
     #--------------------------------------------------------------------------
 
