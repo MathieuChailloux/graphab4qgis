@@ -36,7 +36,9 @@ from qgis.core import (
     QgsContrastEnhancement,
     QgsVectorLayerJoinInfo,
     QgsFillSymbol,
-    QgsLineSymbol
+    QgsLineSymbol,
+    QgsMarkerSymbol,
+    QgsCentroidFillSymbolLayer
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -272,13 +274,11 @@ class UseGraphabProject:
         for graph in project.graphs:
             path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
             csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
-            path_to_graph = os.path.join(path_to_directory, graph.name+".shp")
             graphGroup = graphsGroup.addGroup(graph.name)
-            if os.path.isfile(path_to_graph):
-                self.setGraph(path_to_graph, path_to_linkset, graphGroup, graph.costLink.type)
+            if os.path.isfile(path_to_patchescsv):
+                self.setGraph(path_to_patchesshp, path_to_linkset, csv_path, graphGroup, graph.costLink.type, path_to_patchescsv)
             else:
-                path_to_graph = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
-                self.setGraph(path_to_graph, path_to_linkset, csv_path, graphGroup, graph.costLink.type)
+                self.setGraph(path_to_patchesshp, path_to_linkset, csv_path, graphGroup, graph.costLink.type)
             
 
     #--------------------------------------------------------------------------
@@ -330,10 +330,10 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def setGraph(self, graph, linkset, csv_path, group, _type):
+    def setGraph(self, patches, linkset, csv_path, group, _type, patches_csv = None):
         # Check if string is provided
 
-        fileInfo = QFileInfo(graph)
+        fileInfo = QFileInfo(patches)
         path = fileInfo.filePath()
         baseName = fileInfo.baseName()
 
@@ -347,10 +347,52 @@ class UseGraphabProject:
                 print(field.name(), field.type())
             
             self.setLinkset(linkset, csv_path, group, _type)
+            
+            self.transformToCentroid(layer)
+            
+            if csv_path is not None:
+                csv_uri = 'file:///' + csv_path + '?delimiter=,'            
+                infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
+                
+                if infoLyr.isValid() is True:
+                    print ("Csv file was loaded successfully!")
+                    for field in infoLyr.fields():
+                        print(field.name(), field.type())
+                    QgsProject.instance().addMapLayer(infoLyr, False)
+                    group.addLayer(infoLyr)
+                    
+                    joinObject = QgsVectorLayerJoinInfo()         
+                    
+                    joinObject.setJoinLayerId(infoLyr.id())
+                    joinObject.setJoinFieldName('Id')
+                    joinObject.setTargetFieldName('Id')
+                    joinObject.setUsingMemoryCache(True)
+                    joinObject.setJoinLayer(infoLyr)
+                    
+                    layer.addJoin(joinObject)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
             
+    
+    #--------------------------------------------------------------------------
+    
+    def transformToCentroid(self, layer):
+        # create a centroid fill symbol layer
+        new_symbol = QgsCentroidFillSymbolLayer.create({'color': 'red'})
+        print(dir(new_symbol))
+        
+        # get current symbol
+        single_symbol_renderer = layer.renderer()
+        symbol = single_symbol_renderer.symbol()
+        
+        # replace simple fill symbol by centroid fill
+        symbol.changeSymbolLayer(0, new_symbol)
+        symbol.setColor(QColor('#CBCBA7'))
+        
+        #Refresh
+        layer.triggerRepaint()
+        self.iface.layerTreeView().refreshLayerSymbology(layer.id())
     
     #--------------------------------------------------------------------------
     
