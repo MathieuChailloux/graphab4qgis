@@ -38,7 +38,10 @@ from qgis.core import (
     QgsFillSymbol,
     QgsLineSymbol,
     QgsMarkerSymbol,
-    QgsCentroidFillSymbolLayer
+    QgsCentroidFillSymbolLayer,
+    QgsExpression,
+    QgsExpressionContext,
+    QgsExpressionContextUtils
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -380,7 +383,6 @@ class UseGraphabProject:
     def transformToCentroid(self, layer):
         # create a centroid fill symbol layer
         new_symbol = QgsCentroidFillSymbolLayer.create({'color': 'red'})
-        print(dir(new_symbol))
         
         # get current symbol
         single_symbol_renderer = layer.renderer()
@@ -389,6 +391,16 @@ class UseGraphabProject:
         # replace simple fill symbol by centroid fill
         symbol.changeSymbolLayer(0, new_symbol)
         symbol.setColor(QColor('#CBCBA7'))
+        
+        expression = QgsExpression('sqrt("Capacity")')
+        context = QgsExpressionContext()
+        context.appendScopes(QgsExpressionContextUtils.globalProjectLayerScopes(layer))
+        
+        for f in layer.getFeatures():
+            context.setFeature(f)
+            print(expression.evaluate(context))
+            layer.updateFeature(f)
+            print(dir(f))
         
         #Refresh
         layer.triggerRepaint()
