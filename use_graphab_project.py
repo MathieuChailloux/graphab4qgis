@@ -37,11 +37,7 @@ from qgis.core import (
     QgsVectorLayerJoinInfo,
     QgsFillSymbol,
     QgsLineSymbol,
-    QgsMarkerSymbol,
-    QgsCentroidFillSymbolLayer,
-    QgsExpression,
-    QgsExpressionContext,
-    QgsExpressionContextUtils
+    QgsMarkerSymbol
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -351,7 +347,7 @@ class UseGraphabProject:
             
             self.setLinkset(linkset, csv_path, group, _type)
             
-            self.transformToCentroid(layer)
+            self.loadStyle(layer, 'stylePatches')
             
             if csv_path is not None:
                 csv_uri = 'file:///' + csv_path + '?delimiter=,'            
@@ -380,29 +376,11 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def transformToCentroid(self, layer):
-        # create a centroid fill symbol layer
-        new_symbol = QgsCentroidFillSymbolLayer.create({'color': 'red'})
+    def loadStyle(self, layer, styleName):
+        # load a style which saved in the "styles" dir
+        layer.loadNamedStyle(os.path.dirname(os.path.realpath(__file__))+'/styles/'+styleName+'.qml')
         
-        # get current symbol
-        single_symbol_renderer = layer.renderer()
-        symbol = single_symbol_renderer.symbol()
-        
-        # replace simple fill symbol by centroid fill
-        symbol.changeSymbolLayer(0, new_symbol)
-        symbol.setColor(QColor('#CBCBA7'))
-        
-        expression = QgsExpression('sqrt("Capacity")')
-        context = QgsExpressionContext()
-        context.appendScopes(QgsExpressionContextUtils.globalProjectLayerScopes(layer))
-        
-        for f in layer.getFeatures():
-            context.setFeature(f)
-            print(expression.evaluate(context))
-            layer.updateFeature(f)
-            print(dir(f))
-        
-        #Refresh
+        # refresh
         layer.triggerRepaint()
         self.iface.layerTreeView().refreshLayerSymbology(layer.id())
     
