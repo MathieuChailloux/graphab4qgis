@@ -36,8 +36,7 @@ from qgis.core import (
     QgsContrastEnhancement,
     QgsVectorLayerJoinInfo,
     QgsFillSymbol,
-    QgsLineSymbol,
-    QgsMarkerSymbol
+    QgsLineSymbol
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -83,7 +82,7 @@ class UseGraphabProject:
         self.actions = []
         self.menu = self.tr(u'&Use Graphab Project')
         # TODO: We are going to let the user set this up in a future iteration
-        self.toolbar = self.iface.addToolBar(u'UseGraphabProject')
+        self.toolbar = self.iface.addToolBar(u'GraphabToolBar')
         self.toolbar.setObjectName(u'UseGraphabProject')
 
         #print "** INITIALIZING UseGraphabProject"
@@ -171,6 +170,7 @@ class UseGraphabProject:
 
         if add_to_toolbar:
             self.toolbar.addAction(action)
+            # self.iface.addToolBarIcon(action)
 
         if add_to_menu:
             self.iface.addPluginToMenu(
@@ -249,7 +249,7 @@ class UseGraphabProject:
         
         # try to load the source.tif file in 'projectGroup' layers group
         path_to_sourcetif = os.path.join(path_to_directory, "source.tif")
-        self.stringToRaster(path_to_sourcetif, projectGroup)
+        self.setSource(path_to_sourcetif, projectGroup)
         
         # try to load the patches.shp file in 'projectGroup' layers group and the patches.csv file if it exists
         path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
@@ -282,7 +282,7 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
 
-    def stringToRaster(self, raster, group):
+    def setSource(self, raster, group):
         # Check if string is provided
 
         fileInfo = QFileInfo(raster)
