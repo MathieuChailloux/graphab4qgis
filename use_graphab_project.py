@@ -254,6 +254,7 @@ class UseGraphabProject:
         # try to load the patches.shp file in 'projectGroup' layers group and the patches.csv file if it exists
         path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
         path_to_patchescsv = os.path.join(path_to_directory, "patches.csv")
+        
         if os.path.isfile(path_to_patchescsv):
             self.setPatches(path_to_patchesshp, projectGroup, path_to_patchescsv)
         else:
@@ -274,6 +275,7 @@ class UseGraphabProject:
             path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
             csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
             graphGroup = graphsGroup.addGroup(graph.name)
+            
             if os.path.isfile(path_to_patchescsv):
                 self.setGraph(path_to_patchesshp, path_to_linkset, csv_path, graphGroup, graph.costLink.type, path_to_patchescsv)
             else:
@@ -329,6 +331,31 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
+    def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, group, layer):
+        csv_uri = 'file:///' + csv_file_path + '?delimiter=,'            
+        infoLyr = QgsVectorLayer(csv_uri, csv_file_name + ".csv file", "delimitedtext")
+        
+        if infoLyr.isValid() is True:
+            print ("Csv file was loaded successfully!")
+
+            QgsProject.instance().addMapLayer(infoLyr, False)
+            group.addLayer(infoLyr)
+            
+            joinObject = QgsVectorLayerJoinInfo()         
+            
+            joinObject.setJoinLayerId(infoLyr.id())
+            joinObject.setJoinFieldName(joinField)
+            joinObject.setTargetFieldName(targetField)
+            joinObject.setUsingMemoryCache(True)
+            joinObject.setJoinLayer(infoLyr)
+            
+            layer.addJoin(joinObject)
+        
+        else:
+            print ("Unable to read basename and file path - Your string is probably invalid")
+                    
+    #--------------------------------------------------------------------------
+    
     def setGraph(self, patches, linkset, csv_path, group, _type, patches_csv = None):
         # Check if string is provided
 
@@ -342,33 +369,13 @@ class UseGraphabProject:
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
-            for field in layer.fields():
-                print(field.name(), field.type())
             
             self.setLinkset(linkset, csv_path, group, _type)
             
             self.loadStyle(layer, 'stylePatches')
             
-            if csv_path is not None:
-                csv_uri = 'file:///' + csv_path + '?delimiter=,'            
-                infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
-                
-                if infoLyr.isValid() is True:
-                    print ("Csv file was loaded successfully!")
-                    for field in infoLyr.fields():
-                        print(field.name(), field.type())
-                    QgsProject.instance().addMapLayer(infoLyr, False)
-                    group.addLayer(infoLyr)
-                    
-                    joinObject = QgsVectorLayerJoinInfo()         
-                    
-                    joinObject.setJoinLayerId(infoLyr.id())
-                    joinObject.setJoinFieldName('Id')
-                    joinObject.setTargetFieldName('Id')
-                    joinObject.setUsingMemoryCache(True)
-                    joinObject.setJoinLayer(infoLyr)
-                    
-                    layer.addJoin(joinObject)
+            if patches_csv is not None:
+                self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -399,31 +406,11 @@ class UseGraphabProject:
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
-            for field in layer.fields():
-                print(field.name(), field.type())
                 
             self.colorizeFill(layer, '#65A252')
             
             if csv_path is not None:
-                csv_uri = 'file:///' + csv_path + '?delimiter=,'            
-                infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
-                
-                if infoLyr.isValid() is True:
-                    print ("Csv file was loaded successfully!")
-                    for field in infoLyr.fields():
-                        print(field.name(), field.type())
-                    QgsProject.instance().addMapLayer(infoLyr, False)
-                    group.addLayer(infoLyr)
-                    
-                    joinObject = QgsVectorLayerJoinInfo()         
-                    
-                    joinObject.setJoinLayerId(infoLyr.id())
-                    joinObject.setJoinFieldName('Id')
-                    joinObject.setTargetFieldName('Id')
-                    joinObject.setUsingMemoryCache(True)
-                    joinObject.setJoinLayer(infoLyr)
-                    
-                    layer.addJoin(joinObject)
+                self.joinCsvFile(csv_path, baseName, 'Id', 'Id', group, layer)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -445,11 +432,8 @@ class UseGraphabProject:
 
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
-            for field in layer.fields():
-                print(field.name(), field.type())
                 
             # Set up of the color which depends of the type of the linkset
-            print(_type)
             if(_type) == 1:
                 self.colorizeLine(layer, '#B8C45D')
             elif(_type) == 2:
@@ -457,31 +441,8 @@ class UseGraphabProject:
             else:
                 self.colorizeLine(layer, '#BCC3AC')
                     
-            
-            csv_uri = 'file:///' + csv_path + '?delimiter=,'            
-            infoLyr = QgsVectorLayer(csv_uri, baseName+".csv file", "delimitedtext")
-            
-            if infoLyr.isValid() is True:
-                print ("Csv file was loaded successfully!")
-                for field in infoLyr.fields():
-                    print(field.name(), field.type())
-                QgsProject.instance().addMapLayer(infoLyr, False)
-                group.addLayer(infoLyr)
-                
-                # joinObject = QgsVectorLayerJoinInfo()         
-                
-                # joinObject.setJoinLayerId(infoLyr.id())
-                # joinObject.setJoinFieldName('ID1-ID2')
-                # joinObject.setTargetFieldName('Id')
-                # joinObject.setUsingMemoryCache(True)
-                # joinObject.setJoinLayer(infoLyr)
-                
-                # layer.addJoin(joinObject)
-                
-                
-                
-            else:
-                print ("Unable to read basename and file path - Your string is probably invalid")
+            # TODO: Trouver moyen de lié 2 id sur 1 id
+            # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
             
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
