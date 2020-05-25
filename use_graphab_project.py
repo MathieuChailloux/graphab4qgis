@@ -502,6 +502,9 @@ class UseGraphabProject:
                 # Create the dockwidget (after translation) and keep reference
                 self.dockwidget = UseGraphabProjectDockWidget()
 
+            # connect to provide cleanup on closing of dockwidget
+            self.dockwidget.closingPlugin.connect(self.onClosePlugin)
+            
             # execute the plugin
             self.select_output_file()
             
