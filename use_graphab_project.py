@@ -325,6 +325,8 @@ class UseGraphabProject:
 
             layer.renderer().setContrastEnhancement(myEnhancement)
             layer.triggerRepaint()
+            
+            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -376,6 +378,8 @@ class UseGraphabProject:
             
             if patches_csv is not None:
                 self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
+                
+            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -443,6 +447,8 @@ class UseGraphabProject:
                     
             # TODO: Trouver moyen de lié 2 id sur 1 id
             # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
+            
+            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
             
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
