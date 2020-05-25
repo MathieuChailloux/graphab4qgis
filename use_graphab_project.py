@@ -502,12 +502,8 @@ class UseGraphabProject:
                 # Create the dockwidget (after translation) and keep reference
                 self.dockwidget = UseGraphabProjectDockWidget()
 
-            # connect to provide cleanup on closing of dockwidget
-            self.dockwidget.closingPlugin.connect(self.onClosePlugin)
-            self.dockwidget.lineEdit.clear()
-            self.dockwidget.pushButton.clicked.connect(self.select_output_file)
-
-            # show the dockwidget
-            # TODO: fix to allow choice of dock location
-            self.iface.addDockWidget(Qt.NoDockWidgetArea, self.dockwidget)
-            self.dockwidget.show()
+            # execute the plugin
+            self.select_output_file()
+            
+            # close the plugin
+            self.onClosePlugin()
