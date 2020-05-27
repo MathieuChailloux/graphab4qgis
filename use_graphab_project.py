@@ -389,6 +389,43 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
+    def prepareStyle(self, fieldname, layer, styleName):
+        # get the field of a layer with his name
+        idx=layer.fields().indexFromName(fieldname)
+        
+        # get path of style file
+        _input = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', styleName+'.qml')
+        _output = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', 'temp.qml')
+        
+        #read input file
+        with open(_input, "rt") as fin:
+            #read file contents to string
+            data = fin.read()
+            
+            # get min and max of the field wanted
+            _min = layer.minimumValue(idx)
+            _max = layer.maximumValue(idx)
+            
+            # avoid having a display problem because the min and max are identical
+            if _min == _max:
+                _min = 0
+            
+            #replace all occurrences of the required string
+            data = data.replace('MINIMUM', str(_min))
+            data = data.replace('MAXIMUM', str(_max))
+            #close the input file
+            fin.close()
+            #open the output file in write mode
+            with open(_output, "wt") as fout:
+                #overrite the output file with the resulting data
+                fout.write(data)
+                #close the file
+                fout.close()
+        
+        self.loadStyle(layer, 'temp')
+    
+    #--------------------------------------------------------------------------
+    
     def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, patches_csv = None):
         # Check if string is provided
 
@@ -407,12 +444,9 @@ class UseGraphabProject:
             
             self.setVoronoi(voronoi, group)
             
-            fieldname='Capacity'
-            idx=layer.fields().indexFromName(fieldname)
-            print(layer.maximumValue(idx))
-            print(layer.minimumValue(idx))
-            
-            self.loadStyle(layer, 'stylePatches2')
+            fieldname = 'Capacity'
+            styleName = 'stylePatches'
+            self.prepareStyle(fieldname, layer, styleName)
             
             if patches_csv is not None:
                 self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
