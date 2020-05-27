@@ -276,10 +276,12 @@ class UseGraphabProject:
             csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
             graphGroup = graphsGroup.addGroup(graph.name)
             
+            path_to_voronoi = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
+            
             if os.path.isfile(path_to_patchescsv):
-                self.setGraph(path_to_patchesshp, path_to_linkset, csv_path, graphGroup, graph.costLink.type, path_to_patchescsv)
+                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, path_to_patchescsv)
             else:
-                self.setGraph(path_to_patchesshp, path_to_linkset, csv_path, graphGroup, graph.costLink.type)
+                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type)
             
 
     #--------------------------------------------------------------------------
@@ -358,7 +360,36 @@ class UseGraphabProject:
                     
     #--------------------------------------------------------------------------
     
-    def setGraph(self, patches, linkset, csv_path, group, _type, patches_csv = None):
+    def setVoronoi(self, voronoi, group):
+        fileInfo = QFileInfo(voronoi)
+        path = fileInfo.filePath()
+        baseName = fileInfo.baseName()
+
+        layer = QgsVectorLayer(path, baseName)
+        QgsProject.instance().addMapLayer(layer, False)
+        group.insertLayer(0, layer)
+
+        if layer.isValid() is True:
+            print ("Layer was loaded successfully!")
+            
+            symbol = QgsFillSymbol.createSimple({'line_style': 'solid', 'style': 'no'})
+         
+            # apply symbol to layer renderer
+            layer.renderer().setSymbol(symbol)
+             
+            # repaint the layer
+            layer.triggerRepaint()
+            self.iface.layerTreeView().refreshLayerSymbology(layer.id())
+            
+            
+            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
+            
+        else:
+            print ("Unable to read basename and file path - Your string is probably invalid")
+    
+    #--------------------------------------------------------------------------
+    
+    def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, patches_csv = None):
         # Check if string is provided
 
         fileInfo = QFileInfo(patches)
@@ -374,7 +405,14 @@ class UseGraphabProject:
             
             self.setLinkset(linkset, csv_path, group, _type)
             
-            self.loadStyle(layer, 'stylePatches')
+            self.setVoronoi(voronoi, group)
+            
+            fieldname='Capacity'
+            idx=layer.fields().indexFromName(fieldname)
+            print(layer.maximumValue(idx))
+            print(layer.minimumValue(idx))
+            
+            self.loadStyle(layer, 'stylePatches2')
             
             if patches_csv is not None:
                 self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
