@@ -26,7 +26,7 @@ import os # This is is needed in the pyqgis console also
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon, QColor
-from qgis.PyQt.QtWidgets import QAction, QFileDialog
+from qgis.PyQt.QtWidgets import QAction, QFileDialog, QInputDialog, QLineEdit
 from qgis.core import (
     QgsProject,
     QgsVectorLayer,
@@ -389,7 +389,7 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def prepareStyle(self, fieldname, layer, styleName):
+    def prepareStyle(self, fieldname, layer, styleName, minScale, maxScale):
         # get the field of a layer with his name
         idx=layer.fields().indexFromName(fieldname)
         
@@ -407,12 +407,21 @@ class UseGraphabProject:
             _max = layer.maximumValue(idx)
             
             # avoid having a display problem because the min and max are identical
-            if _min == _max:
+            if _min >= _max:
                 _min = 0
+            
+            if maxScale == None or int(maxScale) <= 1:
+                maxScale = 25
+                
+            if minScale == None or int(minScale) >= int(maxScale) or int(minScale) < 0:
+                minScale = 1
             
             #replace all occurrences of the required string
             data = data.replace('MINIMUM', str(_min))
             data = data.replace('MAXIMUM', str(_max))
+            data = data.replace('FIELDNAME', fieldname)
+            data = data.replace('MINSCALE', str(minScale))
+            data = data.replace('MAXSCALE', str(maxScale))
             #close the input file
             fin.close()
             #open the output file in write mode
@@ -444,9 +453,36 @@ class UseGraphabProject:
             
             self.setVoronoi(voronoi, group)
             
+            # open a input window to set parameter for centroids
+            qid = QInputDialog()
+            canvas = self.iface.mapCanvas()
+            _input, ok = QInputDialog.getText( qid, "Enter Graph parameter", "Enter parameter as 'FieldName,minScale,maxScale'", QLineEdit.Normal, "FieldName" + "," + "minScale" + "," + "maxScale")
+            
             fieldname = 'Capacity'
             styleName = 'stylePatches'
-            self.prepareStyle(fieldname, layer, styleName)
+            minScale = None
+            maxScale = None
+            
+            # if the QInputDialog is closed
+            if ok and len(_input.split( "," )) == 3:
+                # get fieldname given and test it if exist for the layer
+                fieldNameTampon = _input.split( "," )[ 0 ]
+                for field in layer.fields():
+                    if field.name() == fieldNameTampon:
+                        fieldname = fieldNameTampon
+                        break
+                        
+                minScaleTampon = _input.split( "," )[ 1 ]
+                if minScaleTampon.isnumeric():
+                    minScale = minScaleTampon
+                    print(minScale)
+                    
+                maxScaleTampon = _input.split( "," )[ 2 ]
+                if maxScaleTampon.isnumeric():
+                    maxScale = maxScaleTampon
+                    print(maxScale)
+
+            self.prepareStyle(fieldname, layer, styleName, minScale, maxScale)
             
             if patches_csv is not None:
                 self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
