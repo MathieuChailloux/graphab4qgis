@@ -41,6 +41,7 @@ from qgis.core import (
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
 from .resources import *
+import tempfile
 
 # Import the code for the DockWidget
 from .use_graphab_project_dockwidget import UseGraphabProjectDockWidget
@@ -395,7 +396,6 @@ class UseGraphabProject:
         
         # get path of style file
         _input = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', styleName+'.qml')
-        _output = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', 'temp.qml')
         
         #read input file
         with open(_input, "rt") as fin:
@@ -417,21 +417,25 @@ class UseGraphabProject:
                 minScale = 1
             
             #replace all occurrences of the required string
-            data = data.replace('MINIMUM', str(_min))
-            data = data.replace('MAXIMUM', str(_max))
-            data = data.replace('FIELDNAME', fieldname)
-            data = data.replace('MINSCALE', str(minScale))
-            data = data.replace('MAXSCALE', str(maxScale))
+            data = data.replace('@MINIMUM@', str(_min))
+            data = data.replace('@MAXIMUM@', str(_max))
+            data = data.replace('@FIELDNAME@', fieldname)
+            data = data.replace('@MINSCALE@', str(minScale))
+            data = data.replace('@MAXSCALE@', str(maxScale))
             #close the input file
             fin.close()
-            #open the output file in write mode
-            with open(_output, "wt") as fout:
-                #overrite the output file with the resulting data
-                fout.write(data)
-                #close the file
-                fout.close()
-        
-        self.loadStyle(layer, 'temp')
+            #open the a temporary output file in write and read mode
+            _output = tempfile.NamedTemporaryFile(mode = 'w+', dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles'), prefix = 'temp', suffix = '.qml', delete = False)
+            #overrite the output file with the resulting data
+            _output.write(data)
+            #close the file
+            _output.close()
+            
+            #load the syle file
+            self.loadStyle(layer, _output.name, True)
+            
+            #remove temporary file
+            os.remove(_output.name)
     
     #--------------------------------------------------------------------------
     
@@ -495,10 +499,13 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def loadStyle(self, layer, styleName):
+    def loadStyle(self, layer, styleName, full_path = False):
         # load a style which saved in the "styles" dir
-        layer.loadNamedStyle(os.path.dirname(os.path.realpath(__file__))+'/styles/'+styleName+'.qml')
-        
+        if not full_path:
+            layer.loadNamedStyle(os.path.dirname(os.path.realpath(__file__))+'/styles/'+styleName+'.qml')
+        else:
+            layer.loadNamedStyle(os.path.realpath(styleName))
+            
         # refresh
         layer.triggerRepaint()
         self.iface.layerTreeView().refreshLayerSymbology(layer.id())
