@@ -90,6 +90,9 @@ class UseGraphabProject:
 
         self.pluginIsActive = False
         self.dockwidget = None
+        
+        self.symbologyWindowActive = False
+        self.symbologyWindow = None
 
 
     # noinspection PyMethodMayBeStatic
@@ -286,6 +289,30 @@ class UseGraphabProject:
             
 
     #--------------------------------------------------------------------------
+    
+    def changeSymbology(self):
+        #open a window to set parameter of centroids
+        if not self.symbologyWindowActive:
+            self.symbologyWindowActive = True
+
+            print "** CHANGING SYMBOLOGY"
+
+            
+            if self.symbologyWindow == None:
+                # Create the dockwidget (after translation) and keep reference
+                self.symbologyWindow = UseGraphabProjectGraphSymbologyDockWidget()
+                
+            # connect to provide cleanup on closing of dockwidget
+            self.symbologyWindow.closingPlugin.connect(self.onClosePlugin)
+            self.symbologyWindow.lineEdit.clear()
+            self.symbologyWindow.pushButton.clicked.connect(self.select_output_file)
+
+            # show the dockwidget
+            # TODO: fix to allow choice of dock location
+            self.iface.addDockWidget(Qt.LeftDockWidgetArea, self.dockwidget)
+            self.dockwidget.show()
+    
+    #--------------------------------------------------------------------------
 
     def setSource(self, raster, group):
         # Check if string is provided
@@ -453,7 +480,8 @@ class UseGraphabProject:
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
             
-            self.setLinkset(linkset, csv_path, group, _type)
+            if _type != 3:
+                self.setLinkset(linkset, csv_path, group, _type)
             
             self.setVoronoi(voronoi, group)
             
