@@ -45,6 +45,7 @@ import tempfile
 
 # Import the code for the DockWidget
 from .use_graphab_project_dockwidget import UseGraphabProjectDockWidget
+from .use_graphab_project_graph_symbology_dockwidget import UseGraphabProjectGraphSymbologyDockWidget
 import os.path
 
 # Module to convert graphab xml file to python object
@@ -195,6 +196,13 @@ class UseGraphabProject:
             text=self.tr(u'Use a Graphab project'),
             callback=self.run,
             parent=self.iface.mainWindow())
+            
+        icon_path = ':/plugins/use_graphab_project/icon.png'
+        self.add_action(
+            icon_path,
+            text=self.tr(u'Change symbology of Graphs'),
+            callback=self.changeSymbology,
+            parent=self.iface.mainWindow())
 
     #--------------------------------------------------------------------------
 
@@ -290,27 +298,45 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def changeSymbology(self):
+    def changeSymbology(self, layer):
         #open a window to set parameter of centroids
         if not self.symbologyWindowActive:
             self.symbologyWindowActive = True
 
-            print "** CHANGING SYMBOLOGY"
+            print("** CHANGING SYMBOLOGY")
 
             
             if self.symbologyWindow == None:
                 # Create the dockwidget (after translation) and keep reference
                 self.symbologyWindow = UseGraphabProjectGraphSymbologyDockWidget()
-                
-            # connect to provide cleanup on closing of dockwidget
-            self.symbologyWindow.closingPlugin.connect(self.onClosePlugin)
+            
+            #clear
+            self.symbologyWindow.comboBox.clear()
+            self.symbologyWindow.comboBox_2.clear()
             self.symbologyWindow.lineEdit.clear()
-            self.symbologyWindow.pushButton.clicked.connect(self.select_output_file)
+            self.symbologyWindow.lineEdit_2.clear()
+            
+            #populate the combobox with existing fieldnames
+            self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
+            #TODO color ramp box
+            #self.symbologyWindow.comboBox_2.addItems(
+            
+            #writing default value for min and max scale
+            self.symbologyWindow.lineEdit.setText("1")
+            self.symbologyWindow.lineEdit_2.setText("25")
+            
+            # show the dialog
+            self.symbologyWindow.show()
+            # Run the dialog event loop
+            result = self.symbologyWindow.exec_()
+            
+            # See if OK was pressed
+            if result:
+                selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
+                print(selectedFieldNameIndex)
+                #self.prepareStyle(fieldname, layer, styleName, minScale, maxScale)
 
-            # show the dockwidget
-            # TODO: fix to allow choice of dock location
-            self.iface.addDockWidget(Qt.LeftDockWidgetArea, self.dockwidget)
-            self.dockwidget.show()
+            
     
     #--------------------------------------------------------------------------
 
@@ -485,34 +511,10 @@ class UseGraphabProject:
             
             self.setVoronoi(voronoi, group)
             
-            # open a input window to set parameter for centroids
-            qid = QInputDialog()
-            canvas = self.iface.mapCanvas()
-            _input, ok = QInputDialog.getText( qid, "Enter Graph parameter", "Enter parameter as 'FieldName,minScale,maxScale'", QLineEdit.Normal, "FieldName" + "," + "minScale" + "," + "maxScale")
-            
             fieldname = 'Capacity'
             styleName = 'stylePatches'
             minScale = None
             maxScale = None
-            
-            # if the QInputDialog is closed
-            if ok and len(_input.split( "," )) == 3:
-                # get fieldname given and test it if exist for the layer
-                fieldNameTampon = _input.split( "," )[ 0 ]
-                for field in layer.fields():
-                    if field.name() == fieldNameTampon:
-                        fieldname = fieldNameTampon
-                        break
-                        
-                minScaleTampon = _input.split( "," )[ 1 ]
-                if minScaleTampon.isnumeric():
-                    minScale = minScaleTampon
-                    print(minScale)
-                    
-                maxScaleTampon = _input.split( "," )[ 2 ]
-                if maxScaleTampon.isnumeric():
-                    maxScale = maxScaleTampon
-                    print(maxScale)
 
             self.prepareStyle(fieldname, layer, styleName, minScale, maxScale)
             
