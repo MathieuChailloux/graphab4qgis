@@ -24,15 +24,14 @@
 
 import os
 
-from qgis.PyQt import uic
-from qgis.PyQt import QtWidgets
+from qgis.PyQt import QtGui, uic, QtWidgets
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'use_graphab_project_graph_symbology.ui'))
 
 
-class UseGraphabProjectGraphSymbologyDockWidget(QtWidgets.QDialog, FORM_CLASS):
+class UseGraphabProjectGraphSymbologyDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def __init__(self, parent=None):
         """Constructor."""

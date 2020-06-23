@@ -26,8 +26,9 @@ import os # This is is needed in the pyqgis console also
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon, QColor
-from qgis.PyQt.QtWidgets import QAction, QFileDialog, QInputDialog, QLineEdit
+from qgis.PyQt.QtWidgets import QAction, QFileDialog, QLineEdit
 from qgis.core import (
+    Qgis,
     QgsProject,
     QgsVectorLayer,
     QgsRasterLayer,
@@ -94,6 +95,8 @@ class UseGraphabProject:
         
         self.symbologyWindowActive = False
         self.symbologyWindow = None
+        
+        self.unableGraph = False
 
 
     # noinspection PyMethodMayBeStatic
@@ -197,7 +200,6 @@ class UseGraphabProject:
             callback=self.run,
             parent=self.iface.mainWindow())
             
-        icon_path = ':/plugins/use_graphab_project/icon.png'
         self.add_action(
             icon_path,
             text=self.tr(u'Change symbology of Graphs'),
@@ -298,45 +300,74 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def changeSymbology(self, layer):
-        #open a window to set parameter of centroids
-        if not self.symbologyWindowActive:
-            self.symbologyWindowActive = True
+    def changeSymbology(self):
+        if self.unableGraph:
+            #open a window to set parameter of centroids
+            if not self.symbologyWindowActive:
+                self.symbologyWindowActive = True
 
-            print("** CHANGING SYMBOLOGY")
+                print("** CHANGING SYMBOLOGY")
 
-            
-            if self.symbologyWindow == None:
-                # Create the dockwidget (after translation) and keep reference
-                self.symbologyWindow = UseGraphabProjectGraphSymbologyDockWidget()
-            
-            #clear
-            self.symbologyWindow.comboBox.clear()
-            self.symbologyWindow.comboBox_2.clear()
-            self.symbologyWindow.lineEdit.clear()
-            self.symbologyWindow.lineEdit_2.clear()
-            
-            #populate the combobox with existing fieldnames
-            self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
-            #TODO color ramp box
-            #self.symbologyWindow.comboBox_2.addItems(
-            
-            #writing default value for min and max scale
-            self.symbologyWindow.lineEdit.setText("1")
-            self.symbologyWindow.lineEdit_2.setText("25")
-            
-            # show the dialog
-            self.symbologyWindow.show()
-            # Run the dialog event loop
-            result = self.symbologyWindow.exec_()
-            
-            # See if OK was pressed
-            if result:
+                
+                if self.symbologyWindow == None:
+                    # Create the dockwidget (after translation) and keep reference
+                    self.symbologyWindow = UseGraphabProjectGraphSymbologyDockWidget()
+                
+                #clear
+                self.symbologyWindow.comboBox.clear()
+                self.symbologyWindow.comboBox_2.clear()
+                self.symbologyWindow.lineEdit.clear()
+                self.symbologyWindow.lineEdit_2.clear()
+                
+                #populate the combobox with existing fieldnames
+                layers = QgsProject.instance().mapLayersByName('patches')
+                layer = layers[0]
+                self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
+                #TODO color ramp box
+                #self.symbologyWindow.comboBox_2.addItems(
+                
+                #writing default value for min and max scale
+                self.symbologyWindow.lineEdit.setText("1")
+                self.symbologyWindow.lineEdit_2.setText("25")
+                
+                # show the dialog
+                self.symbologyWindow.show()
+                
+                # See if OK was pressed
+                self.symbologyWindow.accepted.clicked.connect(lambda: self.getInfoGraph(layer))
+                #self.symbologyWindow.rejected.clicked.connect(symbologyWindow.close)
+
+    #--------------------------------------------------------------------------
+    
+    def getInfoGraph(self, layer):
+        styleName = 'stylePatches'
+        minScale = None
+        maxScale = None
+        
+        # for all patches of graph
+        layers = QgsProject.instance().mapLayersByName('patches')
+        counter = 0
+        for layerGraph in layers:
+            if counter > 0:
+                #get fieldname choosen
                 selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
-                print(selectedFieldNameIndex)
-                #self.prepareStyle(fieldname, layer, styleName, minScale, maxScale)
+                fieldname = layer.fields()[selectedFieldNameIndex].name()
+                
+                #get min and max scale
+                minScaleTampon = self.symbologyWindow.lineEdit.text()
+                if minScaleTampon.isnumeric():
+                    minScale = minScaleTampon
+                    print(minScale)
+                    
+                maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
+                if maxScaleTampon.isnumeric():
+                    maxScale = maxScaleTampon
+                    print(maxScale)
 
+                
+                self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale)
             
+            counter = counter + 1
     
     #--------------------------------------------------------------------------
 
@@ -522,6 +553,8 @@ class UseGraphabProject:
                 self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
                 
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
+            
+            self.unableGraph = True
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
