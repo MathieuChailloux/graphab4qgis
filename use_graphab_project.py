@@ -252,11 +252,11 @@ class UseGraphabProject:
         self.dockwidget.lineEdit.setText(filename)
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
-        project = convertXmlToPy(filename)
+        self.project = convertXmlToPy(filename)
         
         # creation of a layers group with the name of the Graphab project
         root = QgsProject.instance().layerTreeRoot()
-        projectGroup = root.addGroup(project.name)
+        projectGroup = root.addGroup(self.project.name)
         
         # get the path to the directory of the project
         path_to_directory = os.path.dirname(filename)
@@ -276,7 +276,7 @@ class UseGraphabProject:
         
         # get all graphab linksets and add them in qgis layers group 'Linksets' with for each a new layers group
         linksetsGroup = projectGroup.insertGroup(0, 'Linksets')
-        for linkset in project.costLinks:
+        for linkset in self.project.costLinks:
             linksetFile = linkset.name+"-links"
             path_to_linkset = os.path.join(path_to_directory, linksetFile+".shp")
             csv_path = os.path.join(path_to_directory, linksetFile+".csv")
@@ -285,7 +285,7 @@ class UseGraphabProject:
             
         # get all graphab graph and add them in qgis layers group 'Graphs' with for each a new layers group
         graphsGroup = projectGroup.insertGroup(0, 'Graphs')
-        for graph in project.graphs:
+        for graph in self.project.graphs:
             path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
             csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
             graphGroup = graphsGroup.addGroup(graph.name)
@@ -305,9 +305,6 @@ class UseGraphabProject:
             #open a window to set parameter of centroids
             if not self.symbologyWindowActive:
                 self.symbologyWindowActive = True
-
-                print("** CHANGING SYMBOLOGY")
-
                 
                 if self.symbologyWindow == None:
                     # Create the dockwidget (after translation) and keep reference
@@ -335,6 +332,8 @@ class UseGraphabProject:
                 
                 # See if OK was pressed
                 self.symbologyWindow.accepted.clicked.connect(lambda: self.getInfoGraph(layer))
+                
+                #See if Cancel was pressed
                 #self.symbologyWindow.rejected.clicked.connect(symbologyWindow.close)
 
     #--------------------------------------------------------------------------
@@ -345,29 +344,26 @@ class UseGraphabProject:
         maxScale = None
         
         # for all patches of graph
+        root = QgsProject.instance().layerTreeRoot()
         layers = QgsProject.instance().mapLayersByName('patches')
-        counter = 0
         for layerGraph in layers:
-            if counter > 0:
-                #get fieldname choosen
-                selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
-                fieldname = layer.fields()[selectedFieldNameIndex].name()
-                
-                #get min and max scale
-                minScaleTampon = self.symbologyWindow.lineEdit.text()
-                if minScaleTampon.isnumeric():
-                    minScale = minScaleTampon
-                    print(minScale)
+            root_layer = root.findLayer(layerGraph.id())
+            if root_layer:
+                if root_layer.parent().name() != self.project.name:
+                    #get fieldname choosen
+                    selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
+                    fieldname = layer.fields()[selectedFieldNameIndex].name()
                     
-                maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
-                if maxScaleTampon.isnumeric():
-                    maxScale = maxScaleTampon
-                    print(maxScale)
-
-                
-                self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale)
-            
-            counter = counter + 1
+                    #get min and max scale
+                    minScaleTampon = self.symbologyWindow.lineEdit.text()
+                    if minScaleTampon.isnumeric():
+                        minScale = minScaleTampon
+                        
+                    maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
+                    if maxScaleTampon.isnumeric():
+                        maxScale = maxScaleTampon
+                    
+                    self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale)
     
     #--------------------------------------------------------------------------
 
