@@ -301,6 +301,11 @@ class UseGraphabProject:
     #--------------------------------------------------------------------------
     
     def changeSymbology(self):
+        #make sure that window can be use
+        layers = QgsProject.instance().mapLayersByName('patches')
+        if len(layers) < 2:
+            self.unableGraph = False
+        
         if self.unableGraph:
             #open a window to set parameter of centroids
             if not self.symbologyWindowActive:
@@ -316,8 +321,7 @@ class UseGraphabProject:
                 self.symbologyWindow.lineEdit.clear()
                 self.symbologyWindow.lineEdit_2.clear()
                 
-                #populate the combobox with existing fieldnames
-                layers = QgsProject.instance().mapLayersByName('patches')
+                #populate the combobox with existing fieldnames               
                 layer = layers[0]
                 self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
                 #TODO color ramp box
