@@ -334,8 +334,14 @@ class UseGraphabProject:
                 self.symbologyWindow.accepted.clicked.connect(lambda: self.getInfoGraph(layer))
                 
                 #See if Cancel was pressed
-                #self.symbologyWindow.rejected.clicked.connect(symbologyWindow.close)
+                self.symbologyWindow.closingWindow.connect(self.closeWindow)
 
+    #--------------------------------------------------------------------------
+    
+    def closeWindow(self):
+        self.symbologyWindowActive = False
+        self.symbologyWindow = None
+    
     #--------------------------------------------------------------------------
     
     def getInfoGraph(self, layer):
