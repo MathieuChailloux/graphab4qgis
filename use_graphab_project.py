@@ -97,6 +97,8 @@ class UseGraphabProject:
         self.symbologyWindow = None
         
         self.unableGraph = False
+        
+        self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
 
 
     # noinspection PyMethodMayBeStatic
@@ -324,8 +326,8 @@ class UseGraphabProject:
                 #populate the combobox with existing fieldnames               
                 layer = layers[0]
                 self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
-                #TODO color ramp box
-                #self.symbologyWindow.comboBox_2.addItems(
+                #populate the combobox with existing style files names
+                self.symbologyWindow.comboBox_2.addItems(self.stylesTabUnabled)
                 
                 #writing default value for min and max scale
                 self.symbologyWindow.lineEdit.setText("1")
@@ -349,7 +351,8 @@ class UseGraphabProject:
     #--------------------------------------------------------------------------
     
     def getInfoGraph(self, layer):
-        styleName = 'stylePatches'
+        fieldname = 'Capacity'
+        styleName = 'BleuDegrade'
         minScale = None
         maxScale = None
         
@@ -363,6 +366,10 @@ class UseGraphabProject:
                     #get fieldname choosen
                     selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
                     fieldname = layer.fields()[selectedFieldNameIndex].name()
+                    
+                    #get stylename choosen
+                    selectedStyleNameIndex = self.symbologyWindow.comboBox_2.currentIndex()
+                    styleName = self.stylesTabUnabled[selectedStyleNameIndex]
                     
                     #get min and max scale
                     minScaleTampon = self.symbologyWindow.lineEdit.text()
@@ -549,7 +556,7 @@ class UseGraphabProject:
             self.setVoronoi(voronoi, group)
             
             fieldname = 'Capacity'
-            styleName = 'stylePatches'
+            styleName = 'BleuDegrade'
             minScale = None
             maxScale = None
 
