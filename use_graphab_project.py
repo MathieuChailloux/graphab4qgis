@@ -26,7 +26,7 @@ import os # This is is needed in the pyqgis console also
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon, QColor
-from qgis.PyQt.QtWidgets import QAction, QFileDialog, QLineEdit
+from qgis.PyQt.QtWidgets import QAction, QFileDialog
 from qgis.core import (
     Qgis,
     QgsProject,
@@ -37,16 +37,16 @@ from qgis.core import (
     QgsContrastEnhancement,
     QgsVectorLayerJoinInfo,
     QgsFillSymbol,
-    QgsLineSymbol
+    QgsLineSymbol,
+    QgsFeatureRequest
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
 from .resources import *
 import tempfile
 
-# Import the code for the DockWidget
-from .use_graphab_project_dockwidget import UseGraphabProjectDockWidget
-from .use_graphab_project_graph_symbology_dockwidget import UseGraphabProjectGraphSymbologyDockWidget
+# Import the code for the DialogWindow
+from .use_graphab_project_graph_symbology_dialog import UseGraphabProjectGraphSymbologyDialog
 import os.path
 
 # Module to convert graphab xml file to python object
@@ -91,7 +91,6 @@ class UseGraphabProject:
         #print "** INITIALIZING UseGraphabProject"
 
         self.pluginIsActive = False
-        self.dockwidget = None
         
         self.symbologyWindowActive = False
         self.symbologyWindow = None
@@ -211,18 +210,7 @@ class UseGraphabProject:
     #--------------------------------------------------------------------------
 
     def onClosePlugin(self):
-        """Cleanup necessary items here when plugin dockwidget is closed"""
-
-        #print "** CLOSING UseGraphabProject"
-
-        # disconnects
-        self.dockwidget.closingPlugin.disconnect(self.onClosePlugin)
-
-        # remove this statement if dockwidget is to remain
-        # for reuse if plugin is reopened
-        # Commented next statement since it causes QGIS crashe
-        # when closing the docked window:
-        # self.dockwidget = None
+        #allow you to execute another time the plugin
 
         self.pluginIsActive = False
 
@@ -245,13 +233,11 @@ class UseGraphabProject:
     def select_output_file(self):
         # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
         filename, _filter = QFileDialog.getOpenFileName(
-        self.dockwidget, "Select graphab project","", '*.xml')
+        None, "Select graphab project","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
             return
-        
-        self.dockwidget.lineEdit.setText(filename)
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
         self.project = convertXmlToPy(filename)
@@ -287,6 +273,11 @@ class UseGraphabProject:
             
         # get all graphab graph and add them in qgis layers group 'Graphs' with for each a new layers group
         graphsGroup = projectGroup.insertGroup(0, 'Graphs')
+        
+        #when you active one graph group; others graph group are disabled
+        graphsGroup.setIsMutuallyExclusive(True)
+        
+        #load each graph
         for graph in self.project.graphs:
             path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
             csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
@@ -295,9 +286,9 @@ class UseGraphabProject:
             path_to_voronoi = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
             
             if os.path.isfile(path_to_patchescsv):
-                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, path_to_patchescsv)
+                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type, path_to_patchescsv)
             else:
-                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type)
+                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type)
             
 
     #--------------------------------------------------------------------------
@@ -315,7 +306,7 @@ class UseGraphabProject:
                 
                 if self.symbologyWindow == None:
                     # Create the dockwidget (after translation) and keep reference
-                    self.symbologyWindow = UseGraphabProjectGraphSymbologyDockWidget()
+                    self.symbologyWindow = UseGraphabProjectGraphSymbologyDialog()
                 
                 #clear
                 self.symbologyWindow.comboBox.clear()
@@ -336,11 +327,14 @@ class UseGraphabProject:
                 # show the dialog
                 self.symbologyWindow.show()
                 
+                # Run the dialog event loop
+                result = self.symbologyWindow.exec_()
                 # See if OK was pressed
-                self.symbologyWindow.accepted.clicked.connect(lambda: self.getInfoGraph(layer))
-                
-                #See if Cancel was pressed
-                self.symbologyWindow.closingWindow.connect(self.closeWindow)
+                if result:
+                    # change symbology of graph selected
+                    self.getInfoGraph(layer)
+                    
+                self.closeWindow()
 
     #--------------------------------------------------------------------------
     
@@ -536,7 +530,7 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, patches_csv = None):
+    def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, graph, typeGraph, patches_csv = None):
         # Check if string is provided
 
         fileInfo = QFileInfo(patches)
@@ -550,8 +544,11 @@ class UseGraphabProject:
         if layer.isValid() is True:
             print ("Layer was loaded successfully!")
             
-            if _type != 3:
+            if typeGraph != 3 and typeGraph !=2:
                 self.setLinkset(linkset, csv_path, group, _type)
+                
+            if typeGraph == 2:
+                self.setLinksetWithFilter(linkset, csv_path, group, _type, graph)
             
             self.setVoronoi(voronoi, group)
             
@@ -572,6 +569,43 @@ class UseGraphabProject:
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
             
+    
+    #--------------------------------------------------------------------------
+    
+    def setLinksetWithFilter(self, linkset, csv_path, group, _type, graph):
+        #load linkset and add a filter that check if the distance of a link in the linkset is
+        #not superior to the graph threshold 
+    
+        fileInfo = QFileInfo(linkset)
+        path = fileInfo.filePath()
+        baseName = fileInfo.baseName()
+
+        layer = QgsVectorLayer(path, baseName, "ogr")
+        QgsProject.instance().addMapLayer(layer, False)
+        group.insertLayer(0, layer)
+        
+        if layer.isValid() is True:
+            print ("Layer was loaded successfully!")
+                
+            # Set up of the color which depends of the type of the linkset
+            if(_type) == 1:
+                self.colorizeLine(layer, '#B8C45D')
+            elif(_type) == 2:
+                self.colorizeLine(layer, '#25372B')
+            else:
+                self.colorizeLine(layer, '#BCC3AC')
+            
+            #set filter ("Dist"<Graph.threshold)
+            equation = '"Dist" <= %d' % (graph.threshold,)
+            layer.setSubsetString(equation)
+            
+            # TODO: Trouver moyen de lié 2 id sur 1 id
+            # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
+            
+            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
+            
+        else:
+            print ("Unable to read basename and file path - Your string is probably invalid")
     
     #--------------------------------------------------------------------------
     
@@ -682,19 +716,8 @@ class UseGraphabProject:
         """Run method that loads and starts the plugin"""
 
         if not self.pluginIsActive:
+            #provide double execution
             self.pluginIsActive = True
-
-            #print "** STARTING UseGraphabProject"
-
-            # dockwidget may not exist if:
-            #    first run of plugin
-            #    removed on close (see self.onClosePlugin method)
-            if self.dockwidget == None:
-                # Create the dockwidget (after translation) and keep reference
-                self.dockwidget = UseGraphabProjectDockWidget()
-
-            # connect to provide cleanup on closing of dockwidget
-            self.dockwidget.closingPlugin.connect(self.onClosePlugin)
             
             # execute the plugin
             self.select_output_file()
