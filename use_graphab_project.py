@@ -52,6 +52,10 @@ import os.path
 # Module to convert graphab xml file to python object
 from .xmlToPython import convertXmlToPy
 
+# To add contextuel menu
+from .context_menu_graphab import CustomMenuProvider
+
+
 class UseGraphabProject:
     """QGIS Plugin Implementation."""
 
@@ -98,6 +102,8 @@ class UseGraphabProject:
         self.unableGraph = False
         
         self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
+        
+        self.nbProject = 0
 
 
     # noinspection PyMethodMayBeStatic
@@ -200,12 +206,6 @@ class UseGraphabProject:
             text=self.tr(u'Use a Graphab project'),
             callback=self.run,
             parent=self.iface.mainWindow())
-            
-        self.add_action(
-            icon_path,
-            text=self.tr(u'Change symbology of Graphs'),
-            callback=self.changeSymbology,
-            parent=self.iface.mainWindow())
 
     #--------------------------------------------------------------------------
 
@@ -293,7 +293,7 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def changeSymbology(self):
+    def changeSymbology(self, graphGroup):
         #make sure that window can be use
         layers = QgsProject.instance().mapLayersByName('patches')
         if len(layers) < 2:
@@ -332,7 +332,7 @@ class UseGraphabProject:
                 # See if OK was pressed
                 if result:
                     # change symbology of graph selected
-                    self.getInfoGraph(layer)
+                    self.getInfoGraph(layer, graphGroup)
                     
                 self.closeWindow()
 
@@ -344,7 +344,7 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def getInfoGraph(self, layer):
+    def getInfoGraph(self, layer, graphGroup):
         fieldname = 'Capacity'
         styleName = 'BleuDegrade'
         minScale = None
@@ -356,7 +356,7 @@ class UseGraphabProject:
         for layerGraph in layers:
             root_layer = root.findLayer(layerGraph.id())
             if root_layer:
-                if root_layer.parent().name() != self.project.name:
+                if root_layer.parent().name() == graphGroup.name():
                     #get fieldname choosen
                     selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
                     fieldname = layer.fields()[selectedFieldNameIndex].name()
@@ -375,6 +375,18 @@ class UseGraphabProject:
                         maxScale = maxScaleTampon
                     
                     self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale)
+                    
+                    QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
+                    graphGroup.setItemVisibilityChecked(True)
+    
+    #--------------------------------------------------------------------------
+    
+    def addingMenu(self):
+        #replace the menu provider by a new menu with more options
+        ltv = self.iface.layerTreeView()
+        defaultMenuProvider = ltv.menuProvider()
+        provider = CustomMenuProvider(ltv,defaultMenuProvider, self)
+        ltv.setMenuProvider(provider)
     
     #--------------------------------------------------------------------------
 
@@ -721,6 +733,9 @@ class UseGraphabProject:
             
             # execute the plugin
             self.select_output_file()
+            
+            #adding menu
+            self.addingMenu()
             
             # close the plugin
             self.onClosePlugin()
