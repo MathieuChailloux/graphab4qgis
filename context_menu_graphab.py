@@ -37,7 +37,17 @@ class CustomMenuProvider(QgsLayerTreeViewMenuProvider):
 
     def createContextMenu(self):
         menu = self.provideDefault.createContextMenu()
-        if (len(self.view.selectedNodes()) == 1) and (type(self.view.selectedNodes()[0]) == QgsLayerTreeGroup) and (self.view.selectedNodes()[0].name() in [graph.name for graph in self.UseGraphabProject.project.graphs]):
+        
+        #create a list with all graphs name
+        listGraphName = []
+        for project in self.UseGraphabProject.tabProject:
+            for graph in project.graphs:
+                listGraphName.append(graph.name)
+        
+        if (len(self.view.selectedNodes()) == 1) and (type(self.view.selectedNodes()[0]) == QgsLayerTreeGroup) and (self.view.selectedNodes()[0].name() in listGraphName):
             menu.addSeparator()
             menu.addAction("Change Centoids Symbology", lambda : self.UseGraphabProject.changeSymbology(self.view.selectedNodes()[0]))
         return menu
+        
+    def setUseGraphabProject(self, graphab):
+        self.UseGraphabProject = graphab

@@ -104,6 +104,12 @@ class UseGraphabProject:
         self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
         
         self.nbProject = 0
+        self.validProject = False
+        
+        self.tabProject = []
+        self.tabFileNameProject = []
+        
+        self.ltv = None
 
 
     # noinspection PyMethodMayBeStatic
@@ -238,9 +244,23 @@ class UseGraphabProject:
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
             return
+            
+        #if the file is already load the plugin stop
+        if os.path.normcase(filename) in self.tabFileNameProject:
+            return
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
-        self.project = convertXmlToPy(filename)
+        try:
+            projectTemp = convertXmlToPy(filename)
+        except:
+            return
+        
+        self.project = projectTemp
+        self.validProject = True
+        
+        #save new project
+        self.tabFileNameProject.append(os.path.normcase(filename))
+        self.tabProject.append(self.project)
         
         # creation of a layers group with the name of the Graphab project
         root = QgsProject.instance().layerTreeRoot()
@@ -385,11 +405,13 @@ class UseGraphabProject:
     #--------------------------------------------------------------------------
     
     def addingMenu(self):
-        #replace the menu provider by a new menu with more options
-        ltv = self.iface.layerTreeView()
-        defaultMenuProvider = ltv.menuProvider()
-        provider = CustomMenuProvider(ltv,defaultMenuProvider, self)
-        ltv.setMenuProvider(provider)
+        if (self.nbProject == 0) or (self.ltv == None):
+            #replace the menu provider by a new menu with more options
+            self.ltv = self.iface.layerTreeView()
+            defaultMenuProvider = self.ltv.menuProvider()
+            self.providerCustom = CustomMenuProvider(self.ltv,defaultMenuProvider, self)
+            self.ltv.setMenuProvider(self.providerCustom)
+        
     
     #--------------------------------------------------------------------------
 
@@ -752,8 +774,11 @@ class UseGraphabProject:
             # execute the plugin
             self.select_output_file()
             
-            #adding menu
-            self.addingMenu()
+            if self.validProject:
+                #adding menu
+                self.addingMenu()
+                self.nbProject += 1
+                self.validProject = False
             
             # close the plugin
             self.onClosePlugin()
