@@ -373,8 +373,11 @@ class UseGraphabProject:
                     maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
                     if maxScaleTampon.isnumeric():
                         maxScale = maxScaleTampon
+                        
+                    #get a boolean if the checkbox is checked
+                    defaultSize = self.symbologyWindow.checkBox.isChecked()
                     
-                    self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale)
+                    self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale, defaultSize)
                     
                     QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
                     graphGroup.setItemVisibilityChecked(True)
@@ -493,7 +496,7 @@ class UseGraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def prepareStyle(self, fieldname, layer, styleName, minScale, maxScale):
+    def prepareStyle(self, fieldname, layer, styleName, minScale, maxScale, defaultSizeCentroid):
         # get the field of a layer with his name
         idx=layer.fields().indexFromName(fieldname)
         
@@ -518,11 +521,25 @@ class UseGraphabProject:
                 
             if minScale == None or int(minScale) >= int(maxScale) or int(minScale) < 0:
                 minScale = 1
+                
+            #if the checkbox is checked : the size of centroid is based on the Capacity
+            #else it's based on the current fieldname choose by the user
+            if defaultSizeCentroid:
+                defaultFieldname = 'Capacity'
+            else:
+                defaultFieldname = fieldname
+                
+            idx=layer.fields().indexFromName(defaultFieldname)
+            defaultValueMin = layer.minimumValue(idx)
+            defaultValueMax = layer.maximumValue(idx)
             
             #replace all occurrences of the required string
-            data = data.replace('@MINIMUM@', str(_min))
-            data = data.replace('@MAXIMUM@', str(_max))
-            data = data.replace('@FIELDNAME@', fieldname)
+            data = data.replace('@MINIMUM1@', str(_min))
+            data = data.replace('@MAXIMUM1@', str(_max))
+            data = data.replace('@MINIMUM2@', str(defaultValueMin))
+            data = data.replace('@MAXIMUM2@', str(defaultValueMax))
+            data = data.replace('@FIELDNAME1@', fieldname)
+            data = data.replace('@FIELDNAME2@', defaultFieldname)
             data = data.replace('@MINSCALE@', str(minScale))
             data = data.replace('@MAXSCALE@', str(maxScale))
             #close the input file
@@ -568,8 +585,9 @@ class UseGraphabProject:
             styleName = 'BleuDegrade'
             minScale = None
             maxScale = None
+            defaultSize = True
 
-            self.prepareStyle(fieldname, layer, styleName, minScale, maxScale)
+            self.prepareStyle(fieldname, layer, styleName, minScale, maxScale, defaultSize)
             
             if patches_csv is not None:
                 self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)

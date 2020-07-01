@@ -49,14 +49,14 @@
                     </Option>
                     <Option type="Map" name="size">
                       <Option value="true" type="bool" name="active"/>
-                      <Option value="@FIELDNAME@" type="QString" name="field"/>
+                      <Option value="@FIELDNAME2@" type="QString" name="field"/>
                       <Option type="Map" name="transformer">
                         <Option type="Map" name="d">
                           <Option value="0.57" type="double" name="exponent"/>
                           <Option value="@MAXSCALE@" type="double" name="maxSize"/>
-                          <Option value="@MAXIMUM@" type="double" name="maxValue"/>
+                          <Option value="@MAXIMUM2@" type="double" name="maxValue"/>
                           <Option value="@MINSCALE@" type="double" name="minSize"/>
-                          <Option value="@MINIMUM@" type="double" name="minValue"/>
+                          <Option value="@MINIMUM2@" type="double" name="minValue"/>
                           <Option value="0" type="double" name="nullSize"/>
                           <Option value="2" type="int" name="scaleType"/>
                         </Option>

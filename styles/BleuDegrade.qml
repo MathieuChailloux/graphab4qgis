@@ -44,7 +44,7 @@
                   <Option name="properties" type="Map">
                     <Option name="fillColor" type="Map">
                       <Option value="true" name="active" type="bool"/>
-                      <Option value="@FIELDNAME@" name="field" type="QString"/>
+                      <Option value="@FIELDNAME1@" name="field" type="QString"/>
                       <Option name="transformer" type="Map">
                         <Option name="d" type="Map">
                           <Option name="colorramp" type="Map">
@@ -58,8 +58,8 @@
                             </Option>
                             <Option value="gradient" name="type" type="QString"/>
                           </Option>
-                          <Option value="@MAXIMUM@" name="maxValue" type="double"/>
-                          <Option value="@MINIMUM@" name="minValue" type="double"/>
+                          <Option value="@MAXIMUM1@" name="maxValue" type="double"/>
+                          <Option value="@MINIMUM1@" name="minValue" type="double"/>
                           <Option value="0,0,0,255" name="nullColor" type="QString"/>
                           <Option value="" name="rampName" type="QString"/>
                         </Option>
@@ -69,14 +69,14 @@
                     </Option>
                     <Option name="size" type="Map">
                       <Option value="true" name="active" type="bool"/>
-                      <Option value="@FIELDNAME@" name="field" type="QString"/>
+                      <Option value="@FIELDNAME2@" name="field" type="QString"/>
                       <Option name="transformer" type="Map">
                         <Option name="d" type="Map">
                           <Option name="exponent" type="double" value="0.57"/>
                           <Option name="maxSize" type="double" value="@MAXSCALE@"/>
-                          <Option name="maxValue" type="double" value="@MAXIMUM@"/>
+                          <Option name="maxValue" type="double" value="@MAXIMUM2@"/>
                           <Option name="minSize" type="double" value="@MINSCALE@"/>
-                          <Option name="minValue" type="double" value="@MINIMUM@"/>
+                          <Option name="minValue" type="double" value="@MINIMUM2@"/>
                           <Option name="nullSize" type="double" value="0"/>
                           <Option name="scaleType" type="int" value="2"/>
                         </Option>
