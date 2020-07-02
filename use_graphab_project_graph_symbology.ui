@@ -134,7 +134,7 @@
     </rect>
    </property>
    <property name="text">
-    <string>Centroid size based on the default fieldname</string>
+    <string>Circle size based on the 'Capacity'</string>
    </property>
    <property name="checked">
     <bool>true</bool>

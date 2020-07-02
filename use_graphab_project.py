@@ -211,15 +211,16 @@ class UseGraphabProject:
     def initGui(self):
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
 
-        icon_path = ':/plugins/use_graphab_project/icon.png'
+        icon_path_base = ':/plugins/use_graphab_project/icon.png'
         self.add_action(
-            icon_path,
+            icon_path_base,
             text=self.tr(u'Use a Graphab project'),
             callback=self.run,
             parent=self.iface.mainWindow())
-            
+        
+        # icon_path_base = ':/plugins/use_graphab_project/icon_symbo.png'
         self.add_action(
-            icon_path,
+            icon_path_base,
             text=self.tr(u'Change Graph Symbology'),
             callback=self.startConfigChangeSymbology,
             parent=self.iface.mainWindow())
