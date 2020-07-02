@@ -407,8 +407,11 @@ class UseGraphabProject:
                 self.symbologyWindow.lineEdit.clear()
                 self.symbologyWindow.lineEdit_2.clear()
                 
-                #populate the combobox with existing fieldnames               
-                layer = layers[0]
+                #populate the combobox with existing fieldnames 
+                for layerProject in projectGroup.children():
+                    if layerProject.name() == 'patches':
+                        layer = layerProject.layer()
+                        break
                 self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
                 #populate the combobox with existing style files names
                 self.symbologyWindow.comboBox_2.addItems(self.stylesTabUnabled)
