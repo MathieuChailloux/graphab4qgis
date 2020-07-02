@@ -38,7 +38,8 @@ from qgis.core import (
     QgsVectorLayerJoinInfo,
     QgsFillSymbol,
     QgsLineSymbol,
-    QgsFeatureRequest
+    QgsFeatureRequest,
+    QgsLayerTreeGroup
 )
 from PyQt5.QtCore import QFileInfo
 # Initialize Qt resources from file resources.py
@@ -47,13 +48,14 @@ import tempfile
 
 # Import the code for the DialogWindow
 from .use_graphab_project_graph_symbology_dialog import UseGraphabProjectGraphSymbologyDialog
+from .select_project_window_dialog import SelectProjectWindow
 import os.path
 
 # Module to convert graphab xml file to python object
 from .xmlToPython import convertXmlToPy
 
 # To add contextuel menu
-from .context_menu_graphab import CustomMenuProvider
+#from .context_menu_graphab import CustomMenuProvider
 
 
 class UseGraphabProject:
@@ -103,13 +105,16 @@ class UseGraphabProject:
         
         self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
         
-        self.nbProject = 0
-        self.validProject = False
+        # self.nbProject = 0
+        # self.validProject = False
         
         self.tabProject = []
         self.tabFileNameProject = []
         
-        self.ltv = None
+        # self.ltv = None
+        
+        self.projectWindowActive = False
+        self.projectWindow = None
 
 
     # noinspection PyMethodMayBeStatic
@@ -212,6 +217,12 @@ class UseGraphabProject:
             text=self.tr(u'Use a Graphab project'),
             callback=self.run,
             parent=self.iface.mainWindow())
+            
+        self.add_action(
+            icon_path,
+            text=self.tr(u'Change Graph Symbology'),
+            callback=self.startConfigChangeSymbology,
+            parent=self.iface.mainWindow())
 
     #--------------------------------------------------------------------------
 
@@ -253,6 +264,7 @@ class UseGraphabProject:
         try:
             projectTemp = convertXmlToPy(filename)
         except:
+            print("Corrupt XML file or representing no Graphab Project")
             return
         
         self.project = projectTemp
@@ -313,7 +325,67 @@ class UseGraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def changeSymbology(self, graphGroup):
+    def startConfigChangeSymbology(self):
+        if not self.projectWindowActive and self.unableGraph:
+            self.projectWindowActive = True
+            ltv = self.iface.layerTreeView()
+            nodeSelected = ltv.currentNode()
+            
+            #create a list with all graphs name
+            listGraphName = []
+            for project in self.tabProject:
+                for graph in project.graphs:
+                    listGraphName.append(graph.name)
+            
+            if (not nodeSelected or type(nodeSelected) != QgsLayerTreeGroup) and self.projectWindow == None:
+                #open project window
+                self.startProjectWindow()
+                self.closeProjectWindow()
+                
+            elif nodeSelected.name() in [project.name for project in self.tabProject]:
+                self.changeSymbology(nodeSelected)
+                self.closeProjectWindow()
+                
+            elif nodeSelected.name() in listGraphName:
+                self.changeSymbology(nodeSelected.parent().parent(), nodeSelected)
+                self.closeProjectWindow()
+                
+            elif self.projectWindow == None:
+                #open project window
+                self.startProjectWindow()
+                self.closeProjectWindow()
+                
+            else:
+                self.closeProjectWindow()
+    
+    #--------------------------------------------------------------------------
+    
+    def startProjectWindow(self):
+        self.projectWindow = SelectProjectWindow()
+                
+        #clear
+        self.projectWindow.comboBox.clear()
+        
+        #populate the combobox with existing projectname
+        self.projectWindow.comboBox.addItems([project.name for project in self.tabProject])
+        
+        # show the dialog
+        self.projectWindow.show()
+        
+        # Run the dialog event loop
+        result = self.projectWindow.exec_()
+        
+        if result:
+            # find the group belonging to the project selected
+            root = QgsProject.instance().layerTreeRoot()
+            selectedProjectNameIndex = self.projectWindow.comboBox.currentIndex()
+            projectname = self.tabProject[selectedProjectNameIndex].name
+            projectGroupSelected = root.findGroup(projectname)
+            self.changeSymbology(projectGroupSelected)
+    
+    #--------------------------------------------------------------------------
+    
+    def changeSymbology(self, projectGroup, graphGroup = None):
         #make sure that window can be use
         layers = QgsProject.instance().mapLayersByName('patches')
         if len(layers) < 2:
@@ -331,6 +403,7 @@ class UseGraphabProject:
                 #clear
                 self.symbologyWindow.comboBox.clear()
                 self.symbologyWindow.comboBox_2.clear()
+                self.symbologyWindow.comboBox_3.clear()
                 self.symbologyWindow.lineEdit.clear()
                 self.symbologyWindow.lineEdit_2.clear()
                 
@@ -339,6 +412,10 @@ class UseGraphabProject:
                 self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
                 #populate the combobox with existing style files names
                 self.symbologyWindow.comboBox_2.addItems(self.stylesTabUnabled)
+                #populate the combobox with existing groups names
+                self.symbologyWindow.comboBox_3.addItems([groupGraphLoop.name() for groupGraphLoop in projectGroup.children()[0].children()])
+                if graphGroup != None:
+                    self.symbologyWindow.comboBox_3.setCurrentIndex(projectGroup.children()[0].children().index(graphGroup))
                 
                 #writing default value for min and max scale
                 self.symbologyWindow.lineEdit.setText("1")
@@ -352,66 +429,78 @@ class UseGraphabProject:
                 # See if OK was pressed
                 if result:
                     # change symbology of graph selected
-                    self.getInfoGraph(layer, graphGroup)
+                    self.getInfoGraph(layer, projectGroup)
                     
-                self.closeWindow()
+                self.closeSymbologyWindow()
 
     #--------------------------------------------------------------------------
     
-    def closeWindow(self):
+    def closeSymbologyWindow(self):
         self.symbologyWindowActive = False
         self.symbologyWindow = None
     
     #--------------------------------------------------------------------------
     
-    def getInfoGraph(self, layer, graphGroup):
+    def closeProjectWindow(self):
+        self.projectWindowActive = False
+        self.projectWindow = None
+    
+    #--------------------------------------------------------------------------
+    
+    def getInfoGraph(self, layer, projectGroup):
         fieldname = 'Capacity'
         styleName = 'BleuDegrade'
         minScale = None
         maxScale = None
         
-        # for all patches of graph
-        root = QgsProject.instance().layerTreeRoot()
-        layers = QgsProject.instance().mapLayersByName('patches')
-        for layerGraph in layers:
-            root_layer = root.findLayer(layerGraph.id())
-            if root_layer:
-                if root_layer.parent().name() == graphGroup.name():
-                    #get fieldname choosen
-                    selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
-                    fieldname = layer.fields()[selectedFieldNameIndex].name()
+        #get graphGroup choosen
+        selectedgraphGroupIndex = self.symbologyWindow.comboBox_3.currentIndex()
+        graphGroup = projectGroup.children()[0].children()[selectedgraphGroupIndex]
+        
+        # get patches of the specific graphGroup
+        for layerGraphTree in graphGroup.children():
+            if layerGraphTree.name() == 'patches':
+                layerGraph = layerGraphTree.layer()
+                #get fieldname choosen
+                selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
+                fieldname = layer.fields()[selectedFieldNameIndex].name()
+                
+                #get stylename choosen
+                selectedStyleNameIndex = self.symbologyWindow.comboBox_2.currentIndex()
+                styleName = self.stylesTabUnabled[selectedStyleNameIndex]
+                
+                #get min and max scale
+                minScaleTampon = self.symbologyWindow.lineEdit.text()
+                if minScaleTampon.isnumeric():
+                    minScale = minScaleTampon
                     
-                    #get stylename choosen
-                    selectedStyleNameIndex = self.symbologyWindow.comboBox_2.currentIndex()
-                    styleName = self.stylesTabUnabled[selectedStyleNameIndex]
+                maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
+                if maxScaleTampon.isnumeric():
+                    maxScale = maxScaleTampon
                     
-                    #get min and max scale
-                    minScaleTampon = self.symbologyWindow.lineEdit.text()
-                    if minScaleTampon.isnumeric():
-                        minScale = minScaleTampon
-                        
-                    maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
-                    if maxScaleTampon.isnumeric():
-                        maxScale = maxScaleTampon
-                        
-                    #get a boolean if the checkbox is checked
-                    defaultSize = self.symbologyWindow.checkBox.isChecked()
-                    
-                    self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale, defaultSize)
-                    
-                    QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
-                    graphGroup.setItemVisibilityChecked(True)
+                #get a boolean if the checkbox is checked
+                defaultSize = self.symbologyWindow.checkBox.isChecked()
+                
+                self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale, defaultSize)
+                
+                QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
+                graphGroup.setItemVisibilityChecked(True)
     
     #--------------------------------------------------------------------------
     
-    def addingMenu(self):
-        if (self.nbProject == 0) or (self.ltv == None):
-            #replace the menu provider by a new menu with more options
-            self.ltv = self.iface.layerTreeView()
-            defaultMenuProvider = self.ltv.menuProvider()
-            self.providerCustom = CustomMenuProvider(self.ltv,defaultMenuProvider, self)
-            self.ltv.setMenuProvider(self.providerCustom)
-        
+    # def addingMenu(self):
+        # if (self.nbProject == 0) or (self.ltv == None):
+            # replace the menu provider by a new menu with more options
+            # self.ltv = self.iface.layerTreeView()
+            # self.defaultMenuProvider = self.ltv.menuProvider()
+            # self.providerCustom = CustomMenuProvider(self.ltv, self)
+            # self.ltv.setMenuProvider(self.providerCustom)    
+    
+    #--------------------------------------------------------------------------
+    
+    # def getDefaultContextMenu(self):
+        # self.ltv = self.iface.layerTreeView()
+        # return self.defaultMenuProvider.createContextMenu(), self.ltv
     
     #--------------------------------------------------------------------------
 
@@ -774,11 +863,11 @@ class UseGraphabProject:
             # execute the plugin
             self.select_output_file()
             
-            if self.validProject:
+            # if self.validProject:
                 #adding menu
-                self.addingMenu()
-                self.nbProject += 1
-                self.validProject = False
+                # self.addingMenu()
+                # self.nbProject += 1
+                # self.validProject = False
             
             # close the plugin
             self.onClosePlugin()

@@ -22,21 +22,25 @@
  ***************************************************************************/
 """
 
-from qgis.core import QgsLayerTreeGroup
+from qgis.core import QgsLayerTreeGroup, QgsLayerTreeLayer
 from qgis.gui import QgsLayerTreeViewMenuProvider
 from PyQt5.QtWidgets import QMenu
 
 class CustomMenuProvider(QgsLayerTreeViewMenuProvider):
 
-    def __init__(self, view, provider, UseGraphabProject):
+    def __init__(self, view, UseGraphabProject):
         QgsLayerTreeViewMenuProvider.__init__(self)
         self.view = view
         self.defaultActions = view.defaultActions()
-        self.provideDefault = provider
         self.UseGraphabProject = UseGraphabProject
 
     def createContextMenu(self):
-        menu = self.provideDefault.createContextMenu()
+        if not self.view.currentNode():
+            return None
+            
+        # menu = QMenu()
+        menu, self.view = self.UseGraphabProject.getDefaultContextMenu()
+        print(type(self.view.currentNode()))
         
         #create a list with all graphs name
         listGraphName = []
@@ -44,10 +48,13 @@ class CustomMenuProvider(QgsLayerTreeViewMenuProvider):
             for graph in project.graphs:
                 listGraphName.append(graph.name)
         
-        if (len(self.view.selectedNodes()) == 1) and (type(self.view.selectedNodes()[0]) == QgsLayerTreeGroup) and (self.view.selectedNodes()[0].name() in listGraphName):
+        if (type(self.view.currentNode()) == QgsLayerTreeGroup) and (self.view.currentNode().name() in listGraphName):
             menu.addSeparator()
-            menu.addAction("Change Centoids Symbology", lambda : self.UseGraphabProject.changeSymbology(self.view.selectedNodes()[0]))
+            menu.addAction("Change Centoids Symbology", lambda : self.UseGraphabProject.changeSymbology(self.view.currentNode()))
+        elif type(self.view.currentNode()) == QgsLayerTreeLayer:
+            menu.addAction("Test", self.testFonction)
+            
         return menu
         
-    def setUseGraphabProject(self, graphab):
-        self.UseGraphabProject = graphab
+    def testFonction(self):
+        print("OK")
