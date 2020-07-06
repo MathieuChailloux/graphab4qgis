@@ -1,0 +1,18 @@
+[general]
+name=ThemaPlugin
+description=
+category=Analysis
+version=1.0
+qgisMinimumVersion=3.0
+
+author=Gilles Vuidel
+email=gvuidel@ubfc.fr
+
+tags=analysis,processing
+
+homepage=
+tracker=
+repository=
+
+experimental=True
+deprecated=False

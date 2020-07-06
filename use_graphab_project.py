@@ -57,6 +57,10 @@ from .xmlToPython import convertXmlToPy
 # To add contextuel menu
 #from .context_menu_graphab import CustomMenuProvider
 
+#import ThemaProvider
+from qgis.core import QgsApplication
+from .thema.ThemaProvider import ThemaProvider
+
 
 class UseGraphabProject:
     """QGIS Plugin Implementation."""
@@ -206,6 +210,10 @@ class UseGraphabProject:
         self.actions.append(action)
 
         return action
+        
+    def initProcessing(self):
+        self.themaProvider = ThemaProvider()
+        QgsApplication.processingRegistry().addProvider(self.themaProvider)
 
 
     def initGui(self):
@@ -224,6 +232,10 @@ class UseGraphabProject:
             text=self.tr(u'Change Graph Symbology'),
             callback=self.startConfigChangeSymbology,
             parent=self.iface.mainWindow())
+            
+            
+        #init processing
+        self.initProcessing()
 
     #--------------------------------------------------------------------------
 
