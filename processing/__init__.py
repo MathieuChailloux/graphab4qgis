@@ -13,9 +13,3 @@
 
 
 __revision__ = '$Format:%H$'
-
-from .ThemaPlugin import ThemaPlugin
-
-
-def classFactory(iface):
-    return ThemaPlugin()

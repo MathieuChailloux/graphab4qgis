@@ -13,8 +13,6 @@
 
 from qgis.core import QgsProcessingProvider
 from processing.core.ProcessingConfig import Setting, ProcessingConfig
-from .Rasterize import Rasterize
-from .Rasterize_over import Rasterize_over
 from .GraphabCreateLinkset import GraphabCreateLinkset
 from .GraphabCreateGraph import GraphabCreateGraph
 
@@ -83,5 +81,5 @@ class ThemaProvider(QgsProcessingProvider):
         even if the list does not change, since the self.algs list is
         cleared before calling this method.
         """
-        for alg in [Rasterize(), Rasterize_over(), GraphabCreateLinkset(), GraphabCreateGraph()]:
+        for alg in [GraphabCreateLinkset(), GraphabCreateGraph()]:
             self.addAlgorithm(alg)

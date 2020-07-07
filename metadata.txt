@@ -3,8 +3,8 @@
 # This file should be included when you package your plugin.# Mandatory items:
 
 [general]
-name=Use Graphab Project
-qgisMinimumVersion=3.0
+name=Graphab
+qgisMinimumVersion=3.10
 description=This plugin allows you to convert easly a Graphab project
 version=0.1
 author=Robin Marlin-Lefebvre

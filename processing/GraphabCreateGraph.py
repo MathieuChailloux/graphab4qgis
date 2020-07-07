@@ -42,6 +42,7 @@ from qgis.core import (QgsProcessing,
                        QgsProcessingParameterFile,
                        QgsProcessingParameterBoolean)
 
+import subprocess
 import os
 
 class GraphabCreateGraph(QgsProcessingAlgorithm):
@@ -157,36 +158,36 @@ class GraphabCreateGraph(QgsProcessingAlgorithm):
         if distanceMax > 0:
             commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName+' threshold='+str(distanceMax)
             
-            # commandSplit = ['java','-jar']
-            # commandSplit.append('"'+_inputJar+'"')
-            # commandSplit.append('--project')
-            # commandSplit.append('"'+project+'"')
-            # commandSplit.append('--uselinkset')
-            # commandSplit.append(linksetName)
-            # commandSplit.append('--graph')
-            # commandSplit.append('name='+graphName)
-            # commandSplit.append('threshold='+str(distanceMax))
+            commandSplit = ['java','-jar']
+            commandSplit.append(_inputJar)
+            commandSplit.append('--project')
+            commandSplit.append(project)
+            commandSplit.append('--uselinkset')
+            commandSplit.append(linksetName)
+            commandSplit.append('--graph')
+            commandSplit.append('name='+graphName)
+            commandSplit.append('threshold='+str(distanceMax))
             
         else:
             commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName
             
-            # commandSplit = ['java','-jar']
-            # commandSplit.append('"'+_inputJar+'"')
-            # commandSplit.append('--project')
-            # commandSplit.append('"'+project+'"')
-            # commandSplit.append('--uselinkset')
-            # commandSplit.append(linksetName)
-            # commandSplit.append('--graph')
-            # commandSplit.append('name='+graphName)
+            commandSplit = ['java','-jar']
+            commandSplit.append(_inputJar)
+            commandSplit.append('--project')
+            commandSplit.append(project)
+            commandSplit.append('--uselinkset')
+            commandSplit.append(linksetName)
+            commandSplit.append('--graph')
+            commandSplit.append('name='+graphName)
         
         
-        # print(commandSplit)
-        # subprocess.run(commandSplit)
+        print(commandSplit)
+        subprocess.run(commandSplit, shell=False)
         
-        stream = os.popen(commandToExec)
+        # stream = subprocess.run(commandToExec)
         
-        print(commandToExec)
-        print(stream.read())
+        # print(commandToExec)
+        # print(stream.read())
         
         return {self.INPUT: project, self.NAMEGRAPH: graphName, self.NAMELINKSET: linksetName, self.DIST: distanceMax }
 
