@@ -8,8 +8,9 @@
                               -------------------
         begin                : 2020-04-20
         git sha              : $Format:%H$
-        copyright            : (C) 2020 by Robin Marlin-Lefebvre
+        copyright            : (C) 2020 by ThéMA
         email                : robin.marlinl@gmail.com
+        author               : Robin Marlin-Lefebvre
  ***************************************************************************/
 
 /***************************************************************************
@@ -25,41 +26,24 @@
 import os # This is is needed in the pyqgis console also
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
-from qgis.PyQt.QtGui import QIcon, QColor
-from qgis.PyQt.QtWidgets import QAction, QFileDialog
-from qgis.core import (
-    Qgis,
-    QgsProject,
-    QgsVectorLayer,
-    QgsRasterLayer,
-    QgsSingleBandGrayRenderer,
-    QgsRasterBandStats,
-    QgsContrastEnhancement,
-    QgsVectorLayerJoinInfo,
-    QgsFillSymbol,
-    QgsLineSymbol,
-    QgsFeatureRequest,
-    QgsLayerTreeGroup
-)
-from PyQt5.QtCore import QFileInfo
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QAction
+
 # Initialize Qt resources from file resources.py
 from .resources import *
-import tempfile
 
-# Import the code for the DialogWindow
-from .graphab_graph_symbology_dialog import GraphabGraphSymbologyDialog
-from .graphab_select_project_dialog import GraphabSelectProjectDialog
-import os.path
-
-# Module to convert graphab xml file to python object
-from .xmlToPython import convertXmlToPy
-
-# To add contextuel menu
+# To add contextuel menu (UNSTABLE)
 #from .context_menu_graphab import CustomMenuProvider
 
 #import ThemaProvider
 from qgis.core import QgsApplication
 from .processing.ThemaProvider import ThemaProvider
+
+# Import necessary objects
+from .GraphabProject import GraphabProject
+from .GraphabStyle import GraphabStyle
+from .GraphabSymbologyDialog import GraphabSymbologyDialog
+from .GraphabProjectDialog import GraphabProjectDialog
 
 
 class Graphab:
@@ -104,8 +88,6 @@ class Graphab:
         self.pluginIsActive = False
         
         # variable for symbology dialog verification
-        self.symbologyWindowActive = False
-        self.symbologyWindow = None
         self.unableGraph = False
         
         # all available styles for Graph circles
@@ -120,10 +102,14 @@ class Graphab:
         # self.nbProject = 0
         # self.validProject = False
         
-        # variable for symbology dialog verification when you have to select a Graphab project
-        self.projectWindowActive = False
-        self.projectWindow = None
+        # All necessary objects
+        self.GraphabProject = GraphabProject(self)
+        self.GraphabStyle = GraphabStyle(self)
+        self.GraphabSymbologyDialog = GraphabSymbologyDialog(self)
+        self.GraphabProjectDialog = GraphabProjectDialog(self)
+        
 
+    #--------------------------------------------------------------------------
 
     # noinspection PyMethodMayBeStatic
     def tr(self, message):
@@ -140,6 +126,7 @@ class Graphab:
         # noinspection PyTypeChecker,PyArgumentList,PyCallByClass
         return QCoreApplication.translate('Graphab', message)
 
+    #--------------------------------------------------------------------------
 
     def add_action(
         self,
@@ -215,12 +202,15 @@ class Graphab:
 
         return action
         
+    #--------------------------------------------------------------------------
+    
     def initProcessing(self):
         """Create the ThéMA provider menu and add it to the processing toolbox."""
         
         self.themaProvider = ThemaProvider()
         QgsApplication.processingRegistry().addProvider(self.themaProvider)
 
+    #--------------------------------------------------------------------------
 
     def initGui(self):
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
@@ -238,7 +228,7 @@ class Graphab:
         self.add_action(
             icon_path_symbo,
             text=self.tr(u'Change Graph Symbology'),
-            callback=self.startConfigChangeSymbology,
+            callback=self.GraphabProjectDialog.startConfigChangeSymbology,
             parent=self.iface.mainWindow())
             
             
@@ -252,6 +242,7 @@ class Graphab:
 
         self.pluginIsActive = False
 
+    #--------------------------------------------------------------------------
 
     def unload(self):
         """Removes the plugin menu item and icon from QGIS GUI."""
@@ -267,339 +258,7 @@ class Graphab:
             self.iface.removeToolBarIcon(action)
         # remove the toolbar
         del self.toolbar
-
-    #--------------------------------------------------------------------------
-    
-    def select_output_file(self):
-        """It's the main function of the plugin. It make some verifications, get the XML file
-        of a Graphab project, transform it in Python object and load all required files like : 
-        patches, linkset..."""
         
-        # update the list of loaded projects
-        self.updateLoadedProject()
-        
-        # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
-        filename, _filter = QFileDialog.getOpenFileName(
-        None, "Select graphab project","", '*.xml')
-        
-        # when you close the window but you haven't select a file
-        if filename is None or filename == '':
-            return
-            
-        #if the file is already load the plugin stop
-        if os.path.normcase(filename) in self.tabFileNameProject:
-            return
-        
-        # creation of a python object named 'project' using my lib 'xmlToPython'
-        try:
-            projectTemp = convertXmlToPy(filename)
-        except:
-            # if error stop the plugin
-            print("Corrupt XML file or representing no Graphab Project")
-            return
-        
-        self.project = projectTemp
-        # self.validProject = True
-        
-        #save new project
-        self.tabFileNameProject.append(os.path.normcase(filename))
-        self.tabProject.append(self.project)
-        
-        # creation of a layers group with the name of the Graphab project
-        root = QgsProject.instance().layerTreeRoot()
-        projectGroup = root.addGroup(self.project.name)
-        
-        # get the path to the directory of the project
-        path_to_directory = os.path.dirname(filename)
-        
-        # try to load the source.tif file in 'projectGroup' layers group
-        path_to_sourcetif = os.path.join(path_to_directory, "source.tif")
-        self.setSource(path_to_sourcetif, projectGroup)
-        
-        # try to load the patches.shp file in 'projectGroup' layers group and the patches.csv file if it exists
-        path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
-        path_to_patchescsv = os.path.join(path_to_directory, "patches.csv")
-        
-        if os.path.isfile(path_to_patchescsv):
-            self.setPatches(path_to_patchesshp, projectGroup, path_to_patchescsv)
-        else:
-            self.setPatches(path_to_patchesshp, projectGroup)
-        
-        # get all graphab linksets and add them in qgis layers group 'Linksets' with for each a new layers group
-        linksetsGroup = projectGroup.insertGroup(0, 'Linksets')
-        for linkset in self.project.costLinks:
-            linksetFile = linkset.name+"-links"
-            path_to_linkset = os.path.join(path_to_directory, linksetFile+".shp")
-            csv_path = os.path.join(path_to_directory, linksetFile+".csv")
-            linksetGroup = linksetsGroup.addGroup(linkset.name)
-            self.setLinkset(path_to_linkset, csv_path, linksetGroup, linkset.type)
-            
-        # get all graphab graph and add them in qgis layers group 'Graphs' with for each a new layers group
-        graphsGroup = projectGroup.insertGroup(0, 'Graphs')
-        
-        #when you active one graph group; others graph group are disabled
-        graphsGroup.setIsMutuallyExclusive(True)
-        
-        #load each graph
-        for graph in self.project.graphs:
-            path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
-            csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
-            graphGroup = graphsGroup.addGroup(graph.name)
-            
-            path_to_voronoi = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
-            
-            if os.path.isfile(path_to_patchescsv):
-                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type, path_to_patchescsv)
-            else:
-                self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type)
-            
-
-    #--------------------------------------------------------------------------
-    
-    def updateLoadedProject(self):
-        """Compare the name of Project groups load in the QGIS layer window and the name of Projects saved. 
-        Delete Projects saved they are missing."""
-        
-        # To stock index of project missing
-        tabToDelete = []
-        index = 0
-        # Get QGIS layer window
-        root = QgsProject.instance().layerTreeRoot()
-        
-        # For each Project saved
-        for project in self.tabProject:
-            index += 1
-            # Try to find the Project group
-            projectGroup = root.findGroup(project.name)
-            # If Project group is missing
-            if projectGroup == None:
-                tabToDelete.append(index)
-        
-        # Begin by the end of index to provide index error and delete Project + File project
-        tabToDelete.reverse()
-        for toDelete in tabToDelete:
-            self.tabProject.pop(toDelete - 1)
-            self.tabFileNameProject.pop(toDelete - 1)
-
-        # Disable Symbology button if no Project load
-        if len(self.tabProject) == 0:
-            self.unableGraph = False
-    
-    #--------------------------------------------------------------------------
-    
-    def startConfigChangeSymbology(self):
-        """Here start the verification to change the symbology of a Graph. Depending the number of 
-        Project or a file selected on the QGIS layer window, a window can be open or not. This function is 
-        called but the 'Change symbology button'."""
-        
-        # Verif if a Project has been deleted
-        self.updateLoadedProject()
-        # If there's Graph to edit and the function isn't already use, it start find which Project graph edit
-        if not self.projectWindowActive and self.unableGraph:
-            self.projectWindowActive = True
-            # Get the current selected layer if it exist
-            ltv = self.iface.layerTreeView()
-            nodeSelected = ltv.currentNode()
-            
-            #create a list with all graphs name
-            listGraphName = []
-            for project in self.tabProject:
-                for graph in project.graphs:
-                    listGraphName.append(graph.name)
-            
-            # Verif if there is Graph availables and stop the function if not
-            if len(listGraphName) == 0:
-                self.unableGraph = False
-                self.closeProjectWindow()
-                return
-            
-            # If there is only one Project loaded and no Graph selected : considere the selected project is the only one available and edit it
-            if len(self.tabProject) == 1 and nodeSelected.name() not in listGraphName:
-                root = QgsProject.instance().layerTreeRoot()
-                projectname = self.tabProject[0].name
-                projectGroupSelected = root.findGroup(projectname)
-                # Open a window to choose a Graph of the Project choosen and its symbology
-                self.changeSymbology(projectGroupSelected)
-                self.closeProjectWindow()
-                return
-            
-            # If there is more than 1 Project and no Graph selected : open a window to choose what Project to edit
-            if (not nodeSelected or type(nodeSelected) != QgsLayerTreeGroup) and self.projectWindow == None:
-                #open a select project window
-                self.startProjectWindow()
-                self.closeProjectWindow()
-            
-            # If there is 1 Project selected : open the window to choose a Graph of it to edit
-            elif nodeSelected.name() in [project.name for project in self.tabProject]:
-                # Open a window to choose a Graph of the Project choosen and its symbology
-                self.changeSymbology(nodeSelected)
-                self.closeProjectWindow()
-            
-            # If there is 1 Graph selected : open a window to to edit it (but the Graph can be change by the user if he want)
-            elif nodeSelected.name() in listGraphName:
-                # Open a window to change symbology of the Graph selected
-                self.changeSymbology(nodeSelected.parent().parent(), nodeSelected)
-                self.closeProjectWindow()
-                
-            # Never use but we never know
-            elif self.projectWindow == None:
-                #open a select project window
-                self.startProjectWindow()
-                self.closeProjectWindow()
-            else:
-                self.closeProjectWindow()
-    
-    #--------------------------------------------------------------------------
-    
-    def startProjectWindow(self):
-        """Create a dialog window to select a Project available and send it to changeSymbology()."""
-        
-        # Create the dialog window
-        self.projectWindow = GraphabSelectProjectDialog()
-                
-        #clear
-        self.projectWindow.comboBox.clear()
-        
-        #populate the combobox with existing projectname
-        self.projectWindow.comboBox.addItems([project.name for project in self.tabProject])
-        
-        # show the dialog
-        self.projectWindow.show()
-        
-        # Run the dialog event loop
-        result = self.projectWindow.exec_()
-        
-        # If OK clicked
-        if result:
-            # find the group belonging to the project selected
-            root = QgsProject.instance().layerTreeRoot()
-            selectedProjectNameIndex = self.projectWindow.comboBox.currentIndex()
-            projectname = self.tabProject[selectedProjectNameIndex].name
-            projectGroupSelected = root.findGroup(projectname)
-            # Open a window to choose a Graph of the Project choosen and its symbology
-            self.changeSymbology(projectGroupSelected)
-    
-    #--------------------------------------------------------------------------
-    
-    def changeSymbology(self, projectGroup, graphGroup = None):
-        """Open a dialog window to choose a Graph (if it is not done yet) of a specific Project and 
-        paramters like the color ramp of circles, the scale size, the field what color depends and if 
-        the size depends of  the Capacity of circles or not."""
-        
-        #make sure that window can be use
-        layers = QgsProject.instance().mapLayersByName('patches')
-        if len(layers) < 2:
-            self.unableGraph = False
-        
-        if self.unableGraph:
-            #open a window to set parameter of centroids
-            if not self.symbologyWindowActive:
-                self.symbologyWindowActive = True
-                
-                if self.symbologyWindow == None:
-                    # Create the dockwidget (after translation) and keep reference
-                    self.symbologyWindow = GraphabGraphSymbologyDialog()
-                
-                #clear
-                self.symbologyWindow.comboBox.clear()
-                self.symbologyWindow.comboBox_2.clear()
-                self.symbologyWindow.comboBox_3.clear()
-                self.symbologyWindow.lineEdit.clear()
-                self.symbologyWindow.lineEdit_2.clear()
-                
-                #populate the combobox with existing fieldnames 
-                for layerProject in projectGroup.children():
-                    if layerProject.name() == 'patches':
-                        layer = layerProject.layer()
-                        break
-                self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
-                #populate the combobox with existing style files names
-                self.symbologyWindow.comboBox_2.addItems(self.stylesTabUnabled)
-                #populate the combobox with existing groups names
-                self.symbologyWindow.comboBox_3.addItems([groupGraphLoop.name() for groupGraphLoop in projectGroup.children()[0].children()])
-                if graphGroup != None:
-                    self.symbologyWindow.comboBox_3.setCurrentIndex(projectGroup.children()[0].children().index(graphGroup))
-                
-                #writing default value for min and max scale
-                self.symbologyWindow.lineEdit.setText("1")
-                self.symbologyWindow.lineEdit_2.setText("25")
-                
-                # show the dialog
-                self.symbologyWindow.show()
-                
-                # Run the dialog event loop
-                result = self.symbologyWindow.exec_()
-                # See if OK was pressed
-                if result:
-                    # change symbology of graph selected
-                    self.getInfoGraph(layer, projectGroup)
-                
-                # Close the window
-                self.closeSymbologyWindow()
-
-    #--------------------------------------------------------------------------
-    
-    def closeSymbologyWindow(self):
-        """Close the winow use to change a Graph symbology"""
-        
-        self.symbologyWindowActive = False
-        self.symbologyWindow = None
-    
-    #--------------------------------------------------------------------------
-    
-    def closeProjectWindow(self):
-        """Close the window use to select a Project for changing one of its Graph symbology"""
-        
-        self.projectWindowActive = False
-        self.projectWindow = None
-    
-    #--------------------------------------------------------------------------
-    
-    def getInfoGraph(self, layer, projectGroup):
-        """Get parameters entered by the user in the Symbology window and use them to change the symbology
-        of the Graph selected."""
-        
-        # Set default parameters
-        fieldname = 'Capacity'
-        styleName = 'BleuDegrade'
-        minScale = None
-        maxScale = None
-        
-        #get graphGroup choosen
-        selectedgraphGroupIndex = self.symbologyWindow.comboBox_3.currentIndex()
-        graphGroup = projectGroup.children()[0].children()[selectedgraphGroupIndex]
-        
-        # get patches of the specific graphGroup
-        for layerGraphTree in graphGroup.children():
-            if layerGraphTree.name() == 'patches':
-                layerGraph = layerGraphTree.layer()
-                #get fieldname choosen
-                selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
-                fieldname = layer.fields()[selectedFieldNameIndex].name()
-                
-                #get stylename choosen
-                selectedStyleNameIndex = self.symbologyWindow.comboBox_2.currentIndex()
-                styleName = self.stylesTabUnabled[selectedStyleNameIndex]
-                
-                #get min and max scale
-                minScaleTampon = self.symbologyWindow.lineEdit.text()
-                if minScaleTampon.isnumeric():
-                    minScale = minScaleTampon
-                    
-                maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
-                if maxScaleTampon.isnumeric():
-                    maxScale = maxScaleTampon
-                    
-                #get a boolean if the checkbox is checked
-                defaultSize = self.symbologyWindow.checkBox.isChecked()
-                
-                # Use paremeters to change the symbology of a specific Graph
-                self.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale, defaultSize)
-                
-                # Set visible on the QGIS layer window the edited Graph 
-                QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
-                graphGroup.setItemVisibilityChecked(True)
-    
     #--------------------------------------------------------------------------
     
     # FUNCTIONS USE FOR THE RIGHT-CLICK MENU PROVIDER
@@ -619,400 +278,6 @@ class Graphab:
     
     #--------------------------------------------------------------------------
 
-    def setSource(self, raster, group):
-        """Load the source.tif file of a loaded Project and change its symbology."""
-        
-        # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(raster)
-        path = fileInfo.filePath()
-        baseName = fileInfo.baseName()
-
-        # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsRasterLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer, False)
-        group.insertLayer(0, layer)
-
-        # If the file is loaded
-        if layer.isValid() is True:
-            print ("Layer was loaded successfully!")
-            # change color of layer that was add
-            myGrayRenderer = QgsSingleBandGrayRenderer(layer.dataProvider(), 1)
-            layer.setRenderer(myGrayRenderer)
-            
-            renderer = layer.renderer()
-            provider = layer.dataProvider()
-
-            layer_extent = layer.extent()
-            uses_band = renderer.usesBands()
-
-            myType = renderer.dataType(uses_band[0])
-
-            stats = provider.bandStatistics(uses_band[0], 
-                                            QgsRasterBandStats.All, 
-                                            layer_extent, 
-                                            0)
-
-            myEnhancement = QgsContrastEnhancement(myType)
-
-            contrast_enhancement = QgsContrastEnhancement.StretchToMinimumMaximum
-
-            myEnhancement.setContrastEnhancementAlgorithm(contrast_enhancement,True)
-            myEnhancement.setMinimumValue(stats.minimumValue)
-            myEnhancement.setMaximumValue(stats.maximumValue)
-
-            layer.renderer().setContrastEnhancement(myEnhancement)
-            # Refresh the symbology
-            layer.triggerRepaint()
-            
-            # Don't set visible the layer such as the loading of a Graphab project
-            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
-
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-
-    #--------------------------------------------------------------------------
-    
-    def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, group, layer):
-        """Join a CSV file to a specific layer. Use for Linkset and Patches."""
-        
-        # Find and load the CSV file
-        # The 'delimiter' is to separate all the data in the CSV file
-        csv_uri = 'file:///' + csv_file_path + '?delimiter=,'            
-        infoLyr = QgsVectorLayer(csv_uri, csv_file_name + ".csv file", "delimitedtext")
-        
-        # If the CSV file is loaded
-        if infoLyr.isValid() is True:
-            print ("Csv file was loaded successfully!")
-            
-            # Add it to the QGIS layer window
-            QgsProject.instance().addMapLayer(infoLyr, False)
-            group.addLayer(infoLyr)
-            
-            # Create the link between the CSV file and the layer based on a specific field ('Id' in general)
-            joinObject = QgsVectorLayerJoinInfo()         
-            
-            joinObject.setJoinLayerId(infoLyr.id())
-            joinObject.setJoinFieldName(joinField)
-            joinObject.setTargetFieldName(targetField)
-            joinObject.setUsingMemoryCache(True)
-            joinObject.setJoinLayer(infoLyr)
-            
-            layer.addJoin(joinObject)
-        
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-                    
-    #--------------------------------------------------------------------------
-    
-    def setVoronoi(self, voronoi, group):
-        """Laod the Graph voronoi file and change its symbology."""
-        
-        # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(voronoi)
-        path = fileInfo.filePath()
-        baseName = fileInfo.baseName()
-
-        # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsVectorLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer, False)
-        group.insertLayer(0, layer)
-
-        # If the file is loaded
-        if layer.isValid() is True:
-            print ("Layer was loaded successfully!")
-            
-            # Create a new symbology
-            symbol = QgsFillSymbol.createSimple({'line_style': 'solid', 'style': 'no'})
-         
-            # apply symbol to layer renderer
-            layer.renderer().setSymbol(symbol)
-             
-            # repaint the layer
-            layer.triggerRepaint()
-            self.iface.layerTreeView().refreshLayerSymbology(layer.id())
-            
-            # Don't set visible the layer such as the loading of a Graphab project
-            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
-            
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-    
-    #--------------------------------------------------------------------------
-    
-    def prepareStyle(self, fieldname, layer, styleName, minScale, maxScale, defaultSizeCentroid):
-        """Edit pre-created symbology files with parameters choose by the user to change the 
-        symbology of a choosen Graph. The symbology file created is not saved because it use temporaly 
-        files."""
-        
-        # get the field of a layer with his name
-        idx=layer.fields().indexFromName(fieldname)
-        
-        # get path of style file
-        _input = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', styleName+'.qml')
-        
-        #read input file
-        with open(_input, "rt") as fin:
-            #read file contents to string
-            data = fin.read()
-            
-            # get min and max of the field wanted
-            _min = layer.minimumValue(idx)
-            _max = layer.maximumValue(idx)
-            
-            # avoid having a display problem because the min and max are identical
-            if _min >= _max:
-                _min = 0
-            
-            if maxScale == None or int(maxScale) <= 1:
-                maxScale = 25
-                
-            if minScale == None or int(minScale) >= int(maxScale) or int(minScale) < 0:
-                minScale = 1
-                
-            #if the checkbox is checked : the size of centroid is based on the Capacity
-            #else it's based on the current fieldname choose by the user
-            if defaultSizeCentroid:
-                defaultFieldname = 'Capacity'
-            else:
-                defaultFieldname = fieldname
-                
-            idx=layer.fields().indexFromName(defaultFieldname)
-            defaultValueMin = layer.minimumValue(idx)
-            defaultValueMax = layer.maximumValue(idx)
-            
-            #replace all occurrences of the required string
-            data = data.replace('@MINIMUM1@', str(_min))
-            data = data.replace('@MAXIMUM1@', str(_max))
-            data = data.replace('@MINIMUM2@', str(defaultValueMin))
-            data = data.replace('@MAXIMUM2@', str(defaultValueMax))
-            data = data.replace('@FIELDNAME1@', fieldname)
-            data = data.replace('@FIELDNAME2@', defaultFieldname)
-            data = data.replace('@MINSCALE@', str(minScale))
-            data = data.replace('@MAXSCALE@', str(maxScale))
-            #close the input file
-            fin.close()
-            #open the a temporary output file in write and read mode
-            _output = tempfile.NamedTemporaryFile(mode = 'w+', dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles'), prefix = 'temp', suffix = '.qml', delete = False)
-            #overrite the output file with the resulting data
-            _output.write(data)
-            #close the file
-            _output.close()
-            
-            #load the syle file
-            self.loadStyle(layer, _output.name, True)
-            
-            #remove temporary file
-            os.remove(_output.name)
-    
-    #--------------------------------------------------------------------------
-    
-    def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, graph, typeGraph, patches_csv = None):
-        """Load every file that compose a Graph and change symboly of them."""
-
-        # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(patches)
-        path = fileInfo.filePath()
-        baseName = fileInfo.baseName()
-        
-        # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsVectorLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer, False)
-        group.insertLayer(0, layer)
-
-        # If the file is loaded
-        if layer.isValid() is True:
-            print ("Layer was loaded successfully!")
-            
-            # Load Linkset with filter or not depending of the type of the Graph loaded
-            if typeGraph != 3 and typeGraph !=2:
-                self.setLinkset(linkset, csv_path, group, _type)
-                
-            if typeGraph == 2:
-                self.setLinksetWithFilter(linkset, csv_path, group, _type, graph)
-            
-            # Load voronoi file
-            self.setVoronoi(voronoi, group)
-            
-            # Set default Graph symbology parameters
-            fieldname = 'Capacity'
-            styleName = 'BleuDegrade'
-            minScale = None
-            maxScale = None
-            defaultSize = True
-
-            # Change the symbology of the current Graph
-            self.prepareStyle(fieldname, layer, styleName, minScale, maxScale, defaultSize)
-            
-            # Join CSV file if it exists
-            if patches_csv is not None:
-                self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
-            
-            # Don't set visible the layer such as the loading of a Graphab project
-            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
-            
-            # Able to open the edit Graph symbology window
-            self.unableGraph = True
-
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-            
-    
-    #--------------------------------------------------------------------------
-    
-    def setLinksetWithFilter(self, linkset, csv_path, group, _type, graph):
-        """Load linkset and add a filter that check if the distance of a link in the linkset is 
-        not superior to the graph threshold""" 
-        
-        # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(linkset)
-        path = fileInfo.filePath()
-        baseName = fileInfo.baseName()
-        
-        # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsVectorLayer(path, baseName, "ogr")
-        QgsProject.instance().addMapLayer(layer, False)
-        group.insertLayer(0, layer)
-        
-        # If the file is loaded
-        if layer.isValid() is True:
-            print ("Layer was loaded successfully!")
-                
-            # Set up of the color which depends of the type of the linkset
-            if(_type) == 1:
-                self.colorizeLine(layer, '#B8C45D')
-            elif(_type) == 2:
-                self.colorizeLine(layer, '#25372B')
-            else:
-                self.colorizeLine(layer, '#BCC3AC')
-            
-            #set filter ("Dist"<Graph.threshold)
-            equation = '"Dist" <= %d' % (graph.threshold,)
-            layer.setSubsetString(equation)
-            
-            # TODO: Trouver moyen de lié 2 id sur 1 id
-            # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
-            
-            # Don't set visible the layer such as the loading of a Graphab project
-            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
-            
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-    
-    #--------------------------------------------------------------------------
-    
-    def loadStyle(self, layer, styleName, full_path = False):
-        """Change the symbology of a layer with a pre-created symbology file"""
-        
-        # load a style which saved in the "styles" dir
-        if not full_path:
-            layer.loadNamedStyle(os.path.dirname(os.path.realpath(__file__))+'/styles/'+styleName+'.qml')
-        else:
-            layer.loadNamedStyle(os.path.realpath(styleName))
-            
-        # refresh
-        layer.triggerRepaint()
-        self.iface.layerTreeView().refreshLayerSymbology(layer.id())
-    
-    #--------------------------------------------------------------------------
-    
-    def setPatches(self, vector, group, csv_path = None):
-        """Load patches.shp file and change its symbology. If an CSV file exists : join it."""
-
-        # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(vector)
-        path = fileInfo.filePath()
-        baseName = fileInfo.baseName()
-
-        # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsVectorLayer(path, baseName)
-        QgsProject.instance().addMapLayer(layer, False)
-        group.insertLayer(0, layer)
-
-        # If the file is loaded
-        if layer.isValid() is True:
-            print ("Layer was loaded successfully!")
-            
-            # Change the symbology in a green
-            self.colorizeFill(layer, '#65A252')
-            
-            # If a CSV file exists : join it
-            if csv_path is not None:
-                self.joinCsvFile(csv_path, baseName, 'Id', 'Id', group, layer)
-
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-
-    #--------------------------------------------------------------------------
-    
-    def setLinkset(self, linkset, csv_path, group, _type):
-        """Load Linkset without filter and change symbology depending on their type."""
-        # A VENIR : AJOUTER LES DONNEES CSV POUR CHAQUE LINKSET
-
-        # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(linkset)
-        path = fileInfo.filePath()
-        baseName = fileInfo.baseName()
-
-        # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsVectorLayer(path, baseName, "ogr")
-        QgsProject.instance().addMapLayer(layer, False)
-        group.insertLayer(0, layer)
-
-        # If the file is loaded
-        if layer.isValid() is True:
-            print ("Layer was loaded successfully!")
-                
-            # Set up of the color which depends of the type of the linkset
-            if(_type) == 1:
-                self.colorizeLine(layer, '#B8C45D')
-            elif(_type) == 2:
-                self.colorizeLine(layer, '#25372B')
-            else:
-                self.colorizeLine(layer, '#BCC3AC')
-                    
-            # TODO: Trouver moyen de lié 2 id sur 1 id
-            # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
-            
-            # Don't set visible the layer such as the loading of a Graphab project
-            QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
-            
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-
-    #--------------------------------------------------------------------------
-    
-    def colorizeLine(self, layer, color):
-        """Change color of the layer with the color asked. 
-        This function works only with layer which represents lines."""
-        
-        # create a new symbol
-        symbol = QgsLineSymbol.createSimple({'line_style': 'solid', 'color': color})
-         
-        # apply symbol to layer renderer
-        layer.renderer().setSymbol(symbol)
-         
-        # repaint the layer
-        layer.triggerRepaint()
-        self.iface.layerTreeView().refreshLayerSymbology(layer.id())
-    
-    #--------------------------------------------------------------------------
-    
-    def colorizeFill(self, layer, color):
-        """Change color of the layer with the color asked.
-        This function works only with layer which represents things like circle or square"""
-        
-        # create a new symbol
-        symbol = QgsFillSymbol.createSimple({'line_style': 'solid', 'color': color})
-         
-        # apply symbol to layer renderer
-        layer.renderer().setSymbol(symbol)
-         
-        # repaint the layer
-        layer.triggerRepaint()
-        self.iface.layerTreeView().refreshLayerSymbology(layer.id())
-    
-    #--------------------------------------------------------------------------
-
     def run(self):
         """Run method that loads and starts the plugin"""
 
@@ -1021,7 +286,7 @@ class Graphab:
             self.pluginIsActive = True
             
             # execute the plugin
-            self.select_output_file()
+            self.GraphabProject.select_output_file()
             
             # if self.validProject:
                 #adding menu

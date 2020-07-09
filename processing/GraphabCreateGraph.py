@@ -31,21 +31,18 @@ __copyright__ = '(C) 2020 by Robin Marlin-Lefebvre'
 __revision__ = '$Format:%H$'
 
 from qgis.PyQt.QtCore import QCoreApplication
-from qgis.core import (QgsProcessing,
-                       QgsFeatureSink,
-                       QgsProcessingAlgorithm,
-                       QgsProcessingParameterFeatureSource,
-                       QgsProcessingParameterFeatureSink,
-                       QgsProcessingParameterString,
+from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterEnum,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterFile,
                        QgsProcessingParameterBoolean)
 
-import subprocess
+# import subprocess
 import os
 
-class GraphabCreateGraph(QgsProcessingAlgorithm):
+from .GraphabAlgoProcessing import GraphabAlgoProcessing
+
+class GraphabCreateGraph(GraphabAlgoProcessing):
     """
     This is an example algorithm that takes a vector layer and
     creates a new identical one.
@@ -155,41 +152,55 @@ class GraphabCreateGraph(QgsProcessingAlgorithm):
         
         _inputJar = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar')
         
+        java_path = os.getenv("JAVA_HOME")
+        
+        if java_path != None:
+            command_base = os.path.join(java_path,'bin','java')
+        else:
+            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE LAMELIORER
+            print("error")
+            command_base = 'java'
+            pass
+        
         if distanceMax > 0:
-            commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName+' threshold='+str(distanceMax)
+            commandToExec = '"'+command_base+'" -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName+' threshold='+str(distanceMax)
+            # commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName+' threshold='+str(distanceMax)
             
-            commandSplit = ['java','-jar']
-            commandSplit.append(_inputJar)
-            commandSplit.append('--project')
-            commandSplit.append(project)
-            commandSplit.append('--uselinkset')
-            commandSplit.append(linksetName)
-            commandSplit.append('--graph')
-            commandSplit.append('name='+graphName)
-            commandSplit.append('threshold='+str(distanceMax))
+            # commandSplit = ['java','-jar']
+            # commandSplit.append(_inputJar)
+            # commandSplit.append('--project')
+            # commandSplit.append(project)
+            # commandSplit.append('--uselinkset')
+            # commandSplit.append(linksetName)
+            # commandSplit.append('--graph')
+            # commandSplit.append('name='+graphName)
+            # commandSplit.append('threshold='+str(distanceMax))
             
         else:
-            commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName
+            commandToExec = '"'+command_base+'" -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName
+            # commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName
             
-            commandSplit = ['java','-jar']
-            commandSplit.append(_inputJar)
-            commandSplit.append('--project')
-            commandSplit.append(project)
-            commandSplit.append('--uselinkset')
-            commandSplit.append(linksetName)
-            commandSplit.append('--graph')
-            commandSplit.append('name='+graphName)
+            # commandSplit = ['java','-jar']
+            # commandSplit.append(_inputJar)
+            # commandSplit.append('--project')
+            # commandSplit.append(project)
+            # commandSplit.append('--uselinkset')
+            # commandSplit.append(linksetName)
+            # commandSplit.append('--graph')
+            # commandSplit.append('name='+graphName)
         
         
-        print(commandSplit)
-        subprocess.run(commandSplit, shell=False)
+        # print(commandSplit)
+        # subprocess.run(commandSplit, shell=True)
         
         # stream = subprocess.run(commandToExec)
         
         # print(commandToExec)
         # print(stream.read())
         
-        return {self.INPUT: project, self.NAMEGRAPH: graphName, self.NAMELINKSET: linksetName, self.DIST: distanceMax }
+        super().processAlgorithm(commandToExec, context, feedback)
+        
+        return {}
 
     def name(self):
         """
