@@ -8,8 +8,9 @@
                              -------------------
         begin                : 2020-04-20
         git sha              : $Format:%H$
-        copyright            : (C) 2020 by Robin Marlin-Lefebvre
+        copyright            : (C) 2020 by ThéMA
         email                : robin.marlinl@gmail.com
+        author               : Robin Marlin-Lefebvre
  ***************************************************************************/
 
 /***************************************************************************
