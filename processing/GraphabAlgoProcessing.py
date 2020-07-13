@@ -38,6 +38,7 @@ from qgis.core import (
 )
 
 import subprocess
+import os
 
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
@@ -50,7 +51,17 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         Here is where the processing itself takes place.
         """
         
-        fused_command = parameters
+        _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
+        java_path = os.getenv("JAVA_HOME")
+        
+        if java_path != None:
+            command_base = os.path.join(java_path,'bin','java')
+        else:
+            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
+            print("JAVA_HOME not set : we can't find your java executable")
+            command_base = 'java'
+        
+        fused_command = '"' + command_base + '" -jar "' + _inputJar + '"' + parameters
         QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:')
         feedback.pushCommandInfo(fused_command)

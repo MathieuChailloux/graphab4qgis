@@ -44,6 +44,8 @@ from .GraphabProject import GraphabProject
 from .GraphabStyle import GraphabStyle
 from .GraphabSymbologyDialog import GraphabSymbologyDialog
 from .GraphabProjectDialog import GraphabProjectDialog
+from .GraphabCreateGraphDialog import GraphabCreateGraphDialog
+from .GraphabCreateLinksetDialog import GraphabCreateLinksetDialog
 
 
 class Graphab:
@@ -107,6 +109,8 @@ class Graphab:
         self.GraphabStyle = GraphabStyle(self)
         self.GraphabSymbologyDialog = GraphabSymbologyDialog(self)
         self.GraphabProjectDialog = GraphabProjectDialog(self)
+        self.GraphabCreateGraphDialog = GraphabCreateGraphDialog()
+        self.GraphabCreateLinksetDialog = GraphabCreateLinksetDialog()
         
 
     #--------------------------------------------------------------------------
@@ -229,6 +233,22 @@ class Graphab:
             icon_path_symbo,
             text=self.tr(u'Change Graph Symbology'),
             callback=self.GraphabProjectDialog.startConfigChangeSymbology,
+            parent=self.iface.mainWindow())
+            
+        # CHANGER LOGO DANS LE FUTUR
+        icon_path_symbo = ':/plugins/graphab-for-qgis/icon_symbo.png'
+        self.add_action(
+            icon_path_symbo,
+            text=self.tr(u'Creation Graph'),
+            callback=self.GraphabCreateGraphDialog.startConfig,
+            parent=self.iface.mainWindow())
+        
+        # CHANGER LOGO DANS LE FUTUR
+        icon_path_symbo = ':/plugins/graphab-for-qgis/icon_symbo.png'
+        self.add_action(
+            icon_path_symbo,
+            text=self.tr(u'Creation Linkset'),
+            callback=self.GraphabCreateLinksetDialog.startConfig,
             parent=self.iface.mainWindow())
             
             

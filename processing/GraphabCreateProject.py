@@ -33,12 +33,13 @@ __revision__ = '$Format:%H$'
 
 from qgis.PyQt.QtCore import QCoreApplication
 from qgis.core import (QgsProcessingParameterString,
-                       QgsProcessingParameterFile,
                        QgsProcessingParameterFolderDestination,
-                       QgsProcessingParameterNumber)
+                       QgsProcessingParameterNumber,
+                       QgsProcessingParameterRasterLayer)
 
 # import subprocess
 import os
+import tempfile
 
 from .GraphabAlgoProcessing import GraphabAlgoProcessing
 
@@ -84,10 +85,9 @@ class GraphabCreateProject(GraphabAlgoProcessing):
         
         # Input for the file that represent the Graphab Project
         self.addParameter(
-            QgsProcessingParameterFile(
+            QgsProcessingParameterRasterLayer(
                 self.INPUT,
-                self.tr('Input project file'),
-                fileFilter = 'tif or rst file(*.tif;*.rst)',
+                self.tr('Input raster project file'),
                 optional=False
             )
         )
@@ -129,28 +129,47 @@ class GraphabCreateProject(GraphabAlgoProcessing):
         """
 
         # Get all parameter set
-        project = self.parameterAsFile(parameters, self.INPUT, context)
+        project = self.parameterDefinition('INPUT').valueAsPythonString(parameters['INPUT'], context)
         projectName = self.parameterAsString(parameters, self.NAMEPROJECT, context)
         landCodes = self.parameterAsString(parameters, self.LANDCODE, context)
         dirPath = self.parameterAsFile(parameters, self.DIRPATH, context)
         sizePatches = self.parameterAsDouble(parameters, self.SIZEPATCHES, context)
         
-        _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
-        project = os.path.normcase(r''+project)
+        project = project[:-1]
+        project = project[1:]
+        
+        pathProject = os.path.normcase(r''+project)
         dirPath = os.path.normcase(r''+dirPath)
         
-        java_path = os.getenv("JAVA_HOME")
+        filename, file_extension = os.path.splitext(pathProject)
         
-        if java_path != None:
-            command_base = os.path.join(java_path,'bin','java')
-        else:
-            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
-            print("JAVA_HOME not set : we can't find your java executable")
-            command_base = 'java'
+        # _output = None
+        if file_extension != '.tif':
+            pass
+            # JE DOIS EXPORTER A L'AIDE D'UNE FONCTION UN FICHIER RASTER QUI N'EST PAS EN .TIF EN .TIF
+            # MAIS TOUJOURS RIEN TROUVER
+            # with open(project, "rb") as fin:
+                #read file contents to data
+                # data = fin.read()
+                
+                # fin.close()
+                
+                #open the a temporary output file in write and read mode
+                # _output = tempfile.NamedTemporaryFile(mode = 'wb+', dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'temp'), prefix = 'temp', suffix = '.tif', delete = False)
+                #overrite the output file with the resulting data
+                # _output.write(data)
+                #close the file
+                # _output.close()
+                
+                # pathProject = os.path.normcase(_output.name)
         
-        commandToExec = '"'+command_base+'" -jar "'+_inputJar+'" --create '+projectName+' "'+project+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
-
-        super().processAlgorithm(commandToExec, context, feedback)
+        commandToExec = ' --create '+projectName+' "'+pathProject+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
+        
+        # super().processAlgorithm(commandToExec, context, feedback)
+        
+        # if _output != None:
+            #remove temporary file
+            # os.remove(_output.name)
         
         return {}
 

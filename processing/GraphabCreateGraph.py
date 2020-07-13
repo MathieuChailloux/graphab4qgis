@@ -33,10 +33,8 @@ __revision__ = '$Format:%H$'
 
 from qgis.PyQt.QtCore import QCoreApplication
 from qgis.core import (QgsProcessingParameterString,
-                       QgsProcessingParameterEnum,
                        QgsProcessingParameterNumber,
-                       QgsProcessingParameterFile,
-                       QgsProcessingParameterBoolean)
+                       QgsProcessingParameterFile)
 
 # import subprocess
 import os
@@ -91,8 +89,7 @@ class GraphabCreateGraph(GraphabAlgoProcessing):
             QgsProcessingParameterString(
                 self.NAMEGRAPH,
                 self.tr('Graph name'),
-                defaultValue='newGraph1',
-                optional=False
+                optional=True
             )
         )
         
@@ -101,20 +98,9 @@ class GraphabCreateGraph(GraphabAlgoProcessing):
             QgsProcessingParameterString(
                 self.NAMELINKSET,
                 self.tr('Linkset name'),
-                defaultValue='',
-                optional=False
+                optional=True
             )
         )
-
-        # Input for the type of Graph
-        # self.addParameter(
-            # QgsProcessingParameterEnum(self.TYPE,
-                # self.tr('Type of Graph'),
-                # self.TYPES,
-                # allowMultiple=False,
-                # defaultValue=1
-            # )
-        # )
         
         # Input for Graph distance max
         # If value equals 0 -> non-thresholded graph
@@ -128,15 +114,6 @@ class GraphabCreateGraph(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
-        # Input for boolean to include distance intra-marking
-        # self.addParameter(
-            # QgsProcessingParameterBoolean(
-                # self.INTRA,
-                # self.tr('Include distance intra-marking'),
-                # defaultValue=True
-            # )
-        # )
 
     def processAlgorithm(self, parameters, context, feedback):
         """
@@ -147,63 +124,22 @@ class GraphabCreateGraph(GraphabAlgoProcessing):
         project = self.parameterAsFile(parameters, self.INPUT, context)
         graphName = self.parameterAsString(parameters, self.NAMEGRAPH, context)
         linksetName = self.parameterAsString(parameters, self.NAMELINKSET, context)
-        # typeGraph = self.parameterAsEnum(parameters, self.TYPE, context)
         distanceMax = self.parameterAsDouble(parameters, self.DIST, context)
-        # includeIntraData = self.parameterAsBool(parameters, self.INTRA, context)
         
-        _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
         project = os.path.normcase(r''+project)
         
-        java_path = os.getenv("JAVA_HOME")
+        commandToExec = ' --project "' + project + '"'
         
-        if java_path != None:
-            command_base = os.path.join(java_path,'bin','java')
-        else:
-            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
-            print("JAVA_HOME not set : we can't find your java executable")
-            command_base = 'java'
+        if linksetName != '':
+            commandToExec = commandToExec + ' --uselinkset ' + linksetName
+        
+        if graphName != '':
+            commandToExec = commandToExec + ' --graph name=' + graphName
         
         if distanceMax > 0:
-            commandToExec = '"'+command_base+'" -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName+' threshold='+str(distanceMax)
-            # commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName+' threshold='+str(distanceMax)
-            
-            # commandSplit = ['java','-jar']
-            # commandSplit.append(_inputJar)
-            # commandSplit.append('--project')
-            # commandSplit.append(project)
-            # commandSplit.append('--uselinkset')
-            # commandSplit.append(linksetName)
-            # commandSplit.append('--graph')
-            # commandSplit.append('name='+graphName)
-            # commandSplit.append('threshold='+str(distanceMax))
-            
-        else:
-            commandToExec = '"'+command_base+'" -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName
-            # commandToExec = 'java -jar "'+_inputJar+'" --project "'+project+'" --uselinkset '+linksetName+' --graph name='+graphName
-            
-            # commandSplit = ['java','-jar']
-            # commandSplit.append(_inputJar)
-            # commandSplit.append('--project')
-            # commandSplit.append(project)
-            # commandSplit.append('--uselinkset')
-            # commandSplit.append(linksetName)
-            # commandSplit.append('--graph')
-            # commandSplit.append('name='+graphName)
-        
-        
-        # print(commandSplit)
-        # subprocess.run(commandSplit, shell=True)
-        
-        # stream = subprocess.run(commandToExec)
-        
-        # print(commandToExec)
-        # print(stream.read())
+            commandToExec = commandToExec + ' threshold=' + str(distanceMax)
         
         super().processAlgorithm(commandToExec, context, feedback)
-        # print(_inputJar)
-        # print(project)
-        # print(commandSplit)
-        # super().processAlgorithm(commandSplit, context, feedback)
         
         return {}
 
