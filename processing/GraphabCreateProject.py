@@ -40,6 +40,7 @@ from qgis.core import (QgsProcessingParameterString,
 # import subprocess
 import os
 import tempfile
+from osgeo import gdal
 
 from .GraphabAlgoProcessing import GraphabAlgoProcessing
 
@@ -143,33 +144,30 @@ class GraphabCreateProject(GraphabAlgoProcessing):
         
         filename, file_extension = os.path.splitext(pathProject)
         
-        # _output = None
+        _output = None
         if file_extension != '.tif':
-            pass
-            # JE DOIS EXPORTER A L'AIDE D'UNE FONCTION UN FICHIER RASTER QUI N'EST PAS EN .TIF EN .TIF
-            # MAIS TOUJOURS RIEN TROUVER
-            # with open(project, "rb") as fin:
-                #read file contents to data
-                # data = fin.read()
+            #open the a temporary output file in write and read mode
+            _output = tempfile.NamedTemporaryFile(mode = 'wb+', dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'temp'), prefix = 'temp', suffix = '.tif', delete = False)
+            #close the file
+            _output.close()
+            
+            # export the raster file in a tif file
+            ds = gdal.Open(pathProject)
+            ds = gdal.Translate(_output.name, ds)
+            ds = None
                 
-                # fin.close()
-                
-                #open the a temporary output file in write and read mode
-                # _output = tempfile.NamedTemporaryFile(mode = 'wb+', dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'temp'), prefix = 'temp', suffix = '.tif', delete = False)
-                #overrite the output file with the resulting data
-                # _output.write(data)
-                #close the file
-                # _output.close()
-                
-                # pathProject = os.path.normcase(_output.name)
+            # get the new path for the temp file
+            pathProject = os.path.normcase(_output.name)
         
+        #create the command that will be execute
         commandToExec = ' --create '+projectName+' "'+pathProject+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
         
-        # super().processAlgorithm(commandToExec, context, feedback)
+        #execute the command
+        super().processAlgorithm(commandToExec, context, feedback)
         
-        # if _output != None:
-            #remove temporary file
-            # os.remove(_output.name)
+        if _output != None:
+            # remove temporary file
+            os.remove(_output.name)
         
         return {}
 

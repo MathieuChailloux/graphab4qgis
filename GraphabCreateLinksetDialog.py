@@ -54,7 +54,20 @@ class GraphabCreateLinksetDialog:
                 self.windowLinkset = GraphabCreateLinkset()
                 
                 #clear
+                self.windowLinkset.lineEdit.clear()
+                self.windowLinkset.lineEdit_2.clear()
+                self.windowLinkset.lineEdit_3.clear()
                 
+                #hide for later
+                self.windowLinkset.groupBox_2.hide()
+                self.windowLinkset.label_2.hide()
+                self.windowLinkset.lineEdit_2.hide()
+                self.windowLinkset.groupBox.hide()
+                self.windowLinkset.label_4.hide()
+                self.windowLinkset.lineEdit_3.hide()
+                self.windowLinkset.groupBox_3.hide()
+                self.windowLinkset.label_3.hide()
+                self.windowLinkset.doubleSpinBox.hide()
                 
                 self.windowLinkset.pushButton.clicked.connect(self.select_output_file)
                 self.windowLinkset.show()
@@ -71,6 +84,10 @@ class GraphabCreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def select_output_file(self):
+        # hide the bouton to use this function
+        self.windowLinkset.pushButton.hide()
+        
+        # open a window to select the project
         filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select output file ","", '*.xml')
         self.windowLinkset.lineEdit.setText(filename)
         
@@ -94,15 +111,71 @@ class GraphabCreateLinksetDialog:
         self.project = projectTemp
         self.pathProject = filename
         
+        # show specifics buttons that can show other button or items if it's selected
+        self.windowLinkset.groupBox_2.show()
+        self.windowLinkset.radioButton.clicked.connect(self.showImpedance)
+        self.windowLinkset.radioButton_2.clicked.connect(self.hideImpedance)
+        self.windowLinkset.groupBox_3.show()
+        self.windowLinkset.radioButton_5.clicked.connect(self.hideDistMax)
+        self.windowLinkset.radioButton_6.clicked.connect(self.showDistMax)
         
+        # find a non-use linkset name
+        basicName = "newLinkset"
+        counter = 1
+        while (basicName+str(counter)) in [linkset.name for linkset in self.project.costLinks]:
+            counter += 1
+
+        # set the default graph name found
+        self.windowLinkset.lineEdit_2.setText(basicName+str(counter))
+        self.windowLinkset.label_2.show()
+        self.windowLinkset.lineEdit_2.show()
         
         # inform that the loaded project is good to use
         self.projectLoaded = True
     
     #--------------------------------------------------------------------------
     
+    def showImpedance(self):
+        self.windowLinkset.groupBox.show()
+        self.windowLinkset.label_4.show()
+        self.windowLinkset.lineEdit_3.show()
+    
+    #--------------------------------------------------------------------------
+    
+    def hideImpedance(self):
+        self.windowLinkset.groupBox.hide()
+        self.windowLinkset.label_4.hide()
+        self.windowLinkset.lineEdit_3.hide()
+        
+    #--------------------------------------------------------------------------
+    
+    def showDistMax(self):
+        self.windowLinkset.label_3.show()
+        self.windowLinkset.doubleSpinBox.show()
+    
+    #--------------------------------------------------------------------------
+    
+    def hideDistMax(self):
+        self.windowLinkset.label_3.hide()
+        self.windowLinkset.doubleSpinBox.hide()
+    
+    #--------------------------------------------------------------------------
+    
     def getLinksetParameters(self):
-        pass
+        # get distance type of linkset and code if the distance is cost
+        if self.windowLinkset.radioButton.isChecked():
+            distance = 'cost'
+            code = self.windowLinkset.lineEdit_3.text()
+            
+        else:
+            distance = 'euclid'
+        
+        # get linkset name
+        linksetName = self.windowLinkset.lineEdit_2.text()
+        
+        # get distance max of linkset if it's a complete graph
+        if self.windowLinkset.radioButton_6.isChecked():
+            distanceMax = self.windowLinkset.doubleSpinBox.text()
         
         # call the process to create a graph with all the parameters
     

@@ -58,6 +58,14 @@ class GraphabCreateGraphDialog:
                 self.windowGraph.lineEdit.clear()
                 self.windowGraph.lineEdit_2.clear()
                 
+                # hide for later
+                self.windowGraph.comboBox.hide()
+                self.windowGraph.lineEdit_2.hide()
+                self.windowGraph.label_2.hide()
+                self.windowGraph.label_3.hide()
+                self.windowGraph.label_4.hide()
+                self.windowGraph.doubleSpinBox.hide()
+                
                 self.windowGraph.pushButton.clicked.connect(self.select_output_file)
                 self.windowGraph.show()
                 
@@ -73,6 +81,10 @@ class GraphabCreateGraphDialog:
     #--------------------------------------------------------------------------
     
     def select_output_file(self):
+        # hide the bouton to use this function
+        self.windowGraph.pushButton.hide()
+        
+        # open a window to select the project
         filename, _filter = QFileDialog.getOpenFileName(self.windowGraph, "Select output file ","", '*.xml')
         self.windowGraph.lineEdit.setText(filename)
         
@@ -104,6 +116,8 @@ class GraphabCreateGraphDialog:
 
         # set the default graph name found
         self.windowGraph.lineEdit_2.setText(basicName+str(counter))
+        self.windowGraph.label_2.show()
+        self.windowGraph.lineEdit_2.show()
         
         # if their is no linkset stop the window
         if len(self.project.costLinks) == 0:
@@ -113,6 +127,12 @@ class GraphabCreateGraphDialog:
         
         # populate the combo box with all available linkset
         self.windowGraph.comboBox.addItems([linkset.name for linkset in self.project.costLinks])
+        self.windowGraph.label_3.show()
+        self.windowGraph.comboBox.show()
+        
+        # show the treshold input
+        self.windowGraph.label_4.show()
+        self.windowGraph.doubleSpinBox.show()
         
         # inform that the loaded project is good to use
         self.projectLoaded = True
