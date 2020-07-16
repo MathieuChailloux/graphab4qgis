@@ -259,3 +259,11 @@ class GraphabCreateLinksetDialog:
         self.windowLinkset = None
         
         self.projectLoaded = False
+        
+        self.project = None
+        self.pathProject = None
+        
+        self.CostFilePath = None
+        self.CostFileLoaded = False
+        
+        self.CostTabLoaded = False

@@ -16,6 +16,7 @@ from processing.core.ProcessingConfig import Setting, ProcessingConfig
 from .GraphabCreateLinkset import GraphabCreateLinkset
 from .GraphabCreateGraph import GraphabCreateGraph
 from .GraphabCreateProject import GraphabCreateProject
+from .GraphabCalculateMetrics import GraphabCalculateMetrics
 
 
 class ThemaProvider(QgsProcessingProvider):
@@ -82,5 +83,5 @@ class ThemaProvider(QgsProcessingProvider):
         even if the list does not change, since the self.algs list is
         cleared before calling this method.
         """
-        for alg in [GraphabCreateLinkset(), GraphabCreateGraph(), GraphabCreateProject()]:
+        for alg in [GraphabCreateLinkset(), GraphabCreateGraph(), GraphabCreateProject(), GraphabCalculateMetrics()]:
             self.addAlgorithm(alg)

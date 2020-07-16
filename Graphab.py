@@ -47,6 +47,7 @@ from .GraphabProjectDialog import GraphabProjectDialog
 from .GraphabCreateGraphDialog import GraphabCreateGraphDialog
 from .GraphabCreateLinksetDialog import GraphabCreateLinksetDialog
 from .GraphabCreateProjectDialog import GraphabCreateProjectDialog
+from .GraphabCalculateMetricsDialog import GraphabCalculateMetricsDialog
 
 
 class Graphab:
@@ -113,6 +114,8 @@ class Graphab:
         self.GraphabCreateGraphDialog = GraphabCreateGraphDialog()
         self.GraphabCreateLinksetDialog = GraphabCreateLinksetDialog()
         self.GraphabCreateProjectDialog = GraphabCreateProjectDialog()
+        self.GraphabCalculateMetricsDialogGlobal = GraphabCalculateMetricsDialog(['PC', 'EC', 'IIC'], 0)
+        self.GraphabCalculateMetricsDialogLocal = GraphabCalculateMetricsDialog(['F', 'IF', 'BC'], 1)
         
 
     #--------------------------------------------------------------------------
@@ -245,7 +248,7 @@ class Graphab:
             callback=self.GraphabCreateGraphDialog.startConfig,
             parent=self.iface.mainWindow())
         
-        # CHANGER LOGO DANS LE FUTUR
+        # Create Graphab Linkset button
         icon_path_linkset = ':/plugins/graphab-for-qgis/icon_linkset.png'
         self.add_action(
             icon_path_linkset,
@@ -253,12 +256,28 @@ class Graphab:
             callback=self.GraphabCreateLinksetDialog.startConfig,
             parent=self.iface.mainWindow())
             
-        # CHANGER LOGO DANS LE FUTUR
+        # Create Graphab Project button
         icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
         self.add_action(
             icon_path_project,
             text=self.tr(u'Creation Project'),
             callback=self.GraphabCreateProjectDialog.startConfig,
+            parent=self.iface.mainWindow())
+            
+        # ICON A MODIFIER
+        icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
+        self.add_action(
+            icon_path_project,
+            text=self.tr(u'Calculate Global Metrics'),
+            callback=self.GraphabCalculateMetricsDialogGlobal.startConfig,
+            parent=self.iface.mainWindow())
+            
+        # ICON A MODIFIER
+        icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
+        self.add_action(
+            icon_path_project,
+            text=self.tr(u'Calculate Local Metrics'),
+            callback=self.GraphabCalculateMetricsDialogLocal.startConfig,
             parent=self.iface.mainWindow())
             
             

@@ -40,6 +40,9 @@ from qgis.core import (
 import subprocess
 import os
 
+# Import the code for the DialogWindow
+from .output_dialog import OutputDialog
+
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
     All Processing algorithms should extend the QgsProcessingAlgorithm
@@ -87,4 +90,17 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
+        
+        # translate log into a string
+        messageSTR = ''
+        for line in loglines:
+            messageSTR += line
+        
+        # create and show an output dialog
+        outputWindow = OutputDialog()
+        outputWindow.textEdit.setText(messageSTR)
+        outputWindow.show()
+        outputWindow.exec_()
+        
+        
         return {}
