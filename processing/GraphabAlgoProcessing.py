@@ -70,7 +70,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         feedback.pushCommandInfo(fused_command)
         feedback.pushInfo('Graphab command output:')
 
-
+        messageSTR = ''
         loglines = []
         loglines.append('Graphab execution console output : ')
 
@@ -87,12 +87,13 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         feedback.pushConsoleInfo(line)
                         loglines.append(line)
                     if proc.wait() > 0:
-                        raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
+                        pass
+                        # raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
+                        messageSTR += "Error during Graphab execution!\n"
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
         
         # translate log into a string
-        messageSTR = ''
         for line in loglines:
             messageSTR += line
         
