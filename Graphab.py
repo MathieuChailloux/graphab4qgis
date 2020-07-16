@@ -237,26 +237,26 @@ class Graphab:
             callback=self.GraphabProjectDialog.startConfigChangeSymbology,
             parent=self.iface.mainWindow())
             
-        # CHANGER LOGO DANS LE FUTUR
-        icon_path_symbo = ':/plugins/graphab-for-qgis/icon_symbo.png'
+        # Create Graphab Graph button
+        icon_path_graph = ':/plugins/graphab-for-qgis/icon_graph.png'
         self.add_action(
-            icon_path_symbo,
+            icon_path_graph,
             text=self.tr(u'Creation Graph'),
             callback=self.GraphabCreateGraphDialog.startConfig,
             parent=self.iface.mainWindow())
         
         # CHANGER LOGO DANS LE FUTUR
-        icon_path_symbo = ':/plugins/graphab-for-qgis/icon_symbo.png'
+        icon_path_linkset = ':/plugins/graphab-for-qgis/icon_linkset.png'
         self.add_action(
-            icon_path_symbo,
+            icon_path_linkset,
             text=self.tr(u'Creation Linkset'),
             callback=self.GraphabCreateLinksetDialog.startConfig,
             parent=self.iface.mainWindow())
             
         # CHANGER LOGO DANS LE FUTUR
-        icon_path_symbo = ':/plugins/graphab-for-qgis/icon_symbo.png'
+        icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
         self.add_action(
-            icon_path_symbo,
+            icon_path_project,
             text=self.tr(u'Creation Project'),
             callback=self.GraphabCreateProjectDialog.startConfig,
             parent=self.iface.mainWindow())
