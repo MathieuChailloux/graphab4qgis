@@ -32,17 +32,14 @@ __copyright__ = '(C) 2020 by ThéMA'
 __revision__ = '$Format:%H$'
 
 from qgis.PyQt.QtCore import QCoreApplication
-from qgis.core import (QgsProcessing,
-                       QgsFeatureSink,
-                       QgsProcessingAlgorithm,
-                       QgsProcessingParameterFeatureSource,
-                       QgsProcessingParameterFeatureSink,
-                       QgsProcessingParameterString,
+from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterEnum,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterFile)
 
 from .GraphabAlgoProcessing import GraphabAlgoProcessing
+
+import os
 
 class GraphabCreateLinkset(GraphabAlgoProcessing):
     """
@@ -65,7 +62,8 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
     INPUT = 'INPUT'
     NAME = 'NAME'
     TYPE = 'TYPE'
-    SLOPE = 'SLOPE'
+    CODE = 'CODE'
+    EXTCOST = 'EXTCOST'
     
     TYPES = ['euclid', 'cost']
 
@@ -80,7 +78,7 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
             QgsProcessingParameterFile(
                 self.INPUT,
                 self.tr('Input XML project file'),
-                extension='xml(*.xml)'
+                fileFilter='xml(*.xml)'
             )
         )
 
@@ -90,7 +88,7 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
                 self.NAME,
                 self.tr('Linkset name'),
                 defaultValue='',
-                optional=False
+                optional=True
             )
         )
 
@@ -106,13 +104,21 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
         
         # Input for Linkset slope
         self.addParameter(
-            QgsProcessingParameterNumber(
-                self.SLOPE,
-                self.tr('Linkset slope'),
-                type=QgsProcessingParameterNumber.Double,
-                minValue=0.0,
-                defaultValue=0.0,
-                optional=False
+            QgsProcessingParameterString(
+                self.CODE,
+                self.tr('Linkset code'),
+                defaultValue='',
+                optional=True
+            )
+        )
+        
+        # Input for the TIF file that represent external cost
+        self.addParameter(
+            QgsProcessingParameterFile(
+                self.EXTCOST,
+                self.tr('Input TIF external cost file'),
+                fileFilter='tif(*.tif)',
+                optional=True
             )
         )
 
@@ -120,8 +126,34 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
         """
         Here is where the processing itself takes place.
         """
-
         
+        # Get all parameter set
+        project = self.parameterAsFile(parameters, self.INPUT, context)
+        linksetName = self.parameterAsString(parameters, self.NAME, context)
+        typeLinkset = self.parameterAsString(parameters, self.TYPE, context)
+        codeLinkset = self.parameterAsString(parameters, self.CODE, context)
+        externalCost = self.parameterAsFile(parameters, self.EXTCOST, context)
+        
+        if typeLinkset == str(0):
+            typeLinkset = 'euclid'
+        else:
+            typeLinkset = 'cost'
+            
+        project = os.path.normcase(r''+project)
+            
+        commandToExec = ' --project "' + project + '" --linkset distance=' + typeLinkset
+        
+        if linksetName:
+            commandToExec = commandToExec + ' name=' + linksetName
+            
+        if typeLinkset == 'cost' and codeLinkset:
+            commandToExec = commandToExec + ' ' + codeLinkset
+            
+        elif typeLinkset == 'cost' and externalCost:
+            externalCost = os.path.normcase(r''+externalCost)
+            commandToExec = commandToExec + ' extcost="' + externalCost + '"'
+        
+        super().processAlgorithm(commandToExec, context, feedback)
         
         return {}
 

@@ -30,12 +30,14 @@ from qgis.PyQt.QtWidgets import QFileDialog
 
 import os
 
+import processing
+
 # Module to convert graphab xml file to python object
 from .xmlToPython import convertXmlToPy
 
 class GraphabCreateGraphDialog:
     def __init__(self):
-        # variable for symbology dialog verification when you have to select a Graphab project
+        # verif if a create project window isn't already open
         self.windowGraphActive = False
         self.windowGraph = None
         
@@ -149,9 +151,16 @@ class GraphabCreateGraphDialog:
         
         # get the treshold value
         treshold = self.windowGraph.doubleSpinBox.text()
+        treshold = float(treshold.replace(',','.'))
+        
+        # create readable parameters for processing
+        params = {'INPUT' : self.pathProject,
+                  'NAMEGRAPH' : graphName,
+                  'NAMELINKSET' : linksetName,
+                  'DIST' : treshold}
         
         # call the process to create a graph with all the parameters
-        # (example) self.execCommand(self.pathProject, graphName, linksetName, treshold)
+        processing.run("thema:Create Graphab Graph", params)
     
     #--------------------------------------------------------------------------
     

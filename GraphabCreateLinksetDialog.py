@@ -33,9 +33,13 @@ import os
 # Module to convert graphab xml file to python object
 from .xmlToPython import convertXmlToPy
 
+from PyQt5.QtWidgets import QTableWidgetItem
+
+import processing
+
 class GraphabCreateLinksetDialog:
     def __init__(self):
-        # variable for symbology dialog verification when you have to select a Graphab project
+        # verif if a create project window isn't already open
         self.windowLinksetActive = False
         self.windowLinkset = None
         
@@ -43,6 +47,11 @@ class GraphabCreateLinksetDialog:
         
         self.project = None
         self.pathProject = None
+        
+        self.CostFilePath = None
+        self.CostFileLoaded = False
+        
+        self.CostTabLoaded = False
         
     #--------------------------------------------------------------------------
     
@@ -57,24 +66,23 @@ class GraphabCreateLinksetDialog:
                 self.windowLinkset.lineEdit.clear()
                 self.windowLinkset.lineEdit_2.clear()
                 self.windowLinkset.lineEdit_3.clear()
+                self.windowLinkset.tableWidget.clear()
                 
                 #hide for later
-                self.windowLinkset.groupBox_2.hide()
+                self.windowLinkset.groupBox.hide()
                 self.windowLinkset.label_2.hide()
                 self.windowLinkset.lineEdit_2.hide()
-                self.windowLinkset.groupBox.hide()
-                self.windowLinkset.label_4.hide()
-                self.windowLinkset.lineEdit_3.hide()
-                self.windowLinkset.groupBox_3.hide()
+                self.windowLinkset.tableWidget.hide()
                 self.windowLinkset.label_3.hide()
-                self.windowLinkset.doubleSpinBox.hide()
+                self.windowLinkset.lineEdit_3.hide()
+                self.windowLinkset.pushButton_2.hide()
                 
                 self.windowLinkset.pushButton.clicked.connect(self.select_output_file)
                 self.windowLinkset.show()
                 
                 result = self.windowLinkset.exec_()
                 # See if OK was pressed
-                if result and self.projectLoaded:
+                if result and self.projectLoaded and (self.windowLinkset.radioButton.isChecked() or (self.windowLinkset.radioButton_2.isChecked() and self.CostTabLoaded) or (self.windowLinkset.radioButton_3.isChecked() and self.CostFileLoaded)):
                     # get all parameters set
                     self.getLinksetParameters()
                 
@@ -111,13 +119,15 @@ class GraphabCreateLinksetDialog:
         self.project = projectTemp
         self.pathProject = filename
         
-        # show specifics buttons that can show other button or items if it's selected
-        self.windowLinkset.groupBox_2.show()
-        self.windowLinkset.radioButton.clicked.connect(self.showImpedance)
-        self.windowLinkset.radioButton_2.clicked.connect(self.hideImpedance)
-        self.windowLinkset.groupBox_3.show()
-        self.windowLinkset.radioButton_5.clicked.connect(self.hideDistMax)
-        self.windowLinkset.radioButton_6.clicked.connect(self.showDistMax)
+        # links specifics buttons that can show other items if it's selected
+        self.windowLinkset.radioButton.clicked.connect(self.hideAll)
+        self.windowLinkset.radioButton_2.clicked.connect(self.showTabCodes)
+        self.windowLinkset.radioButton_3.clicked.connect(self.showExternalFileResearch)
+        
+        # show basic input for linkset
+        self.windowLinkset.groupBox.show()
+        self.windowLinkset.label_2.show()
+        self.windowLinkset.lineEdit_2.show()
         
         # find a non-use linkset name
         basicName = "newLinkset"
@@ -125,59 +135,120 @@ class GraphabCreateLinksetDialog:
         while (basicName+str(counter)) in [linkset.name for linkset in self.project.costLinks]:
             counter += 1
 
-        # set the default graph name found
+        # set the default linkset name found
         self.windowLinkset.lineEdit_2.setText(basicName+str(counter))
-        self.windowLinkset.label_2.show()
-        self.windowLinkset.lineEdit_2.show()
+        
+        # init specific items like cost tab and ext cost file researcher
+        self.initCostTab()
+        self.initExtCostTab()
         
         # inform that the loaded project is good to use
         self.projectLoaded = True
     
     #--------------------------------------------------------------------------
     
-    def showImpedance(self):
-        self.windowLinkset.groupBox.show()
-        self.windowLinkset.label_4.show()
-        self.windowLinkset.lineEdit_3.show()
+    def initCostTab(self):
+        # set default value of cost table
+        self.windowLinkset.tableWidget.setColumnCount(2)
+        self.windowLinkset.tableWidget.setRowCount(len(self.project.codes))
+        self.windowLinkset.tableWidget.setHorizontalHeaderLabels(["Code", "Value"])
+        
+        # Fill lines
+        counter = 0
+        for code in self.project.codes:
+            self.windowLinkset.tableWidget.setItem(counter, 0, QTableWidgetItem(str(code)))
+            self.windowLinkset.tableWidget.setItem(counter, 1, QTableWidgetItem("1"))
+            counter += 1
+            
+        self.CostTabLoaded = True
     
     #--------------------------------------------------------------------------
     
-    def hideImpedance(self):
-        self.windowLinkset.groupBox.hide()
-        self.windowLinkset.label_4.hide()
-        self.windowLinkset.lineEdit_3.hide()
+    def initExtCostTab(self):
+        self.windowLinkset.pushButton_2.clicked.connect(self.select_cost_file)
+    
+    #--------------------------------------------------------------------------
+    
+    def select_cost_file(self):
+        # hide the bouton to use this function
+        self.windowLinkset.pushButton_2.hide()
+        
+        # open a window to select the project
+        self.windowLinkset.lineEdit_3.clear()
+        filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select external cost file ","", '*.tif')
+        self.windowLinkset.lineEdit_3.setText(filename)
+        
+        # when you close the window but you haven't select a file
+        if filename is None or filename == '':
+            self.CostFileLoaded = False
+        else:
+            self.CostFilePath = filename
+            self.CostFileLoaded = True
+            
+        self.windowLinkset.pushButton_2.show()
         
     #--------------------------------------------------------------------------
     
-    def showDistMax(self):
-        self.windowLinkset.label_3.show()
-        self.windowLinkset.doubleSpinBox.show()
+    def hideAll(self):
+        self.windowLinkset.tableWidget.hide()
+        self.windowLinkset.label_3.hide()
+        self.windowLinkset.lineEdit_3.hide()
+        self.windowLinkset.pushButton_2.hide()
     
     #--------------------------------------------------------------------------
     
-    def hideDistMax(self):
-        self.windowLinkset.label_3.hide()
-        self.windowLinkset.doubleSpinBox.hide()
+    def showTabCodes(self):
+        self.hideAll()
+        self.windowLinkset.tableWidget.show()
+        
+    #--------------------------------------------------------------------------
+    
+    def showExternalFileResearch(self):
+        self.hideAll()
+        self.windowLinkset.label_3.show()
+        self.windowLinkset.lineEdit_3.show()
+        self.windowLinkset.pushButton_2.show()
     
     #--------------------------------------------------------------------------
     
     def getLinksetParameters(self):
-        # get distance type of linkset and code if the distance is cost
-        if self.windowLinkset.radioButton.isChecked():
-            distance = 'cost'
-            code = self.windowLinkset.lineEdit_3.text()
-            
-        else:
-            distance = 'euclid'
-        
         # get linkset name
         linksetName = self.windowLinkset.lineEdit_2.text()
         
-        # get distance max of linkset if it's a complete graph
-        if self.windowLinkset.radioButton_6.isChecked():
-            distanceMax = self.windowLinkset.doubleSpinBox.text()
+        # get distance type of linkset and code if the distance is cost
+        if self.windowLinkset.radioButton.isChecked():
+            # create readable parameters for processing
+            params = {'INPUT' : self.pathProject,
+                      'TYPE' : 0,
+                      'NAME' : linksetName}
         
-        # call the process to create a graph with all the parameters
+        elif self.windowLinkset.radioButton_2.isChecked():
+            # get all codes set into a string
+            codesSTR = ''
+            counter = 0
+            for code in self.project.codes:
+                codesSTR += str(code) + '=' + self.windowLinkset.tableWidget.item(counter, 1).text() + ' '
+                counter += 1
+                
+            codesSTR = codesSTR[:-1]
+            
+            # create readable parameters for processing
+            params = {'INPUT' : self.pathProject,
+                      'TYPE' : 1,
+                      'NAME' : linksetName,
+                      'CODE' : codesSTR}
+                      
+        elif self.windowLinkset.radioButton_3.isChecked():
+            # create readable parameters for processing
+            params = {'INPUT' : self.pathProject,
+                      'TYPE' : 1,
+                      'NAME' : linksetName,
+                      'EXTCOST' : self.CostFilePath}
+                      
+        print(params)
+        
+        # call the process to create a linkset with all the parameters
+        processing.run("thema:Create Graphab Linkset", params)
     
     #--------------------------------------------------------------------------
     
