@@ -5,5 +5,7 @@
         <file>icon_graph.png</file>
         <file>icon_linkset.png</file>
         <file>icon_project.png</file>
+        <file>icon_mlocal.png</file>
+        <file>icon_mglobal.png</file>
     </qresource>
 </RCC>

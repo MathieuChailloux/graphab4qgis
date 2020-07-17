@@ -264,18 +264,18 @@ class Graphab:
             callback=self.GraphabCreateProjectDialog.startConfig,
             parent=self.iface.mainWindow())
             
-        # ICON A MODIFIER
-        icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
+        # Calculate Graphab Global Metrics
+        icon_path_mglobal = ':/plugins/graphab-for-qgis/icon_mglobal.png'
         self.add_action(
-            icon_path_project,
+            icon_path_mglobal,
             text=self.tr(u'Calculate Global Metrics'),
             callback=self.GraphabCalculateMetricsDialogGlobal.startConfig,
             parent=self.iface.mainWindow())
             
-        # ICON A MODIFIER
-        icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
+        # Calculate Graphab Local Metrics
+        icon_path_mlocal = ':/plugins/graphab-for-qgis/icon_mlocal.png'
         self.add_action(
-            icon_path_project,
+            icon_path_mlocal,
             text=self.tr(u'Calculate Local Metrics'),
             callback=self.GraphabCalculateMetricsDialogLocal.startConfig,
             parent=self.iface.mainWindow())
