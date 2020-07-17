@@ -50,7 +50,7 @@ class GraphabProject:
         # Link the object to the main object (Graphab) for shared variables
         self.Graphab = Graphab
 
-    def select_output_file(self):
+    def select_project_file(self):
         """It's the main function of the plugin. It make some verifications, get the XML file
         of a Graphab project, transform it in Python object and load all required files like : 
         patches, linkset..."""

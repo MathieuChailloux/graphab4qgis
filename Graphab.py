@@ -335,7 +335,7 @@ class Graphab:
             self.pluginIsActive = True
             
             # execute the plugin
-            self.GraphabProject.select_output_file()
+            self.GraphabProject.select_project_file()
             
             # if self.validProject:
                 #adding menu

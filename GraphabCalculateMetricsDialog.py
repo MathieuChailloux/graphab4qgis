@@ -76,7 +76,7 @@ class GraphabCalculateMetricsDialog:
                 self.windowMetrics.comboBox_3.hide()
                 
                 
-                self.windowMetrics.pushButton.clicked.connect(self.select_output_file)
+                self.windowMetrics.pushButton.clicked.connect(self.select_project_file)
                 self.windowMetrics.show()
                 
                 result = self.windowMetrics.exec_()
@@ -90,12 +90,12 @@ class GraphabCalculateMetricsDialog:
     
     #--------------------------------------------------------------------------
     
-    def select_output_file(self):
+    def select_project_file(self):
         # hide the bouton to use this function
         self.windowMetrics.pushButton.hide()
         
         # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowMetrics, "Select output file ","", '*.xml')
+        filename, _filter = QFileDialog.getOpenFileName(self.windowMetrics, "Select project file ","", '*.xml')
         self.windowMetrics.lineEdit.setText(filename)
         
         # when you close the window but you haven't select a file

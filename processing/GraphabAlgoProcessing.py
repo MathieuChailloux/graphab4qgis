@@ -70,7 +70,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         feedback.pushCommandInfo(fused_command)
         feedback.pushInfo('Graphab command output:')
 
-        messageSTR = ''
+        self.messageSTR = ''
         loglines = []
         loglines.append('Graphab execution console output : ')
 
@@ -87,21 +87,23 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         feedback.pushConsoleInfo(line)
                         loglines.append(line)
                     if proc.wait() > 0:
-                        pass
+                        # raise an exeption makes the plugin need to be reload and we don't want that
                         # raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
-                        messageSTR += "Error during Graphab execution!\n"
+                        self.messageSTR += "Error during Graphab execution!\n"
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
         
         # translate log into a string
         for line in loglines:
-            messageSTR += line
+            self.messageSTR += line
         
+        return {}
+        
+    def postProcessAlgorithm(self, context, feedback):
         # create and show an output dialog
         outputWindow = OutputDialog()
-        outputWindow.textEdit.setText(messageSTR)
+        outputWindow.textEdit.setText(self.messageSTR)
         outputWindow.show()
         outputWindow.exec_()
-        
         
         return {}

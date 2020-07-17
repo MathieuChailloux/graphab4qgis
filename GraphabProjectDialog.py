@@ -49,7 +49,7 @@ class GraphabProjectDialog():
         self.projectWindow.comboBox.clear()
         
         #populate the combobox with existing projectname
-        self.projectWindow.comboBox.addItems([project.name for project in self.Graphab.tabProject])
+        self.projectWindow.comboBox.addItems([project.name for project in self.Graphab.tabProject if len(project.graphs) > 0])
         
         # show the dialog
         self.projectWindow.show()

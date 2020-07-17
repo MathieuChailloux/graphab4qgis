@@ -68,7 +68,7 @@ class GraphabCreateGraphDialog:
                 self.windowGraph.label_4.hide()
                 self.windowGraph.doubleSpinBox.hide()
                 
-                self.windowGraph.pushButton.clicked.connect(self.select_output_file)
+                self.windowGraph.pushButton.clicked.connect(self.select_project_file)
                 self.windowGraph.show()
                 
                 result = self.windowGraph.exec_()
@@ -82,12 +82,12 @@ class GraphabCreateGraphDialog:
     
     #--------------------------------------------------------------------------
     
-    def select_output_file(self):
+    def select_project_file(self):
         # hide the bouton to use this function
         self.windowGraph.pushButton.hide()
         
         # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowGraph, "Select output file ","", '*.xml')
+        filename, _filter = QFileDialog.getOpenFileName(self.windowGraph, "Select project file ","", '*.xml')
         self.windowGraph.lineEdit.setText(filename)
         
         # when you close the window but you haven't select a file

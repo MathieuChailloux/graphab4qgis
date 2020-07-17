@@ -77,7 +77,7 @@ class GraphabCreateLinksetDialog:
                 self.windowLinkset.lineEdit_3.hide()
                 self.windowLinkset.pushButton_2.hide()
                 
-                self.windowLinkset.pushButton.clicked.connect(self.select_output_file)
+                self.windowLinkset.pushButton.clicked.connect(self.select_project_file)
                 self.windowLinkset.show()
                 
                 result = self.windowLinkset.exec_()
@@ -91,12 +91,12 @@ class GraphabCreateLinksetDialog:
     
     #--------------------------------------------------------------------------
     
-    def select_output_file(self):
+    def select_project_file(self):
         # hide the bouton to use this function
         self.windowLinkset.pushButton.hide()
         
         # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select output file ","", '*.xml')
+        filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select project file ","", '*.xml')
         self.windowLinkset.lineEdit.setText(filename)
         
         # when you close the window but you haven't select a file
