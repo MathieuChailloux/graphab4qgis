@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/plugins/graphab-for-qgis" >
         <file>icon.png</file>
+        <file>icon_base.png</file>
         <file>icon_symbo.png</file>
         <file>icon_graph.png</file>
         <file>icon_linkset.png</file>

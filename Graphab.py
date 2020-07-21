@@ -225,7 +225,7 @@ class Graphab:
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
         
         # Main plugin button
-        icon_path_base = ':/plugins/graphab-for-qgis/icon.png'
+        icon_path_base = ':/plugins/graphab-for-qgis/icon_base.png'
         self.add_action(
             icon_path_base,
             text=self.tr(u'Load a Graphab project'),

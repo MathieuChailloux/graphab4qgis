@@ -372,7 +372,7 @@ class GraphabProject:
                 self.Graphab.GraphabStyle.colorizeLine(layer, '#25372B')
             else:
                 self.Graphab.GraphabStyle.colorizeLine(layer, '#BCC3AC')
-                    
+                
             # TODO: Trouver moyen de lié 2 id sur 1 id
             # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
             
@@ -382,6 +382,13 @@ class GraphabProject:
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
             
+    #--------------------------------------------------------------------------
+    
+    def addConcatenateField(self, fieldName, firstField, secondField, separator):
+        # create virtual field to concatenate ID1 and ID2
+        field = QgsField( fieldName, QVariant.LongLong )
+        layer.addExpressionField( '"' + firstField + '"to_string(' + separator + ')"' + secondField + '"', field )
+    
     #--------------------------------------------------------------------------
     
     def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, group, layer):
@@ -401,12 +408,13 @@ class GraphabProject:
             group.addLayer(infoLyr)
             
             # Create the link between the CSV file and the layer based on a specific field ('Id' in general)
-            joinObject = QgsVectorLayerJoinInfo()         
+            joinObject = QgsVectorLayerJoinInfo()
             
             joinObject.setJoinLayerId(infoLyr.id())
             joinObject.setJoinFieldName(joinField)
             joinObject.setTargetFieldName(targetField)
             joinObject.setUsingMemoryCache(True)
+            joinObject.setPrefix('_')
             joinObject.setJoinLayer(infoLyr)
             
             layer.addJoin(joinObject)
