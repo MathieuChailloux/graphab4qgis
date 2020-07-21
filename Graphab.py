@@ -42,12 +42,12 @@ from .processing.ThemaProvider import ThemaProvider
 # Import necessary objects
 from .GraphabProject import GraphabProject
 from .GraphabStyle import GraphabStyle
-from .GraphabSymbologyDialog import GraphabSymbologyDialog
-from .GraphabProjectDialog import GraphabProjectDialog
-from .GraphabCreateGraphDialog import GraphabCreateGraphDialog
-from .GraphabCreateLinksetDialog import GraphabCreateLinksetDialog
+from .graphab_graph_symbology_dialog import GraphabSymbologyDialog
+from .graphab_select_project_dialog import GraphabProjectDialog
+from .graphab_create_graph_dialog import GraphabCreateGraphDialog
+from .graphab_create_linkset_dialog import GraphabCreateLinksetDialog
 from .GraphabCreateProjectDialog import GraphabCreateProjectDialog
-from .GraphabCalculateMetricsDialog import GraphabCalculateMetricsDialog
+from .graphab_calculate_metrics_dialog import GraphabCalculateMetricsDialog
 
 
 class Graphab:
