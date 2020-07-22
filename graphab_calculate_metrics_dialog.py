@@ -56,7 +56,7 @@ import processing
 from .xmlToPython import convertXmlToPy
 
 class GraphabCalculateMetricsDialog:
-    def __init__(self, metricsNames, typeMetrics):
+    def __init__(self, metricsNames, typeMetrics, Graphab):
         # verif if a create project window isn't already open
         self.windowMetricsActive = False
         self.windowMetrics = None
@@ -69,6 +69,8 @@ class GraphabCalculateMetricsDialog:
         self.metricsNames = metricsNames
         self.typeMetrics = typeMetrics
         self.pParameters = ['0.5', '0.05']
+        
+        self.Graphab = Graphab
         
     #--------------------------------------------------------------------------
     
@@ -95,8 +97,13 @@ class GraphabCalculateMetricsDialog:
                 self.windowMetrics.label_5.hide()
                 self.windowMetrics.comboBox_3.hide()
                 
+                # upgrade the list of loaded project
+                self.Graphab.GraphabProject.updateLoadedProject()
+                if len(self.Graphab.tabFileNameProject) == 0:
+                    self.windowMetrics.pushButton_2.hide()
                 
-                self.windowMetrics.pushButton.clicked.connect(self.select_project_file)
+                self.windowMetrics.pushButton.clicked.connect(lambda : self.select_project_file())
+                self.windowMetrics.pushButton_2.clicked.connect(self.select_project_loaded)
                 self.windowMetrics.show()
                 
                 result = self.windowMetrics.exec_()
@@ -110,13 +117,20 @@ class GraphabCalculateMetricsDialog:
     
     #--------------------------------------------------------------------------
     
-    def select_project_file(self):
+    def select_project_loaded(self):
+        filename = self.Graphab.GraphabProjectDialog.startConfigSimple()
+        self.select_project_file(filename)
+    
+    #--------------------------------------------------------------------------
+    
+    def select_project_file(self, filename = None):
         # hide the bouton to use this function
         self.windowMetrics.pushButton.hide()
+        self.windowMetrics.pushButton_2.hide()
         
-        # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowMetrics, "Select project file ","", '*.xml')
-        self.windowMetrics.lineEdit.setText(filename)
+        if filename is None:
+            # open a window to select the project
+            filename, _filter = QFileDialog.getOpenFileName(self.windowMetrics, "Select project file ","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
@@ -137,6 +151,7 @@ class GraphabCalculateMetricsDialog:
         # save the project loaded
         self.project = projectTemp
         self.pathProject = filename
+        self.windowMetrics.lineEdit.setText(filename)
         
         # if the project had no graph stop the function
         if len(self.project.graphs) == 0:

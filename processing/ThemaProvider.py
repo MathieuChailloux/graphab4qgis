@@ -22,8 +22,9 @@ from .GraphabCalculateMetrics import GraphabCalculateMetrics
 class ThemaProvider(QgsProcessingProvider):
 
 
-    def __init__(self):
+    def __init__(self, Graphab):
         super().__init__()
+        self.Graphab = Graphab
 
     def load(self):
         """In this method we add settings needed to configure our
@@ -83,5 +84,5 @@ class ThemaProvider(QgsProcessingProvider):
         even if the list does not change, since the self.algs list is
         cleared before calling this method.
         """
-        for alg in [GraphabCreateLinkset(), GraphabCreateGraph(), GraphabCreateProject(), GraphabCalculateMetrics()]:
+        for alg in [GraphabCreateLinkset('linkset', self.Graphab), GraphabCreateGraph('graph', self.Graphab), GraphabCreateProject('project'), GraphabCalculateMetrics('metric', self.Graphab)]:
             self.addAlgorithm(alg)

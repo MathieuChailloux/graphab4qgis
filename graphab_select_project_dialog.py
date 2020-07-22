@@ -61,6 +61,51 @@ class GraphabProjectDialog():
         
     #--------------------------------------------------------------------------
     
+    def startConfigSimple(self):
+        """Create a dialog window to select a Project available and return its path"""
+        
+        if len(self.Graphab.tabFileNameProject) == 0:
+            self.closeProjectWindow()
+            return None
+        
+        if len(self.Graphab.tabFileNameProject) == 1:
+            self.closeProjectWindow()
+            return self.Graphab.tabFileNameProject[0]
+        
+        # upgrade the list of loaded project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        
+        # Create the dialog window
+        self.projectWindow = GraphabSelectProjectDialog()
+                
+        #clear
+        self.projectWindow.comboBox.clear()
+        
+        #populate the combobox with existing projectname
+        self.projectWindow.comboBox.addItems([project.name for project in self.Graphab.tabProject])
+        
+        # show the dialog
+        self.projectWindow.show()
+        
+        # Run the dialog event loop
+        result = self.projectWindow.exec_()
+        
+        # If OK clicked
+        if result:
+            # find the pass of the selected project
+            selectedProjectNameIndex = self.projectWindow.comboBox.currentIndex()
+            pathProject = self.Graphab.tabFileNameProject[selectedProjectNameIndex]
+            # return the path found
+            self.closeProjectWindow()
+            return pathProject
+            
+        # If Cancel clicked
+        else:
+            self.closeProjectWindow()
+            return None
+    
+    #--------------------------------------------------------------------------
+    
     def startProjectWindow(self):
         """Create a dialog window to select a Project available and send it to changeSymbology()."""
         

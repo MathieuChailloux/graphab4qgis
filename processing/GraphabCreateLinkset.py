@@ -54,6 +54,11 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
     All Processing algorithms should extend the QgsProcessingAlgorithm
     class.
     """
+    
+    def __init__(self, typeCommand, Graphab):
+        super().__init__(typeCommand, Graphab)
+        self.typeCommand = typeCommand
+        self.Graphab = Graphab
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -195,4 +200,4 @@ class GraphabCreateLinkset(GraphabAlgoProcessing):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return GraphabCreateLinkset()
+        return GraphabCreateLinkset(self.typeCommand, self.Graphab)

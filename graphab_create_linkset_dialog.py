@@ -58,7 +58,7 @@ from PyQt5.QtWidgets import QTableWidgetItem
 import processing
 
 class GraphabCreateLinksetDialog:
-    def __init__(self):
+    def __init__(self, Graphab):
         # verif if a create project window isn't already open
         self.windowLinksetActive = False
         self.windowLinkset = None
@@ -72,6 +72,8 @@ class GraphabCreateLinksetDialog:
         self.CostFileLoaded = False
         
         self.CostTabLoaded = False
+        
+        self.Graphab = Graphab
         
     #--------------------------------------------------------------------------
     
@@ -97,7 +99,13 @@ class GraphabCreateLinksetDialog:
                 self.windowLinkset.lineEdit_3.hide()
                 self.windowLinkset.pushButton_2.hide()
                 
-                self.windowLinkset.pushButton.clicked.connect(self.select_project_file)
+                # upgrade the list of loaded project
+                self.Graphab.GraphabProject.updateLoadedProject()
+                if len(self.Graphab.tabFileNameProject) == 0:
+                    self.windowLinkset.pushButton_3.hide()
+                
+                self.windowLinkset.pushButton.clicked.connect(lambda : self.select_project_file())
+                self.windowLinkset.pushButton_3.clicked.connect(self.select_project_loaded)
                 self.windowLinkset.show()
                 
                 result = self.windowLinkset.exec_()
@@ -108,16 +116,23 @@ class GraphabCreateLinksetDialog:
                 
                 # set the window as close
                 self.closeLinksetWindow()
+                
+    #--------------------------------------------------------------------------
+    
+    def select_project_loaded(self):
+        filename = self.Graphab.GraphabProjectDialog.startConfigSimple()
+        self.select_project_file(filename)
     
     #--------------------------------------------------------------------------
     
-    def select_project_file(self):
+    def select_project_file(self, filename = None):
         # hide the bouton to use this function
         self.windowLinkset.pushButton.hide()
+        self.windowLinkset.pushButton_3.hide()
         
+        if filename is None:
         # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select project file ","", '*.xml')
-        self.windowLinkset.lineEdit.setText(filename)
+            filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select project file ","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
@@ -138,6 +153,7 @@ class GraphabCreateLinksetDialog:
         # save the project loaded
         self.project = projectTemp
         self.pathProject = filename
+        self.windowLinkset.lineEdit.setText(filename)
         
         # links specifics buttons that can show other items if it's selected
         self.windowLinkset.radioButton.clicked.connect(self.hideAll)
@@ -264,8 +280,6 @@ class GraphabCreateLinksetDialog:
                       'TYPE' : 1,
                       'NAME' : linksetName,
                       'EXTCOST' : self.CostFilePath}
-                      
-        print(params)
         
         # call the process to create a linkset with all the parameters
         processing.run("thema:Create Graphab Linkset", params)

@@ -111,11 +111,11 @@ class Graphab:
         self.GraphabStyle = GraphabStyle(self)
         self.GraphabSymbologyDialog = GraphabSymbologyDialog(self)
         self.GraphabProjectDialog = GraphabProjectDialog(self)
-        self.GraphabCreateGraphDialog = GraphabCreateGraphDialog()
-        self.GraphabCreateLinksetDialog = GraphabCreateLinksetDialog()
+        self.GraphabCreateGraphDialog = GraphabCreateGraphDialog(self)
+        self.GraphabCreateLinksetDialog = GraphabCreateLinksetDialog(self)
         self.GraphabCreateProjectDialog = GraphabCreateProjectDialog()
-        self.GraphabCalculateMetricsDialogGlobal = GraphabCalculateMetricsDialog(['PC', 'EC', 'IIC'], 0)
-        self.GraphabCalculateMetricsDialogLocal = GraphabCalculateMetricsDialog(['F', 'IF', 'BC'], 1)
+        self.GraphabCalculateMetricsDialogGlobal = GraphabCalculateMetricsDialog(['PC', 'EC', 'IIC'], 0, self)
+        self.GraphabCalculateMetricsDialogLocal = GraphabCalculateMetricsDialog(['F', 'IF', 'BC'], 1, self)
         
 
     #--------------------------------------------------------------------------
@@ -216,7 +216,7 @@ class Graphab:
     def initProcessing(self):
         """Create the ThéMA provider menu and add it to the processing toolbox."""
         
-        self.themaProvider = ThemaProvider()
+        self.themaProvider = ThemaProvider(self)
         QgsApplication.processingRegistry().addProvider(self.themaProvider)
 
     #--------------------------------------------------------------------------
@@ -228,7 +228,7 @@ class Graphab:
         icon_path_base = ':/plugins/graphab-for-qgis/icon_base.png'
         self.add_action(
             icon_path_base,
-            text=self.tr(u'Load a Graphab project'),
+            text=self.tr(u'Load a project'),
             callback=self.run,
             parent=self.iface.mainWindow())
         
@@ -244,7 +244,7 @@ class Graphab:
         icon_path_graph = ':/plugins/graphab-for-qgis/icon_graph.png'
         self.add_action(
             icon_path_graph,
-            text=self.tr(u'Creation Graph'),
+            text=self.tr(u'Create Graph'),
             callback=self.GraphabCreateGraphDialog.startConfig,
             parent=self.iface.mainWindow())
         
@@ -252,7 +252,7 @@ class Graphab:
         icon_path_linkset = ':/plugins/graphab-for-qgis/icon_linkset.png'
         self.add_action(
             icon_path_linkset,
-            text=self.tr(u'Creation Linkset'),
+            text=self.tr(u'Create Linkset'),
             callback=self.GraphabCreateLinksetDialog.startConfig,
             parent=self.iface.mainWindow())
             
@@ -260,7 +260,7 @@ class Graphab:
         icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
         self.add_action(
             icon_path_project,
-            text=self.tr(u'Creation Project'),
+            text=self.tr(u'Create Project'),
             callback=self.GraphabCreateProjectDialog.startConfig,
             parent=self.iface.mainWindow())
             

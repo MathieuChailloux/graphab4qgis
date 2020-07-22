@@ -48,6 +48,19 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     All Processing algorithms should extend the QgsProcessingAlgorithm
     class.
     """
+    def __init__(self, typeCommand, Graphab = None):
+        super().__init__()
+        
+        self.messageSTR = ''
+        self.executionError = False
+        
+        self.isLocalMetric = False
+        self.graphName = None
+        self.projectPath = None
+        
+        self.typeCommand = typeCommand
+        
+        self.Graphab = Graphab
 
     def processAlgorithm(self, parameters, context, feedback):
         """
@@ -89,7 +102,21 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     if proc.wait() > 0:
                         # raise an exeption makes the plugin need to be reload and we don't want that
                         # raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
+                        self.executionError = True
                         self.messageSTR += "Error during Graphab execution!\n"
+                    
+                    else:
+                        self.executionError = False
+                        # if the executate command create something that must be reload get the path project
+                        if self.typeCommand == 'metric' or self.typeCommand == 'linkset' or self.typeCommand == 'graph':
+                            commandSplit = parameters.split('"')
+                            self.projectPath = commandSplit[1]
+                            # for metric it's verif if it's only a local metric and get graphName topresent the new symbology after the reload
+                            if self.typeCommand == 'metric':
+                                commandSplit = commandSplit[2]
+                                self.isLocalMetric = commandSplit.split(' ')[3] == '--lmetric'
+                                if self.isLocalMetric:
+                                    self.graphName = commandSplit.split(' ')[2]
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
         
@@ -100,6 +127,13 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         return {}
         
     def postProcessAlgorithm(self, context, feedback):
+        # reload or load the project with the local metric that has been calculated
+        if self.typeCommand == 'metric' and not self.executionError and self.isLocalMetric:
+            self.Graphab.GraphabProject.reloadProject(self.projectPath)
+            
+        elif self.typeCommand == 'linkset' or self.typeCommand == 'graph':
+            self.Graphab.GraphabProject.reloadProject(self.projectPath)
+
         # create and show an output dialog
         outputWindow = OutputDialog()
         outputWindow.textEdit.setText(self.messageSTR)

@@ -57,7 +57,7 @@ import processing
 from .xmlToPython import convertXmlToPy
 
 class GraphabCreateGraphDialog:
-    def __init__(self):
+    def __init__(self, Graphab):
         # verif if a create project window isn't already open
         self.windowGraphActive = False
         self.windowGraph = None
@@ -66,6 +66,8 @@ class GraphabCreateGraphDialog:
         
         self.project = None
         self.pathProject = None
+        
+        self.Graphab = Graphab
         
     #--------------------------------------------------------------------------
     
@@ -89,7 +91,13 @@ class GraphabCreateGraphDialog:
                 self.windowGraph.label_4.hide()
                 self.windowGraph.doubleSpinBox.hide()
                 
-                self.windowGraph.pushButton.clicked.connect(self.select_project_file)
+                # upgrade the list of loaded project
+                self.Graphab.GraphabProject.updateLoadedProject()
+                if len(self.Graphab.tabFileNameProject) == 0:
+                    self.windowGraph.pushButton_2.hide()
+                
+                self.windowGraph.pushButton.clicked.connect(lambda : self.select_project_file())
+                self.windowGraph.pushButton_2.clicked.connect(self.select_project_loaded)
                 self.windowGraph.show()
                 
                 result = self.windowGraph.exec_()
@@ -103,13 +111,20 @@ class GraphabCreateGraphDialog:
     
     #--------------------------------------------------------------------------
     
-    def select_project_file(self):
+    def select_project_loaded(self):
+        filename = self.Graphab.GraphabProjectDialog.startConfigSimple()
+        self.select_project_file(filename)
+    
+    #--------------------------------------------------------------------------
+    
+    def select_project_file(self, filename = None):
         # hide the bouton to use this function
         self.windowGraph.pushButton.hide()
+        self.windowGraph.pushButton_2.hide()
         
-        # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowGraph, "Select project file ","", '*.xml')
-        self.windowGraph.lineEdit.setText(filename)
+        if filename is None:
+            # open a window to select the project
+            filename, _filter = QFileDialog.getOpenFileName(self.windowGraph, "Select project file ","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
@@ -130,6 +145,7 @@ class GraphabCreateGraphDialog:
         # save the project loaded
         self.project = projectTemp
         self.pathProject = filename
+        self.windowGraph.lineEdit.setText(filename)
         
         # find a non-use graph name
         basicName = "newGraph"

@@ -57,6 +57,10 @@ class GraphabCreateProject(GraphabAlgoProcessing):
     All Processing algorithms should extend the QgsProcessingAlgorithm
     class.
     """
+    
+    def __init__(self, typeCommand):
+        super().__init__(typeCommand)
+        self.typeCommand = typeCommand
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -209,4 +213,4 @@ class GraphabCreateProject(GraphabAlgoProcessing):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return GraphabCreateProject()
+        return GraphabCreateProject(self.typeCommand)

@@ -50,7 +50,7 @@ class GraphabProject:
         # Link the object to the main object (Graphab) for shared variables
         self.Graphab = Graphab
 
-    def select_project_file(self):
+    def select_project_file(self, filename = None):
         """It's the main function of the plugin. It make some verifications, get the XML file
         of a Graphab project, transform it in Python object and load all required files like : 
         patches, linkset..."""
@@ -58,9 +58,11 @@ class GraphabProject:
         # update the list of loaded projects
         self.updateLoadedProject()
         
-        # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
-        filename, _filter = QFileDialog.getOpenFileName(
-        None, "Select graphab project","", '*.xml')
+        # if no project path set
+        if filename is None:
+            # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
+            filename, _filter = QFileDialog.getOpenFileName(
+            None, "Select graphab project","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
@@ -452,3 +454,46 @@ class GraphabProject:
         # Disable Symbology button if no Project load
         if len(self.Graphab.tabProject) == 0:
             self.Graphab.unableGraph = False
+    
+    #--------------------------------------------------------------------------
+    
+    def reloadProject(self, projectPath):
+        """Reload a project by deleting the same current loaded project or if it doesn't exist just
+        do nothing"""
+        
+        #update loaded project before
+        self.updateLoadedProject()
+        
+        # find if the project is already loaded
+        counter = 0
+        nameProject = None
+        isLoaded = False
+        for pProject in self.Graphab.tabFileNameProject:
+            if pProject == projectPath:
+                nameProject = self.Graphab.tabProject[counter].name
+                isLoaded = True
+                break
+            
+            counter += 1
+        
+        # if the project is loaded delete it and reload it        
+        if isLoaded:
+            self.deleteProject(nameProject)
+            self.select_project_file(projectPath)
+            
+    #--------------------------------------------------------------------------
+    
+    def deleteProject(self, projectName):
+        """Delete a project in the QGIS layer window by deleting the group that represents
+        a project"""
+        # Get QGIS layer window
+        root = QgsProject.instance().layerTreeRoot()
+        
+        # Try to find the Project group
+        projectGroup = root.findGroup(projectName)
+        
+        #remove the project group
+        root.removeChildNode(projectGroup)
+        
+        #update loaded project after delete
+        self.updateLoadedProject()
