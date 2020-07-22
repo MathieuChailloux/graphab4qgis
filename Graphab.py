@@ -101,6 +101,9 @@ class Graphab:
         self.tabProject = []
         self.tabFileNameProject = []
         
+        # csv prefix that is important to know because it's in imported fieldnames
+        self.prefix = '_'
+        
         # for an optionnal menu provider on right-click (unstable)
         # self.ltv = None
         # self.nbProject = 0

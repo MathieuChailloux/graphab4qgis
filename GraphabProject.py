@@ -416,7 +416,7 @@ class GraphabProject:
             joinObject.setJoinFieldName(joinField)
             joinObject.setTargetFieldName(targetField)
             joinObject.setUsingMemoryCache(True)
-            joinObject.setPrefix('_')
+            joinObject.setPrefix(self.Graphab.prefix)
             joinObject.setJoinLayer(infoLyr)
             
             layer.addJoin(joinObject)
@@ -458,8 +458,8 @@ class GraphabProject:
     #--------------------------------------------------------------------------
     
     def reloadProject(self, projectPath):
-        """Reload a project by deleting the same current loaded project or if it doesn't exist just
-        do nothing"""
+        """Reload a project by deleting the same current loaded project and return its name to confirm
+        or if it doesn't exist just return None"""
         
         #update loaded project before
         self.updateLoadedProject()
@@ -480,6 +480,9 @@ class GraphabProject:
         if isLoaded:
             self.deleteProject(nameProject)
             self.select_project_file(projectPath)
+            return nameProject
+            
+        return None
             
     #--------------------------------------------------------------------------
     

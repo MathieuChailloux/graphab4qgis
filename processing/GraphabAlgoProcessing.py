@@ -43,6 +43,8 @@ import os
 # Import the code for the DialogWindow
 from .output_dialog import OutputDialog
 
+from qgis.core import QgsProject
+
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
     All Processing algorithms should extend the QgsProcessingAlgorithm
@@ -57,6 +59,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         self.isLocalMetric = False
         self.graphName = None
         self.projectPath = None
+        self.fieldName = None
         
         self.typeCommand = typeCommand
         
@@ -117,6 +120,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                                 self.isLocalMetric = commandSplit.split(' ')[3] == '--lmetric'
                                 if self.isLocalMetric:
                                     self.graphName = commandSplit.split(' ')[2]
+                                    self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2])[:-1] + '_' + self.graphName
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
         
@@ -129,9 +133,39 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     def postProcessAlgorithm(self, context, feedback):
         # reload or load the project with the local metric that has been calculated
         if self.typeCommand == 'metric' and not self.executionError and self.isLocalMetric:
-            self.Graphab.GraphabProject.reloadProject(self.projectPath)
+            # reload the project if it is already loaded
+            # return the name of the project if the project is correctly load
+            projectName = self.Graphab.GraphabProject.reloadProject(self.projectPath)
             
-        elif self.typeCommand == 'linkset' or self.typeCommand == 'graph':
+            if projectName is not None:
+                # Here we just want to get the layer to change its symbology
+                # Get QGIS layer window
+                root = QgsProject.instance().layerTreeRoot()
+                
+                # Try to find the Project group
+                projectGroup = root.findGroup(projectName)
+                
+                # Try to find the Graph group
+                graphGroup = None
+                for graph in projectGroup.children()[0].children():
+                    if graph.name() == self.graphName:
+                        graphGroup = graph
+                        break
+
+                # get patches of the specific graphGroup
+                for layerGraphTree in graphGroup.children():
+                    if layerGraphTree.name() == 'patches':
+                        layerGraph = layerGraphTree.layer()
+
+                        #Change the symbology with the metric calculated
+                        self.Graphab.GraphabStyle.prepareStyle(self.fieldName, layerGraph, self.Graphab.stylesTabUnabled[0], None, None, True)
+                        
+                        # Set visible on the QGIS layer window the edited Graph 
+                        QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
+                        graphGroup.setItemVisibilityChecked(True)
+            
+        elif (self.typeCommand == 'linkset' or self.typeCommand == 'graph') and not self.executionError:
+            # reload the project if it is already loaded
             self.Graphab.GraphabProject.reloadProject(self.projectPath)
 
         # create and show an output dialog
