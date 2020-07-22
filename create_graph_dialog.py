@@ -98,6 +98,7 @@ class CreateGraphDialog:
                 
                 self.windowGraph.pushButton.clicked.connect(lambda : self.select_project_file())
                 self.windowGraph.pushButton_2.clicked.connect(self.select_project_loaded)
+                self.windowGraph.adjustSize()
                 self.windowGraph.show()
                 
                 result = self.windowGraph.exec_()

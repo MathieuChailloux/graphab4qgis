@@ -106,6 +106,7 @@ class CreateLinksetDialog:
                 
                 self.windowLinkset.pushButton.clicked.connect(lambda : self.select_project_file())
                 self.windowLinkset.pushButton_3.clicked.connect(self.select_project_loaded)
+                self.windowLinkset.adjustSize()
                 self.windowLinkset.show()
                 
                 result = self.windowLinkset.exec_()
@@ -164,6 +165,7 @@ class CreateLinksetDialog:
         self.windowLinkset.groupBox.show()
         self.windowLinkset.label_2.show()
         self.windowLinkset.lineEdit_2.show()
+        self.windowLinkset.adjustSize()
         
         # find a non-use linkset name
         basicName = "newLinkset"
@@ -230,12 +232,14 @@ class CreateLinksetDialog:
         self.windowLinkset.label_3.hide()
         self.windowLinkset.lineEdit_3.hide()
         self.windowLinkset.pushButton_2.hide()
+        self.windowLinkset.adjustSize()
     
     #--------------------------------------------------------------------------
     
     def showTabCodes(self):
         self.hideAll()
         self.windowLinkset.tableWidget.show()
+        self.windowLinkset.adjustSize()
         
     #--------------------------------------------------------------------------
     
@@ -244,6 +248,7 @@ class CreateLinksetDialog:
         self.windowLinkset.label_3.show()
         self.windowLinkset.lineEdit_3.show()
         self.windowLinkset.pushButton_2.show()
+        self.windowLinkset.adjustSize()
     
     #--------------------------------------------------------------------------
     

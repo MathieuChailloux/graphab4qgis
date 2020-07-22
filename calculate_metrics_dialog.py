@@ -104,6 +104,7 @@ class CalculateMetricsDialog:
                 
                 self.windowMetrics.pushButton.clicked.connect(lambda : self.select_project_file())
                 self.windowMetrics.pushButton_2.clicked.connect(self.select_project_loaded)
+                self.windowMetrics.adjustSize()
                 self.windowMetrics.show()
                 
                 result = self.windowMetrics.exec_()
@@ -227,6 +228,7 @@ class CalculateMetricsDialog:
             self.windowMetrics.doubleSpinBox.hide()
             self.windowMetrics.label_5.hide()
             self.windowMetrics.comboBox_3.hide()
+            self.windowMetrics.adjustSize()
             
         else:
             # show parameter if IIC metric is not selected
