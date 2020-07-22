@@ -13,10 +13,10 @@
 
 from qgis.core import QgsProcessingProvider
 from processing.core.ProcessingConfig import Setting, ProcessingConfig
-from .GraphabCreateLinkset import GraphabCreateLinkset
-from .GraphabCreateGraph import GraphabCreateGraph
-from .GraphabCreateProject import GraphabCreateProject
-from .GraphabCalculateMetrics import GraphabCalculateMetrics
+from .CreateLinkset import CreateLinkset
+from .CreateGraph import CreateGraph
+from .CreateProject import CreateProject
+from .CalculateMetrics import CalculateMetrics
 
 
 class ThemaProvider(QgsProcessingProvider):
@@ -84,5 +84,5 @@ class ThemaProvider(QgsProcessingProvider):
         even if the list does not change, since the self.algs list is
         cleared before calling this method.
         """
-        for alg in [GraphabCreateLinkset('linkset', self.Graphab), GraphabCreateGraph('graph', self.Graphab), GraphabCreateProject('project'), GraphabCalculateMetrics('metric', self.Graphab)]:
+        for alg in [CreateLinkset('linkset', self.Graphab), CreateGraph('graph', self.Graphab), CreateProject('project'), CalculateMetrics('metric', self.Graphab)]:
             self.addAlgorithm(alg)

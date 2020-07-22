@@ -42,12 +42,12 @@ from .processing.ThemaProvider import ThemaProvider
 # Import necessary objects
 from .GraphabProject import GraphabProject
 from .GraphabStyle import GraphabStyle
-from .graphab_graph_symbology_dialog import GraphabSymbologyDialog
-from .graphab_select_project_dialog import GraphabProjectDialog
-from .graphab_create_graph_dialog import GraphabCreateGraphDialog
-from .graphab_create_linkset_dialog import GraphabCreateLinksetDialog
-from .GraphabCreateProjectDialog import GraphabCreateProjectDialog
-from .graphab_calculate_metrics_dialog import GraphabCalculateMetricsDialog
+from .graph_symbology_dialog import GraphSymbologyDialog
+from .select_project_dialog import SelectProjectDialog
+from .create_graph_dialog import CreateGraphDialog
+from .create_linkset_dialog import CreateLinksetDialog
+from .CreateProjectDialog import CreateProjectDialog
+from .calculate_metrics_dialog import CalculateMetricsDialog
 
 
 class Graphab:
@@ -81,7 +81,7 @@ class Graphab:
 
         # Declare instance attributes
         self.actions = []
-        self.menu = self.tr(u'&Load Graphab Project')
+        self.menu = self.tr(u'&Graphab Toolbar')
         # TODO: We are going to let the user set this up in a future iteration
         self.toolbar = self.iface.addToolBar(u'GraphabToolBar')
         self.toolbar.setObjectName(u'Graphab')
@@ -112,13 +112,13 @@ class Graphab:
         # All necessary objects
         self.GraphabProject = GraphabProject(self)
         self.GraphabStyle = GraphabStyle(self)
-        self.GraphabSymbologyDialog = GraphabSymbologyDialog(self)
-        self.GraphabProjectDialog = GraphabProjectDialog(self)
-        self.GraphabCreateGraphDialog = GraphabCreateGraphDialog(self)
-        self.GraphabCreateLinksetDialog = GraphabCreateLinksetDialog(self)
-        self.GraphabCreateProjectDialog = GraphabCreateProjectDialog()
-        self.GraphabCalculateMetricsDialogGlobal = GraphabCalculateMetricsDialog(['PC', 'EC', 'IIC'], 0, self)
-        self.GraphabCalculateMetricsDialogLocal = GraphabCalculateMetricsDialog(['F', 'IF', 'BC'], 1, self)
+        self.GraphSymbologyDialog = GraphSymbologyDialog(self)
+        self.SelectProjectDialog = SelectProjectDialog(self)
+        self.CreateGraphDialog = CreateGraphDialog(self)
+        self.CreateLinksetDialog = CreateLinksetDialog(self)
+        self.CreateProjectDialog = CreateProjectDialog()
+        self.CalculateMetricsDialogGlobal = CalculateMetricsDialog(['PC', 'EC', 'IIC'], 0, self)
+        self.CalculateMetricsDialogLocal = CalculateMetricsDialog(['F', 'IF', 'BC'], 1, self)
         
 
     #--------------------------------------------------------------------------
@@ -240,7 +240,7 @@ class Graphab:
         self.add_action(
             icon_path_symbo,
             text=self.tr(u'Change Graph Symbology'),
-            callback=self.GraphabProjectDialog.startConfigChangeSymbology,
+            callback=self.SelectProjectDialog.startConfigChangeSymbology,
             parent=self.iface.mainWindow())
             
         # Create Graphab Graph button
@@ -248,7 +248,7 @@ class Graphab:
         self.add_action(
             icon_path_graph,
             text=self.tr(u'Create Graph'),
-            callback=self.GraphabCreateGraphDialog.startConfig,
+            callback=self.CreateGraphDialog.startConfig,
             parent=self.iface.mainWindow())
         
         # Create Graphab Linkset button
@@ -256,7 +256,7 @@ class Graphab:
         self.add_action(
             icon_path_linkset,
             text=self.tr(u'Create Linkset'),
-            callback=self.GraphabCreateLinksetDialog.startConfig,
+            callback=self.CreateLinksetDialog.startConfig,
             parent=self.iface.mainWindow())
             
         # Create Graphab Project button
@@ -264,7 +264,7 @@ class Graphab:
         self.add_action(
             icon_path_project,
             text=self.tr(u'Create Project'),
-            callback=self.GraphabCreateProjectDialog.startConfig,
+            callback=self.CreateProjectDialog.startConfig,
             parent=self.iface.mainWindow())
             
         # Calculate Graphab Global Metrics
@@ -272,7 +272,7 @@ class Graphab:
         self.add_action(
             icon_path_mglobal,
             text=self.tr(u'Calculate Global Metrics'),
-            callback=self.GraphabCalculateMetricsDialogGlobal.startConfig,
+            callback=self.CalculateMetricsDialogGlobal.startConfig,
             parent=self.iface.mainWindow())
             
         # Calculate Graphab Local Metrics
@@ -280,7 +280,7 @@ class Graphab:
         self.add_action(
             icon_path_mlocal,
             text=self.tr(u'Calculate Local Metrics'),
-            callback=self.GraphabCalculateMetricsDialogLocal.startConfig,
+            callback=self.CalculateMetricsDialogLocal.startConfig,
             parent=self.iface.mainWindow())
             
             
