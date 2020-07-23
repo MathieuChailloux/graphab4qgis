@@ -34,10 +34,11 @@ from qgis.core import (
     QgsRasterBandStats,
     QgsContrastEnhancement,
     QgsVectorLayerJoinInfo,
-    QgsFillSymbol
+    QgsFillSymbol,
+    QgsField
 )
 
-from PyQt5.QtCore import QFileInfo
+from PyQt5.QtCore import QFileInfo, QVariant
 
 # Module to convert graphab xml file to python object
 from .xmlToPython import convertXmlToPy
@@ -375,8 +376,8 @@ class GraphabProject:
             else:
                 self.Graphab.GraphabStyle.colorizeLine(layer, '#BCC3AC')
                 
-            # TODO: Trouver moyen de lié 2 id sur 1 id
-            # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
+            # Join the csv file by creating a virtual field what concatenate 2 id (ID1-ID2)
+            self.joinCsvFile(csv_path, baseName, 'Id', 'Id', group, layer, True, 'ID1', 'ID2', '-')
             
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
@@ -386,14 +387,17 @@ class GraphabProject:
             
     #--------------------------------------------------------------------------
     
-    def addConcatenateField(self, fieldName, firstField, secondField, separator):
-        # create virtual field to concatenate ID1 and ID2
-        field = QgsField( fieldName, QVariant.LongLong )
-        layer.addExpressionField( '"' + firstField + '"to_string(' + separator + ')"' + secondField + '"', field )
+    def addConcatenateField(self, layer, fieldName, firstField, secondField, separator):
+        # add apostrophes at the beginning and the end of the separator to be sure it was count as string
+        separator = "'" + separator + "'"
+        
+        # create virtual field to concatenate 2 fields
+        field = QgsField( fieldName, QVariant.String )
+        layer.addExpressionField( 'concat("' + firstField + '", ' + separator + ', "' + secondField + '")', field )
     
     #--------------------------------------------------------------------------
     
-    def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, group, layer):
+    def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, group, layer, concatenateField = False, firstField = None, secondField = None, separator = None):
         """Join a CSV file to a specific layer. Use for Linkset and Patches."""
         
         # Find and load the CSV file
@@ -404,6 +408,10 @@ class GraphabProject:
         # If the CSV file is loaded
         if infoLyr.isValid() is True:
             print ("Csv file was loaded successfully!")
+            
+            # If there is 2 fields to concatenate
+            if concatenateField:
+                self.addConcatenateField(infoLyr, joinField, firstField, secondField, separator)
             
             # Add it to the QGIS layer window
             QgsProject.instance().addMapLayer(infoLyr, False)
