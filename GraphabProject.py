@@ -310,8 +310,8 @@ class GraphabProject:
             equation = '"Dist" <= %d' % (graph.threshold,)
             layer.setSubsetString(equation)
             
-            # TODO: Trouver moyen de lié 2 id sur 1 id
-            # self.joinCsvFile(csv_path, baseName, 'ID1-ID2', 'Id', group, layer)
+            # Join the csv file by creating a virtual field what concatenate 2 id (ID1-ID2)
+            self.joinCsvFile(csv_path, baseName, 'Id', 'Id', group, layer, True, 'ID1', 'ID2', '-')
             
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
