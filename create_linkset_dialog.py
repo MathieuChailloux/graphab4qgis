@@ -137,18 +137,16 @@ class CreateLinksetDialog:
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
-            self.windowLinkset.reject()
-            self.closeLinksetWindow()
+            self.wrongProject()
             return
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
         try:
             projectTemp = convertXmlToPy(filename)
         except:
-            # if error stop the plugin
+            # if error show buttons to select an other project
             print("Corrupt XML file or representing no Graphab Project")
-            self.windowLinkset.reject()
-            self.closeLinksetWindow()
+            self.wrongProject()
             return
         
         # save the project loaded
@@ -182,6 +180,12 @@ class CreateLinksetDialog:
         
         # inform that the loaded project is good to use
         self.projectLoaded = True
+        
+        # show buttons to select a project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) > 0:
+            self.windowLinkset.pushButton_3.show()
+        self.windowLinkset.pushButton.show()
     
     #--------------------------------------------------------------------------
     
@@ -288,6 +292,42 @@ class CreateLinksetDialog:
         
         # call the process to create a linkset with all the parameters
         processing.run("thema:Create Linkset", params)
+    
+    #--------------------------------------------------------------------------
+    
+    def wrongProject(self):
+        # default value
+        self.projectLoaded = False
+        
+        self.project = None
+        self.pathProject = None
+        
+        self.CostFilePath = None
+        self.CostFileLoaded = False
+        
+        self.CostTabLoaded = False
+        
+        #clear all
+        self.windowLinkset.lineEdit.clear()
+        self.windowLinkset.lineEdit_2.clear()
+        self.windowLinkset.lineEdit_3.clear()
+        self.windowLinkset.tableWidget.clear()
+        
+        # show buttons to select a project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) > 0:
+            self.windowLinkset.pushButton_3.show()
+        self.windowLinkset.pushButton.show()
+        
+        # show specific items depending the checked radio button
+        if self.windowLinkset.radioButton.isChecked():
+            self.hideAll()
+            
+        elif self.windowLinkset.radioButton_2.isChecked():
+            self.showTabCodes()
+            
+        elif self.windowLinkset.radioButton_3.isChecked():
+            self.showExternalFileResearch()
     
     #--------------------------------------------------------------------------
     

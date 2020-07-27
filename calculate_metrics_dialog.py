@@ -135,18 +135,16 @@ class CalculateMetricsDialog:
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
-            self.windowMetrics.reject()
-            self.closeMetricsWindow()
+            self.wrongProject()
             return
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
         try:
             projectTemp = convertXmlToPy(filename)
         except:
-            # if error stop the plugin
+            # if error show buttons to select an other project
             print("Corrupt XML file or representing no Graphab Project")
-            self.windowMetrics.reject()
-            self.closeMetricsWindow()
+            self.wrongProject()
             return
         
         # save the project loaded
@@ -154,19 +152,20 @@ class CalculateMetricsDialog:
         self.pathProject = filename
         self.windowMetrics.lineEdit.setText(filename)
         
-        # if the project had no graph stop the function
+        # if the project had no graph show buttons to select an other project
         if len(self.project.graphs) == 0:
-            self.windowMetrics.reject()
-            self.closeMetricsWindow()
+            self.wrongProject()
             return
             
         # populate the combobox with able graphs and show it
+        self.windowMetrics.comboBox.clear()
         self.windowMetrics.comboBox.addItems([graph.name for graph in self.project.graphs])
         
         self.windowMetrics.label_2.show()
         self.windowMetrics.comboBox.show()
         
         # populate the combobox with shortcut metrics names given and show it
+        self.windowMetrics.comboBox_2.clear()
         self.windowMetrics.comboBox_2.addItems(self.metricsNames)
         self.windowMetrics.comboBox_2.currentTextChanged.connect(self.updateDPParameters)
         
@@ -178,6 +177,7 @@ class CalculateMetricsDialog:
         self.windowMetrics.doubleSpinBox.show()
         
         # populate the combox with value for p parameter and show it
+        self.windowMetrics.comboBox_3.clear()
         self.windowMetrics.comboBox_3.addItems(self.pParameters)
         
         self.windowMetrics.label_5.show()
@@ -185,6 +185,12 @@ class CalculateMetricsDialog:
         
         # inform that the loaded project is good to use
         self.projectLoaded = True
+        
+        # show buttons to select a project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) > 0:
+            self.windowMetrics.pushButton_2.show()
+        self.windowMetrics.pushButton.show()
     
     #--------------------------------------------------------------------------
     
@@ -236,6 +242,27 @@ class CalculateMetricsDialog:
             self.windowMetrics.doubleSpinBox.show()
             self.windowMetrics.label_5.show()
             self.windowMetrics.comboBox_3.show()
+    
+    #--------------------------------------------------------------------------
+    
+    def wrongProject(self):
+        # default value
+        self.projectLoaded = False
+        
+        self.project = None
+        self.pathProject = None
+        
+        #clear all
+        self.windowMetrics.lineEdit.clear()
+        self.windowMetrics.comboBox.clear()
+        self.windowMetrics.comboBox_2.clear()
+        self.windowMetrics.comboBox_3.clear()
+        
+        # show buttons to select a project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) > 0:
+            self.windowMetrics.pushButton_2.show()
+        self.windowMetrics.pushButton.show()
     
     #--------------------------------------------------------------------------
     

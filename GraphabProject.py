@@ -50,6 +50,8 @@ class GraphabProject:
     def __init__(self, Graphab):
         # Link the object to the main object (Graphab) for shared variables
         self.Graphab = Graphab
+        
+        self.tabPatches = []
 
     def select_project_file(self, filename = None):
         """It's the main function of the plugin. It make some verifications, get the XML file
@@ -136,6 +138,13 @@ class GraphabProject:
             else:
                 self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type)
             
+        # there is csv file for patches, link to all patches layer
+        if len(self.tabPatches) > 0:
+            self.joinCsvFile(path_to_patchescsv, "patches", 'Id', 'Id', projectGroup, self.tabPatches)
+            
+        # add the new tab of layer (empty or not) to the graphab global var and clear the current tab
+        self.Graphab.tabListPatches.append(list(self.tabPatches))
+        self.tabPatches.clear()
 
     #--------------------------------------------------------------------------
 
@@ -266,7 +275,8 @@ class GraphabProject:
             
             # Join CSV file if it exists
             if patches_csv is not None:
-                self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
+                # self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
+                self.tabPatches.append(layer)
             
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
@@ -343,7 +353,8 @@ class GraphabProject:
             
             # If a CSV file exists : join it
             if csv_path is not None:
-                self.joinCsvFile(csv_path, baseName, 'Id', 'Id', group, layer)
+                # self.joinCsvFile(csv_path, baseName, 'Id', 'Id', group, layer)
+                self.tabPatches.append(layer)
 
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -427,7 +438,11 @@ class GraphabProject:
             joinObject.setPrefix(self.Graphab.prefix)
             joinObject.setJoinLayer(infoLyr)
             
-            layer.addJoin(joinObject)
+            if isinstance(layer, list):
+                for layerP in layer:
+                    layerP.addJoin(joinObject)
+            else:
+                layer.addJoin(joinObject)
         
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -458,6 +473,7 @@ class GraphabProject:
         for toDelete in tabToDelete:
             self.Graphab.tabProject.pop(toDelete - 1)
             self.Graphab.tabFileNameProject.pop(toDelete - 1)
+            self.Graphab.tabListPatches.pop(toDelete - 1)
 
         # Disable Symbology button if no Project load
         if len(self.Graphab.tabProject) == 0:
@@ -469,29 +485,81 @@ class GraphabProject:
         """Reload a project by deleting the same current loaded project and return its name to confirm
         or if it doesn't exist just return None"""
         
+        # find if the project is already loaded
+        indexProject = self.isLoadedProject(projectPath)
+        if indexProject == -1:
+            isLoaded = False
+        else:
+            isLoaded = True
+        
+        # if the project is loaded delete it and reload it        
+        if isLoaded:
+            # get the name of the project
+            nameProject = self.Graphab.tabProject[indexProject].name
+            
+            # delete the project to reload
+            self.deleteProject(nameProject)
+            
+            # reload that project
+            self.select_project_file(projectPath)
+            
+            return nameProject
+            
+        return None
+        
+    #--------------------------------------------------------------------------
+    
+    def reloadLayerCSV(self, projectPath):
+        """Reload project csv layers using for patches by deleting and reloading them and return
+        the project name to confirm or if it doesn't exist just return None"""
+        
+        # find if the project is already loaded
+        indexProject = self.isLoadedProject(projectPath)
+        if indexProject == -1:
+            isLoaded = False
+        else:
+            isLoaded = True
+        
+        # if the project is loaded delete it and reload it        
+        if isLoaded:
+            # get the name of the project and its group
+            nameProject = self.Graphab.tabProject[indexProject].name
+            root = QgsProject.instance().layerTreeRoot()
+            projectGroup = root.findGroup(nameProject)
+            
+            # get the path to the directory of the project and the csv path for patches
+            path_to_directory = os.path.dirname(projectPath)
+            path_to_patchescsv = os.path.join(path_to_directory, "patches.csv")
+            
+            # delete all patches join
+            self.deleteJoins(indexProject, projectGroup)
+            
+            # reload joins for the project patches selected
+            self.joinCsvFile(path_to_patchescsv, "patches", 'Id', 'Id', projectGroup, self.Graphab.tabListPatches[indexProject])
+            
+            return nameProject
+            
+        return None
+
+    #--------------------------------------------------------------------------
+    
+    def isLoadedProject(self, projectPath):
+        """Function that return the name of the project represented by the given path if the
+        project is already loaded, else return None"""
+        
         #update loaded project before
         self.updateLoadedProject()
         
         # find if the project is already loaded
         counter = 0
-        nameProject = None
-        isLoaded = False
         for pProject in self.Graphab.tabFileNameProject:
             if pProject == projectPath:
-                nameProject = self.Graphab.tabProject[counter].name
-                isLoaded = True
-                break
+                return counter
             
             counter += 1
-        
-        # if the project is loaded delete it and reload it        
-        if isLoaded:
-            self.deleteProject(nameProject)
-            self.select_project_file(projectPath)
-            return nameProject
             
-        return None
-            
+        return -1
+    
     #--------------------------------------------------------------------------
     
     def deleteProject(self, projectName):
@@ -508,3 +576,152 @@ class GraphabProject:
         
         #update loaded project after delete
         self.updateLoadedProject()
+        
+    #--------------------------------------------------------------------------
+    
+    def deleteJoins(self, indexProject, projectGroup):
+        """Delete all joins on patches layer saved for one project and the csv file"""
+        # Delete all joins of all patches layer saved
+        for layer in self.Graphab.tabListPatches[indexProject]:
+            # get all joins of one layer
+            joinsInfo = layer.vectorJoins()
+            for joinInfo in joinsInfo:
+                # delete the join and make a verification that works
+                ok = layer.removeJoin(joinInfo.joinLayerId())
+                if ok:
+                    print("Join removed successfully")
+                else:
+                    print("Couldn't remove the layer join")
+                    
+        # find the csv file
+        csvFileNode = None
+        for layerGraphTree in projectGroup.children():
+            if layerGraphTree.name() == 'patches.csv file':
+                csvFileNode = layerGraphTree
+                break
+        
+        # delete the csv file
+        projectGroup.removeChildNode(csvFileNode)
+    
+    #--------------------------------------------------------------------------
+    
+    def addGraphProject(self, graphName, projectPath):
+        """This function load a Graph that had been created when the project is already loaded"""
+        
+        # find if the project is already loaded
+        indexProject = self.isLoadedProject(projectPath)
+        if indexProject == -1:
+            isLoaded = False
+        else:
+            isLoaded = True
+            
+        # if the project is loaded, add the new Graph
+        if isLoaded:
+            # replace the previous stocked project by the new one
+            result = self.upgradeLoadedProject(indexProject, projectPath)
+            if result == -1:
+                return None
+            
+            # get theproject name
+            nameProject = self.Graphab.tabProject[indexProject].name
+            
+            # Get QGIS layer window
+            root = QgsProject.instance().layerTreeRoot()
+        
+            # Try to find the Project group
+            projectGroup = root.findGroup(nameProject)
+            
+            # get 'Graphs' group
+            graphsGroup = projectGroup.children()[0]
+
+            # get the project with the new graph
+            project = self.Graphab.tabProject[indexProject]
+            
+            #get the path to the directory of the project and importants file
+            path_to_directory = os.path.dirname(projectPath)
+            path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
+            path_to_patchescsv = os.path.join(path_to_directory, "patches.csv")
+
+            # try to find the new graph with its name and load it
+            for graph in project.graphs:
+                if graph.name == graphName:
+                    path_to_linkset = os.path.join(path_to_directory, graph.costLink.name+"-links.shp")
+                    csv_path = os.path.join(path_to_directory, graph.costLink.name+"-links.csv")
+                    graphGroup = graphsGroup.addGroup(graph.name)
+                    
+                    path_to_voronoi = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
+                    
+                    if os.path.isfile(path_to_patchescsv):
+                        self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type, path_to_patchescsv)
+                    else:
+                        self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type)
+            
+            return nameProject
+        
+        return None
+    
+    #--------------------------------------------------------------------------
+    
+    def addLinksetProject(self, linksetName, projectPath):
+        """This function load a Linkset that had been created when the project is already loaded"""
+        
+        # find if the project is already loaded
+        indexProject = self.isLoadedProject(projectPath)
+        if indexProject == -1:
+            isLoaded = False
+        else:
+            isLoaded = True
+            
+        # if the project is loaded, add the new Linkset
+        if isLoaded:
+            # replace the previous stocked project by the new one
+            result = self.upgradeLoadedProject(indexProject, projectPath)
+            if result == -1:
+                return None
+            
+            # get theproject name
+            nameProject = self.Graphab.tabProject[indexProject].name
+            
+            # Get QGIS layer window
+            root = QgsProject.instance().layerTreeRoot()
+        
+            # Try to find the Project group
+            projectGroup = root.findGroup(nameProject)
+            
+            # get 'Linksets' group
+            linksetsGroup = projectGroup.children()[1]
+            
+            # get the project with the new linkset
+            project = self.Graphab.tabProject[indexProject]
+            
+            #get the path to the directory of the project
+            path_to_directory = os.path.dirname(projectPath)
+            
+            # try to find the new linkset with its name and load it
+            for linkset in project.costLinks:
+                if linkset.name == linksetName:
+                    linksetFile = linkset.name+"-links"
+                    path_to_linkset = os.path.join(path_to_directory, linksetFile+".shp")
+                    csv_path = os.path.join(path_to_directory, linksetFile+".csv")
+                    linksetGroup = linksetsGroup.addGroup(linkset.name)
+                    self.setLinkset(path_to_linkset, csv_path, linksetGroup, linkset.type)
+    
+    #--------------------------------------------------------------------------
+    
+    def upgradeLoadedProject(self, indexProject, projectPath):
+        """This function replace old project by new project after an add of Graph or Linkset"""
+        
+        # create the new project
+        try:
+            projectTemp = convertXmlToPy(projectPath)
+        except:
+            # if error stop the plugin
+            print("Corrupt XML file or representing no Graphab Project")
+            return -1
+        
+        self.project = projectTemp
+        
+        # replace old project by new project
+        self.Graphab.tabProject[indexProject] = self.project
+        
+        return 0

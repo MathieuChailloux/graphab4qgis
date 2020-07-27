@@ -84,12 +84,12 @@ class CreateGraphDialog:
                 self.windowGraph.lineEdit_2.clear()
                 
                 # hide for later
-                self.windowGraph.comboBox.hide()
-                self.windowGraph.lineEdit_2.hide()
-                self.windowGraph.label_2.hide()
-                self.windowGraph.label_3.hide()
-                self.windowGraph.label_4.hide()
-                self.windowGraph.doubleSpinBox.hide()
+                # self.windowGraph.comboBox.hide()
+                # self.windowGraph.lineEdit_2.hide()
+                # self.windowGraph.label_2.hide()
+                # self.windowGraph.label_3.hide()
+                # self.windowGraph.label_4.hide()
+                # self.windowGraph.doubleSpinBox.hide()
                 
                 # upgrade the list of loaded project
                 self.Graphab.GraphabProject.updateLoadedProject()
@@ -129,18 +129,17 @@ class CreateGraphDialog:
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
-            self.windowGraph.reject()
-            self.closeGraphWindow()
+            # show buttons to select an other project
+            self.wrongProject()
             return
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
         try:
             projectTemp = convertXmlToPy(filename)
         except:
-            # if error stop the plugin
+            # if error show buttons to select an other project
             print("Corrupt XML file or representing no Graphab Project")
-            self.windowGraph.reject()
-            self.closeGraphWindow()
+            self.wrongProject()
             return
         
         # save the project loaded
@@ -159,13 +158,13 @@ class CreateGraphDialog:
         self.windowGraph.label_2.show()
         self.windowGraph.lineEdit_2.show()
         
-        # if their is no linkset stop the window
+        # if their is no linkset show buttons to select an other project
         if len(self.project.costLinks) == 0:
-            self.windowGraph.reject()
-            self.closeGraphWindow()
+            self.wrongProject()
             return
         
         # populate the combo box with all available linkset
+        self.windowGraph.comboBox.clear()
         self.windowGraph.comboBox.addItems([linkset.name for linkset in self.project.costLinks])
         self.windowGraph.label_3.show()
         self.windowGraph.comboBox.show()
@@ -176,6 +175,11 @@ class CreateGraphDialog:
         
         # inform that the loaded project is good to use
         self.projectLoaded = True
+        
+        # show buttons to change the project
+        if len(self.Graphab.tabFileNameProject) > 0:
+            self.windowGraph.pushButton_2.show()
+        self.windowGraph.pushButton.show()
     
     #--------------------------------------------------------------------------
     
@@ -199,6 +203,27 @@ class CreateGraphDialog:
         
         # call the process to create a graph with all the parameters
         processing.run("thema:Create Graph", params)
+    
+    #--------------------------------------------------------------------------
+    
+    def wrongProject(self):
+        # default value
+        self.projectLoaded = False
+        
+        self.project = None
+        self.pathProject = None
+        
+        # clear all
+        self.windowGraph.lineEdit.clear()
+        self.windowGraph.lineEdit_2.clear()
+        self.windowGraph.comboBox.clear()
+        
+        # show buttons to select a project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) > 0:
+            self.windowGraph.pushButton_2.show()
+        self.windowGraph.pushButton.show()
+        
     
     #--------------------------------------------------------------------------
     

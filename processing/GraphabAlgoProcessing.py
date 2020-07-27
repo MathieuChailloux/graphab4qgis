@@ -58,8 +58,11 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         
         self.isLocalMetric = False
         self.graphName = None
+        self.linksetName = None
         self.projectPath = None
         self.fieldName = None
+        
+        self.outputWindow = None
         
         self.typeCommand = typeCommand
         
@@ -77,16 +80,18 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
             command_base = os.path.join(java_path,'bin','java')
         else:
             #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
-            print("JAVA_HOME not set : we can't find your java executable")
+            self.messageSTR += "JAVA_HOME not set : we can't find your java executable\n\n"
             command_base = 'java'
         
-        fused_command = '"' + command_base + '" -jar "' + _inputJar + '"' + parameters
+        fused_command = '"' + command_base + '" -Djava.awt.headless=true -jar "' + _inputJar + '"' + parameters
         QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:')
+        self.messageSTR += 'Graphab command:\n'
         feedback.pushCommandInfo(fused_command)
+        self.messageSTR += fused_command + "\n\n"
         feedback.pushInfo('Graphab command output:')
+        self.messageSTR += 'Graphab command output:\n'
 
-        self.messageSTR = ''
         loglines = []
         loglines.append('Graphab execution console output : ')
 
@@ -106,9 +111,10 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         # raise an exeption makes the plugin need to be reload and we don't want that
                         # raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
                         self.executionError = True
-                        self.messageSTR += "Error during Graphab execution!\n"
+                        self.messageSTR += "ERROR DURING GRAPHAB EXECUTION!\n\n\n"
                     
                     else:
+                        self.messageSTR += "GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n"
                         self.executionError = False
                         # if the executate command create something that must be reload get the path project
                         if self.typeCommand == 'metric' or self.typeCommand == 'linkset' or self.typeCommand == 'graph':
@@ -121,6 +127,12 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                                 if self.isLocalMetric:
                                     self.graphName = commandSplit.split(' ')[2]
                                     self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2])[:-1] + '_' + self.graphName
+                                    
+                            if self.typeCommand == 'graph':
+                                self.graphName = (loglines[-1].split(' ')[2])[:-1]
+                                
+                            if self.typeCommand == 'linkset':
+                                self.linksetName = (commandSplit[2].split(' ')[3])[5:]
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
         
@@ -133,17 +145,17 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     def postProcessAlgorithm(self, context, feedback):
         # reload or load the project with the local metric that has been calculated
         if self.typeCommand == 'metric' and not self.executionError and self.isLocalMetric:
-            # reload the project if it is already loaded
+            # reload the project csv layers if the project is already loaded
             # return the name of the project if the project is correctly load
-            projectName = self.Graphab.GraphabProject.reloadProject(self.projectPath)
+            nameProject = self.Graphab.GraphabProject.reloadLayerCSV(self.projectPath)
             
-            if projectName is not None:
+            if nameProject is not None:
                 # Here we just want to get the layer to change its symbology
                 # Get QGIS layer window
                 root = QgsProject.instance().layerTreeRoot()
                 
                 # Try to find the Project group
-                projectGroup = root.findGroup(projectName)
+                projectGroup = root.findGroup(nameProject)
                 
                 # Try to find the Graph group
                 graphGroup = None
@@ -151,12 +163,12 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     if graph.name() == self.graphName:
                         graphGroup = graph
                         break
-
+                
                 # get patches of the specific graphGroup
                 for layerGraphTree in graphGroup.children():
                     if layerGraphTree.name() == 'patches':
                         layerGraph = layerGraphTree.layer()
-
+                        
                         #Change the symbology with the metric calculated
                         self.Graphab.GraphabStyle.prepareStyle(self.fieldName, layerGraph, self.Graphab.stylesTabUnabled[0], None, None, True)
                         
@@ -164,14 +176,23 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
                         graphGroup.setItemVisibilityChecked(True)
             
-        elif (self.typeCommand == 'linkset' or self.typeCommand == 'graph') and not self.executionError:
-            # reload the project if it is already loaded
-            self.Graphab.GraphabProject.reloadProject(self.projectPath)
+        elif self.typeCommand == 'linkset' and not self.executionError:
+            # if the project is already loaded add the Linkset that has been created
+            self.Graphab.GraphabProject.addLinksetProject(self.linksetName, self.projectPath)
+            
+        elif self.typeCommand == 'graph' and not self.executionError:
+            # if the project is already loaded add the Graph that has been created
+            self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
 
-        # create and show an output dialog
-        outputWindow = OutputDialog()
-        outputWindow.textEdit.setText(self.messageSTR)
-        outputWindow.show()
-        outputWindow.exec_()
+        # create an output dialog to show what the execution of the process return
+        self.outputWindow = OutputDialog()
+        self.outputWindow.textEdit.append(self.messageSTR)
+        self.outputWindow.progressBar.setMaximum(100)
+        self.outputWindow.progressBar.setMinimum(0)
+        self.outputWindow.progressBar.setValue(100)
+        self.outputWindow.pushButton.clicked.connect(self.outputWindow.accept)
+        self.outputWindow.pushButton.setEnabled(True)
+        self.outputWindow.show()
+        self.outputWindow.exec_()
         
         return {}

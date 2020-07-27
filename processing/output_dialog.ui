@@ -6,16 +6,36 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>368</width>
-    <height>417</height>
+    <width>478</width>
+    <height>527</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Output</string>
+   <string>Graphab Output</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="0" column="0">
     <widget class="QTextEdit" name="textEdit"/>
+   </item>
+   <item row="1" column="0">
+    <widget class="QProgressBar" name="progressBar">
+     <property name="value">
+      <number>50</number>
+     </property>
+     <property name="textVisible">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QPushButton" name="pushButton">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="text">
+      <string>Finish</string>
+     </property>
+    </widget>
    </item>
   </layout>
  </widget>
