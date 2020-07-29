@@ -51,7 +51,7 @@ class CreateLinkset(QtWidgets.QDialog, FORM_CLASS):
 from qgis.PyQt.QtWidgets import QFileDialog
 
 # Module to convert graphab xml file to python object
-from .xmlToPython import convertXmlToPy
+from .package_xml_to_python.xmlToPython import convertXmlToPy
 
 from PyQt5.QtWidgets import QTableWidgetItem
 

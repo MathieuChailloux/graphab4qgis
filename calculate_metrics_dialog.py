@@ -53,7 +53,7 @@ from qgis.PyQt.QtWidgets import QFileDialog
 import processing
 
 # Module to convert graphab xml file to python object
-from .xmlToPython import convertXmlToPy
+from .package_xml_to_python.xmlToPython import convertXmlToPy
 
 class CalculateMetricsDialog:
     def __init__(self, metricsNames, typeMetrics, Graphab):

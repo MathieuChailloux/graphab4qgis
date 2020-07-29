@@ -41,7 +41,7 @@ from qgis.core import (
 from PyQt5.QtCore import QFileInfo, QVariant
 
 # Module to convert graphab xml file to python object
-from .xmlToPython import convertXmlToPy
+from .package_xml_to_python.xmlToPython import convertXmlToPy
 
 
 class GraphabProject:
