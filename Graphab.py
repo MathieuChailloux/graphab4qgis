@@ -72,7 +72,7 @@ class Graphab:
         locale_path = os.path.join(
             self.plugin_dir,
             'i18n',
-            'Graphab_{}.qm'.format(locale))
+            'graphab-for-qgis_{}.qm'.format(locale))
 
         if os.path.exists(locale_path):
             self.translator = QTranslator()

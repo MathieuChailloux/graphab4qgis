@@ -172,8 +172,14 @@ class SelectProjectDialog():
                 self.closeProjectWindow()
                 return
             
-            # If there is more than 1 Project and no Graph selected : open a window to choose what Project to edit
+            # If there is more than 1 Project and no Graph selected : open a window to choose which Project to edit
             if (not nodeSelected or type(nodeSelected) != QgsLayerTreeGroup) and self.projectWindow == None:
+                #open a select project window
+                self.startProjectWindow()
+                self.closeProjectWindow()
+            
+            # If there is 1 Project selected but no Graphs in it : open a window to choose which Project to edit
+            elif (nodeSelected.name() in [project.name for project in self.Graphab.tabProject]) and len(nodeSelected.children()[0].children()) == 0 and self.projectWindow == None:
                 #open a select project window
                 self.startProjectWindow()
                 self.closeProjectWindow()
