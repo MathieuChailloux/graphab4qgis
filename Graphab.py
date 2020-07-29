@@ -306,7 +306,7 @@ class Graphab:
 
         for action in self.actions:
             self.iface.removePluginMenu(
-                self.tr(u'&Load Graphab Project'),
+                self.menu,
                 action)
             self.iface.removeToolBarIcon(action)
         # remove the toolbar

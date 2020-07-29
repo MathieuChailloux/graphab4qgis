@@ -98,7 +98,10 @@ class GraphSymbologyDialog():
                 #populate the combobox with existing groups names
                 self.symbologyWindow.comboBox_3.addItems([groupGraphLoop.name() for groupGraphLoop in projectGroup.children()[0].children()])
                 if graphGroup != None:
-                    self.symbologyWindow.comboBox_3.setCurrentIndex(projectGroup.children()[0].children().index(graphGroup))
+                    try:
+                        self.symbologyWindow.comboBox_3.setCurrentIndex(projectGroup.children()[0].children().index(graphGroup))
+                    except:
+                        print("Wrong selected Graph group")
                 
                 #writing default value for min and max scale
                 self.symbologyWindow.lineEdit.setText("1")

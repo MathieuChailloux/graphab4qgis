@@ -1,2 +1,3 @@
 ./__pycache__
 ./processing/__pycache__
+./package_xml_to_python/__pycache__
