@@ -28,7 +28,7 @@ from qgis.gui import QgsLayerTreeViewMenuProvider
 from PyQt5.QtWidgets import QMenu
 
 class CustomMenuProvider(QgsLayerTreeViewMenuProvider):
-
+    """UNSTABLE CLASS IT'S NOT USE FOR THE MOMENT"""
     def __init__(self, view, UseGraphabProject):
         QgsLayerTreeViewMenuProvider.__init__(self)
         self.view = view

@@ -47,8 +47,8 @@ from qgis.core import QgsProject
 
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
-    All Processing algorithms should extend the QgsProcessingAlgorithm
-    class.
+    This Processing algorithms should extend the QgsProcessingAlgorithm
+    class because it's the main file that execute command.
     """
     def __init__(self, typeCommand, Graphab = None):
         super().__init__()
@@ -70,7 +70,9 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Here is where the processing itself takes place.
+        Execute a given command by adding the java execuatble at the beginning. Get the output
+        of the execution and stock it to show it after the execution. Depending of the command
+        this function get importants values to make post execution like loading a new Linkset or Graph.
         """
         
         _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
@@ -143,6 +145,10 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         return {}
         
     def postProcessAlgorithm(self, context, feedback):
+        """After the execution of the processing, depending of the command executed, this function
+        can reload CSV file or adding new Linkset or Graph. It finish by showing a window
+        with all the output of the execution of the processing"""
+        
         # reload or load the project with the local metric that has been calculated
         if self.typeCommand == 'metric' and not self.executionError and self.isLocalMetric:
             # reload the project csv layers if the project is already loaded
@@ -184,7 +190,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
             # if the project is already loaded add the Graph that has been created
             self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
 
-        # create an output dialog to show what the execution of the process return
+        # create an output dialog to show what the execution of the processing return
         self.outputWindow = OutputDialog()
         self.outputWindow.textEdit.append(self.messageSTR)
         self.outputWindow.progressBar.setMaximum(100)

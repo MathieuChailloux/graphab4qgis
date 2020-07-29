@@ -33,6 +33,8 @@ class CreateProjectDialog:
     #--------------------------------------------------------------------------
     
     def startConfig(self):
+        """Execute the function to open the Processing dialog for creating a new Project.
+        There isn't dialog window because the processing dialog is good to use"""
         if not self.windowProjectActive:
             self.windowProjectActive = True
             processing.execAlgorithmDialog("thema:Create Project")
@@ -41,6 +43,6 @@ class CreateProjectDialog:
     #--------------------------------------------------------------------------
     
     def closeProjectWindow(self):
-        """Close the window use to select a Project for changing one of its Graph symbology"""
+        """Close the window use to create a new Project"""
         
         self.windowProjectActive = False

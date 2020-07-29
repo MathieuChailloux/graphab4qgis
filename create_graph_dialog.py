@@ -72,6 +72,7 @@ class CreateGraphDialog:
     #--------------------------------------------------------------------------
     
     def startConfig(self):
+        """Initialize basic window and waiting for any action of the user"""
         if not self.windowGraphActive:
             self.windowGraphActive = True
             if self.windowGraph == None:
@@ -113,12 +114,15 @@ class CreateGraphDialog:
     #--------------------------------------------------------------------------
     
     def select_project_loaded(self):
+        """Open a window to show project already loaded and if there is only one project, just load it"""
         filename = self.Graphab.SelectProjectDialog.startConfigSimple()
         self.select_project_file(filename)
     
     #--------------------------------------------------------------------------
     
     def select_project_file(self, filename = None):
+        """Open a window to select a project if there is no project selected yet and 
+        initialize some items with project values"""
         # hide the bouton to use this function
         self.windowGraph.pushButton.hide()
         self.windowGraph.pushButton_2.hide()
@@ -184,6 +188,7 @@ class CreateGraphDialog:
     #--------------------------------------------------------------------------
     
     def getGraphParameters(self):
+        """Get all parameters set by the user and send them to the processing to create a Graph"""
         # get the name of the linkset selected
         selectedLinksetNameIndex = self.windowGraph.comboBox.currentIndex()
         linksetName = self.project.costLinks[selectedLinksetNameIndex].name
@@ -207,6 +212,7 @@ class CreateGraphDialog:
     #--------------------------------------------------------------------------
     
     def wrongProject(self):
+        """Set default value to let the user try to load a new project again"""
         # default value
         self.projectLoaded = False
         
@@ -228,7 +234,7 @@ class CreateGraphDialog:
     #--------------------------------------------------------------------------
     
     def closeGraphWindow(self):
-        """Close the window use to select a Project for changing one of its Graph symbology"""
+        """Close the window use to create a new Graph"""
         
         self.windowGraphActive = False
         self.windowGraph = None

@@ -9,6 +9,8 @@
 *   (at your option) any later version.                                   *
 *                                                                         *
 ***************************************************************************
+
+Use to make the 'processing' directory as a python package
 """
 
 

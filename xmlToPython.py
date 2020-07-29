@@ -160,6 +160,7 @@ class Zone:
 
 
 def liaisonLinksetToGraph(p):
+    """Link a Linkset to a Graph by using the Graph xPath"""
     for graph in p.graphs:
         regex = re.compile('costLinks\/entry\[(\d+)\]\/Linkset')
         indexLinkset = regex.findall(graph.costLink)
@@ -173,6 +174,7 @@ def liaisonLinksetToGraph(p):
             raise Exception("Problème lors du chargement des jeux de lien.")
 
 def liaisonLinksetToPointset(p):
+    """Link a Linkset to a Pointset by using the Pointset xPath"""
     for pointset in p.exoDatas:
         regex = re.compile('costLinks\/entry\[(\d+)\]\/Linkset')
         indexLinkset = regex.findall(pointset.costLink)
@@ -186,6 +188,7 @@ def liaisonLinksetToPointset(p):
             raise Exception("Problème lors du chargement des jeux de lien.")
 
 def convertXmlToPy(filepath):
+    """Main function to use, translate a XML file into a Graphab project"""
     file = open(filepath)
     xml_string = file.read()
     file.close()

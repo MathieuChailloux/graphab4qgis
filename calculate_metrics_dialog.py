@@ -75,6 +75,7 @@ class CalculateMetricsDialog:
     #--------------------------------------------------------------------------
     
     def startConfig(self):
+        """Initialize basic window and waiting for any action of the user"""
         if not self.windowMetricsActive:
             self.windowMetricsActive = True
             if self.windowMetrics == None:
@@ -119,12 +120,15 @@ class CalculateMetricsDialog:
     #--------------------------------------------------------------------------
     
     def select_project_loaded(self):
+        """Open a window to show project already loaded and if there is only one project, just load it"""
         filename = self.Graphab.SelectProjectDialog.startConfigSimple()
         self.select_project_file(filename)
     
     #--------------------------------------------------------------------------
     
     def select_project_file(self, filename = None):
+        """Open a window to select a project if there is no project selected yet and 
+        initialize some items with project values"""
         # hide the bouton to use this function
         self.windowMetrics.pushButton.hide()
         self.windowMetrics.pushButton_2.hide()
@@ -195,6 +199,7 @@ class CalculateMetricsDialog:
     #--------------------------------------------------------------------------
     
     def getMetricsParameters(self):
+        """Get all parameters set by the user and send them to the processing to calculate metrics"""
         # get name of the selected graph
         selectedGraphNameIndex = self.windowMetrics.comboBox.currentIndex()
         graphName = self.project.graphs[selectedGraphNameIndex].name
@@ -224,6 +229,7 @@ class CalculateMetricsDialog:
     #--------------------------------------------------------------------------
     
     def updateDPParameters(self):
+        """Hide or show items depending a selected parameter in a combo box"""
         # get shortcut metrics name selected
         selectedMetricsNameIndex = self.windowMetrics.comboBox_2.currentIndex()
         metricsName = self.metricsNames[selectedMetricsNameIndex]
@@ -246,6 +252,7 @@ class CalculateMetricsDialog:
     #--------------------------------------------------------------------------
     
     def wrongProject(self):
+        """Set default value to let the user try to load a new project again"""
         # default value
         self.projectLoaded = False
         
@@ -267,7 +274,7 @@ class CalculateMetricsDialog:
     #--------------------------------------------------------------------------
     
     def closeMetricsWindow(self):
-        """Close the window use to select a Project for changing one of its Graph symbology"""
+        """Close the window use to calculate metrics"""
         
         self.windowMetricsActive = False
         self.windowMetrics = None

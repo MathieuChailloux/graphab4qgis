@@ -399,6 +399,7 @@ class GraphabProject:
     #--------------------------------------------------------------------------
     
     def addConcatenateField(self, layer, fieldName, firstField, secondField, separator):
+        """Create a virtual field on a layer to allow to join csv with concatenate ID"""
         # add apostrophes at the beginning and the end of the separator to be sure it was count as string
         separator = "'" + separator + "'"
         
@@ -435,6 +436,8 @@ class GraphabProject:
             joinObject.setJoinFieldName(joinField)
             joinObject.setTargetFieldName(targetField)
             joinObject.setUsingMemoryCache(True)
+            if concatenateField:
+                joinObject.setJoinFieldNamesBlackList([firstField, secondField])
             joinObject.setPrefix(self.Graphab.prefix)
             joinObject.setJoinLayer(infoLyr)
             

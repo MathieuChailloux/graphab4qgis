@@ -46,16 +46,8 @@ from .GraphabAlgoProcessing import GraphabAlgoProcessing
 
 class CreateProject(GraphabAlgoProcessing):
     """
-    This is an example algorithm that takes a vector layer and
-    creates a new identical one.
-
-    It is meant to be used as an example of how to create your own
-    algorithms and explain methods and variables used to do it. An
-    algorithm like this will be available in all elements, and there
-    is not need for additional work.
-
-    All Processing algorithms should extend the QgsProcessingAlgorithm
-    class.
+    Processing algorithm use to create a new Project. It inherit of GraphabAlgoProcessing
+    that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
     def __init__(self, typeCommand):
@@ -130,7 +122,8 @@ class CreateProject(GraphabAlgoProcessing):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Here is where the processing itself takes place.
+        Create a command line depending of parameters set by the user and send it to its parent 
+        to execute it
         """
 
         # Get all parameter set

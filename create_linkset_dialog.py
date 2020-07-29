@@ -78,6 +78,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def startConfig(self):
+        """Initialize basic window and waiting for any action of the user"""
         if not self.windowLinksetActive:
             self.windowLinksetActive = True
             if self.windowLinkset == None:
@@ -121,12 +122,15 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def select_project_loaded(self):
+        """Open a window to show project already loaded and if there is only one project, just load it"""
         filename = self.Graphab.SelectProjectDialog.startConfigSimple()
         self.select_project_file(filename)
     
     #--------------------------------------------------------------------------
     
     def select_project_file(self, filename = None):
+        """Open a window to select a project if there is no project selected yet and 
+        initialize some items with project values"""
         # hide the bouton to use this function
         self.windowLinkset.pushButton.hide()
         self.windowLinkset.pushButton_3.hide()
@@ -190,6 +194,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def initCostTab(self):
+        """Initialize the cost tab with the selected project values where a Linkset will be created"""
         # set default value of cost table
         self.windowLinkset.tableWidget.setColumnCount(2)
         self.windowLinkset.tableWidget.setRowCount(len(self.project.codes))
@@ -207,11 +212,13 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def initExtCostTab(self):
+        """Connect the button to execute the 'select_cost_file' function after click"""
         self.windowLinkset.pushButton_2.clicked.connect(self.select_cost_file)
     
     #--------------------------------------------------------------------------
     
     def select_cost_file(self):
+        """Open a window to select the external cost file for the Linkset"""
         # hide the bouton to use this function
         self.windowLinkset.pushButton_2.hide()
         
@@ -232,6 +239,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def hideAll(self):
+        """Hide all items which are use for a cost Linkset"""
         self.windowLinkset.tableWidget.hide()
         self.windowLinkset.label_3.hide()
         self.windowLinkset.lineEdit_3.hide()
@@ -241,6 +249,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def showTabCodes(self):
+        """Show items use for a Linkset with a cost tab"""
         self.hideAll()
         self.windowLinkset.tableWidget.show()
         self.windowLinkset.adjustSize()
@@ -248,6 +257,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def showExternalFileResearch(self):
+        """Show items use for a Linkset with external cost"""
         self.hideAll()
         self.windowLinkset.label_3.show()
         self.windowLinkset.lineEdit_3.show()
@@ -257,6 +267,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def getLinksetParameters(self):
+        """Get all parameters set by the user and send them to the processing to create a Linkset"""
         # get linkset name
         linksetName = self.windowLinkset.lineEdit_2.text()
         
@@ -296,6 +307,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def wrongProject(self):
+        """Set default value to let the user try to load a new project again"""
         # default value
         self.projectLoaded = False
         
@@ -332,7 +344,7 @@ class CreateLinksetDialog:
     #--------------------------------------------------------------------------
     
     def closeLinksetWindow(self):
-        """Close the window use to select a Project for changing one of its Graph symbology"""
+        """Close the window use to create a new Linkset"""
         
         self.windowLinksetActive = False
         self.windowLinkset = None
