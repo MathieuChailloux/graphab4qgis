@@ -30,7 +30,7 @@ from qgis.PyQt import QtWidgets
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
-    os.path.dirname(__file__), 'create_graph_dialog.ui'))
+    os.path.dirname(__file__), 'ui_files', 'create_graph_dialog.ui'))
 
 
 class CreateGraph(QtWidgets.QDialog, FORM_CLASS):

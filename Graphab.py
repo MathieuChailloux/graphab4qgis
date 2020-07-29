@@ -229,7 +229,7 @@ class Graphab:
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
         
         # Main plugin button
-        icon_path_base = ':/plugins/graphab-for-qgis/icon_base.png'
+        icon_path_base = ':/plugins/graphab-for-qgis/icons/icon_base.png'
         self.add_action(
             icon_path_base,
             text=self.tr(u'Load a project'),
@@ -237,7 +237,7 @@ class Graphab:
             parent=self.iface.mainWindow())
         
         # Change symbology button
-        icon_path_symbo = ':/plugins/graphab-for-qgis/icon_symbo.png'
+        icon_path_symbo = ':/plugins/graphab-for-qgis/icons/icon_symbo.png'
         self.add_action(
             icon_path_symbo,
             text=self.tr(u'Change Graph Symbology'),
@@ -245,7 +245,7 @@ class Graphab:
             parent=self.iface.mainWindow())
             
         # Create Graphab Graph button
-        icon_path_graph = ':/plugins/graphab-for-qgis/icon_graph.png'
+        icon_path_graph = ':/plugins/graphab-for-qgis/icons/icon_graph.png'
         self.add_action(
             icon_path_graph,
             text=self.tr(u'Create Graph'),
@@ -253,7 +253,7 @@ class Graphab:
             parent=self.iface.mainWindow())
         
         # Create Graphab Linkset button
-        icon_path_linkset = ':/plugins/graphab-for-qgis/icon_linkset.png'
+        icon_path_linkset = ':/plugins/graphab-for-qgis/icons/icon_linkset.png'
         self.add_action(
             icon_path_linkset,
             text=self.tr(u'Create Linkset'),
@@ -261,7 +261,7 @@ class Graphab:
             parent=self.iface.mainWindow())
             
         # Create Graphab Project button
-        icon_path_project = ':/plugins/graphab-for-qgis/icon_project.png'
+        icon_path_project = ':/plugins/graphab-for-qgis/icons/icon_project.png'
         self.add_action(
             icon_path_project,
             text=self.tr(u'Create Project'),
@@ -269,7 +269,7 @@ class Graphab:
             parent=self.iface.mainWindow())
             
         # Calculate Graphab Global Metrics
-        icon_path_mglobal = ':/plugins/graphab-for-qgis/icon_mglobal.png'
+        icon_path_mglobal = ':/plugins/graphab-for-qgis/icons/icon_mglobal.png'
         self.add_action(
             icon_path_mglobal,
             text=self.tr(u'Calculate Global Metrics'),
@@ -277,7 +277,7 @@ class Graphab:
             parent=self.iface.mainWindow())
             
         # Calculate Graphab Local Metrics
-        icon_path_mlocal = ':/plugins/graphab-for-qgis/icon_mlocal.png'
+        icon_path_mlocal = ':/plugins/graphab-for-qgis/icons/icon_mlocal.png'
         self.add_action(
             icon_path_mlocal,
             text=self.tr(u'Calculate Local Metrics'),

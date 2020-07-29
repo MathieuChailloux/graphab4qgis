@@ -30,7 +30,7 @@ from qgis.PyQt import QtWidgets
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
-    os.path.dirname(__file__), 'create_linkset_dialog.ui'))
+    os.path.dirname(__file__), 'ui_files', 'create_linkset_dialog.ui'))
 
 
 class CreateLinkset(QtWidgets.QDialog, FORM_CLASS):

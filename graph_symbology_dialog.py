@@ -30,7 +30,7 @@ from qgis.PyQt import QtWidgets
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
-    os.path.dirname(__file__), 'graph_symbology_dialog.ui'))
+    os.path.dirname(__file__), 'ui_files', 'graph_symbology_dialog.ui'))
 
 
 class GraphSymbology(QtWidgets.QDialog, FORM_CLASS):
