@@ -236,7 +236,7 @@ class GraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, graph, typeGraph, patches_csv = None):
+    def setGraph(self, patches, linkset, voronoi, csv_path, group, _type, graph, typeGraph, patches_csv = None, indexProject = None):
         """Load every file that compose a Graph and change symboly of them."""
 
         # Get the path and the name of the file to be sure the file can be load
@@ -275,8 +275,14 @@ class GraphabProject:
             
             # Join CSV file if it exists
             if patches_csv is not None:
-                # self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
-                self.tabPatches.append(layer)
+                # if there is an index of the project that mean it's an add and the tab of patches is already stocked
+                if indexProject is not None:
+                    # add the new layer with other layer already stocked
+                    self.Graphab.tabListPatches[indexProject].append(layer)
+                    
+                else:
+                    # self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
+                    self.tabPatches.append(layer)
             
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
@@ -655,9 +661,11 @@ class GraphabProject:
                     path_to_voronoi = os.path.join(path_to_directory, graph.name+"-voronoi.shp")
                     
                     if os.path.isfile(path_to_patchescsv):
-                        self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type, path_to_patchescsv)
+                        self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type, path_to_patchescsv, indexProject = indexProject)
+                        self.reloadLayerCSV(projectPath)
+                        
                     else:
-                        self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type)
+                        self.setGraph(path_to_patchesshp, path_to_linkset, path_to_voronoi, csv_path, graphGroup, graph.costLink.type, graph, graph.type, indexProject = indexProject)
             
             return nameProject
         
