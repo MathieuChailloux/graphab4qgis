@@ -78,9 +78,16 @@ class GraphabStyle:
             else:
                 defaultFieldname = fieldname
                 
+            # get the field of a layer with his name
             idx=layer.fields().indexFromName(defaultFieldname)
+            
+            # get min and max of the field wanted
             defaultValueMin = layer.minimumValue(idx)
             defaultValueMax = layer.maximumValue(idx)
+            
+            # avoid having a display problem because the min and max are identical
+            if defaultValueMin >= defaultValueMax:
+                defaultValueMin = 0
             
             #replace all occurrences of the required string
             data = data.replace('@MINIMUM1@', str(_min))
