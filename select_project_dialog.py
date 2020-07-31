@@ -129,6 +129,19 @@ class SelectProjectDialog():
             # find the group belonging to the project selected
             root = QgsProject.instance().layerTreeRoot()
             selectedProjectNameIndex = self.projectWindow.comboBox.currentIndex()
+            
+            # increment the index by 1 for each project skip because they don't have graphs
+            counter = 0
+            counterSkip = 0
+            for project in self.Graphab.tabProject:
+                if len(project.graphs) <= 0:
+                    counterSkip += 1
+                else:
+                    counter += 1
+                if counter > selectedProjectNameIndex:
+                    break
+            selectedProjectNameIndex += counterSkip
+            
             projectname = self.Graphab.tabProject[selectedProjectNameIndex].name
             projectGroupSelected = root.findGroup(projectname)
             # Open a window to choose a Graph of the Project choosen and its symbology
