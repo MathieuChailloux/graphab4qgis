@@ -68,6 +68,9 @@ class CreateGraphDialog:
         
         self.Graphab = Graphab
         
+        # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
+        self.windowProcess = None
+        
     #--------------------------------------------------------------------------
     
     def startConfig(self):
@@ -211,7 +214,9 @@ class CreateGraphDialog:
                   'DIST' : treshold}
         
         # call the process to create a graph with all the parameters
-        processing.run("thema:Create Graph", params)
+        self.windowProcess = processing.createAlgorithmDialog("thema:create_graph", params)
+        self.windowProcess.show()
+        self.windowProcess.runAlgorithm()
     
     #--------------------------------------------------------------------------
     

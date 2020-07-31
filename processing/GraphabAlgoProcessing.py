@@ -40,9 +40,6 @@ from qgis.core import (
 import subprocess
 import os
 
-# Import the code for the DialogWindow
-from .output_dialog import OutputDialog
-
 from qgis.core import QgsProject
 
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
@@ -53,7 +50,6 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     def __init__(self, typeCommand, Graphab = None):
         super().__init__()
         
-        self.messageSTR = ''
         self.executionError = False
         
         self.isLocalMetric = False
@@ -61,8 +57,6 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         self.linksetName = None
         self.projectPath = None
         self.fieldName = None
-        
-        self.outputWindow = None
         
         self.typeCommand = typeCommand
         
@@ -82,17 +76,14 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
             command_base = os.path.join(java_path,'bin','java')
         else:
             #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
-            self.messageSTR += "JAVA_HOME not set : we can't find your java executable\n\n"
+            feedback.pushInfo("JAVA_HOME not set : we can't find your java executable\n\n")
             command_base = 'java'
         
         fused_command = '"' + command_base + '" -Djava.awt.headless=true -jar "' + _inputJar + '"' + parameters
         QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.Info)
-        feedback.pushInfo('Graphab command:')
-        self.messageSTR += 'Graphab command:\n'
-        feedback.pushCommandInfo(fused_command)
-        self.messageSTR += fused_command + "\n\n"
-        feedback.pushInfo('Graphab command output:')
-        self.messageSTR += 'Graphab command output:\n'
+        feedback.pushInfo('Graphab command:\n')
+        feedback.pushCommandInfo(fused_command + "\n\n")
+        feedback.pushInfo('Graphab command output:\n')
 
         loglines = []
         loglines.append('Graphab execution console output : ')
@@ -110,14 +101,14 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         feedback.pushConsoleInfo(line)
                         loglines.append(line)
                     if proc.wait() > 0:
-                        # raise an exeption makes the plugin need to be reload and we don't want that
-                        # raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
+                        # raise an exeption
                         self.executionError = True
-                        self.messageSTR += "ERROR DURING GRAPHAB EXECUTION!\n\n\n"
+                        raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
+                        feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
                     
                     else:
-                        self.messageSTR += "GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n"
                         self.executionError = False
+                        feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
                         # if the executate command create something that must be reload get the path project
                         if self.typeCommand == 'metric' or self.typeCommand == 'linkset' or self.typeCommand == 'graph':
                             commandSplit = parameters.split('"')
@@ -137,10 +128,6 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                                 self.linksetName = (commandSplit[2].split(' ')[3])[5:]
 
         QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
-        
-        # translate log into a string
-        for line in loglines:
-            self.messageSTR += line
         
         return {}
         
@@ -192,16 +179,5 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         elif self.typeCommand == 'graph' and not self.executionError:
             # if the project is already loaded add the Graph that has been created
             self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
-
-        # create an output dialog to show what the execution of the processing return
-        self.outputWindow = OutputDialog()
-        self.outputWindow.textEdit.append(self.messageSTR)
-        self.outputWindow.progressBar.setMaximum(100)
-        self.outputWindow.progressBar.setMinimum(0)
-        self.outputWindow.progressBar.setValue(100)
-        self.outputWindow.pushButton.clicked.connect(self.outputWindow.accept)
-        self.outputWindow.pushButton.setEnabled(True)
-        self.outputWindow.show()
-        self.outputWindow.exec_()
         
         return {}

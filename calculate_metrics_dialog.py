@@ -71,6 +71,9 @@ class CalculateMetricsDialog:
         
         self.Graphab = Graphab
         
+        # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
+        self.windowProcess = None
+        
     #--------------------------------------------------------------------------
     
     def startConfig(self):
@@ -228,7 +231,9 @@ class CalculateMetricsDialog:
                   'TYPE' : self.typeMetrics}
         
         # call the process to create a graph with all the parameters
-        processing.run("thema:Calculate Metrics", params)
+        self.windowProcess = processing.createAlgorithmDialog("thema:calculate_metrics", params)
+        self.windowProcess.show()
+        self.windowProcess.runAlgorithm()
     
     #--------------------------------------------------------------------------
     

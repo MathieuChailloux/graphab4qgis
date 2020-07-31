@@ -37,7 +37,7 @@ class CreateProjectDialog:
         There isn't dialog window because the processing dialog is good to use"""
         if not self.windowProjectActive:
             self.windowProjectActive = True
-            processing.execAlgorithmDialog("thema:Create Project")
+            processing.execAlgorithmDialog("thema:create_project")
             self.closeProjectWindow()
     
     #--------------------------------------------------------------------------

@@ -74,6 +74,9 @@ class CreateLinksetDialog:
         
         self.Graphab = Graphab
         
+        # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
+        self.windowProcess = None
+        
     #--------------------------------------------------------------------------
     
     def startConfig(self):
@@ -306,7 +309,9 @@ class CreateLinksetDialog:
                       'EXTCOST' : self.CostFilePath}
         
         # call the process to create a linkset with all the parameters
-        processing.run("thema:Create Linkset", params)
+        self.windowProcess = processing.createAlgorithmDialog("thema:create_linkset", params)
+        self.windowProcess.show()
+        self.windowProcess.runAlgorithm()
     
     #--------------------------------------------------------------------------
     

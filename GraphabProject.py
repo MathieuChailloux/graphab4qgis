@@ -43,8 +43,8 @@ from PyQt5.QtCore import QFileInfo, QVariant
 # Module to convert graphab xml file to python object
 from .package_xml_to_python.xmlToPython import convertXmlToPy
 
+# Lib use for read correctly path for jointure using uri path
 import urllib
-
 
 class GraphabProject:
     """QGIS Plugin Implementation."""

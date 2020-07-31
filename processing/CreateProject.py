@@ -176,14 +176,14 @@ class CreateProject(GraphabAlgoProcessing):
         lowercase alphanumeric characters only and no spaces or other
         formatting characters.
         """
-        return 'Create Project'
+        return 'create_project'
 
     def displayName(self):
         """
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr(self.name())
+        return self.tr('Create Project')
 
     def group(self):
         """

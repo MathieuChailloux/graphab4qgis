@@ -165,14 +165,12 @@
         <translation>Nom du Projet</translation>
     </message>
     <message>
-        <location filename="../processing/output_dialog.ui" line="14"/>
         <source>Graphab Output</source>
-        <translation>Résultat de Graphab</translation>
+        <translation type="vanished">Résultat de Graphab</translation>
     </message>
     <message>
-        <location filename="../processing/output_dialog.ui" line="36"/>
         <source>Finish</source>
-        <translation>Finir</translation>
+        <translation type="vanished">Finir</translation>
     </message>
 </context>
 </TS>
