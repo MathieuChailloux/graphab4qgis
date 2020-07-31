@@ -56,7 +56,6 @@ class SelectProjectDialog():
         self.Graphab = Graphab
         
         # variable for symbology dialog verification when you have to select a Graphab project
-        self.projectWindowActive = False
         self.projectWindow = None
         
     #--------------------------------------------------------------------------
@@ -65,11 +64,9 @@ class SelectProjectDialog():
         """Create a dialog window to select a Project available and return its path"""
         
         if len(self.Graphab.tabFileNameProject) == 0:
-            self.closeProjectWindow()
             return None
         
         if len(self.Graphab.tabFileNameProject) == 1:
-            self.closeProjectWindow()
             return self.Graphab.tabFileNameProject[0]
         
         # upgrade the list of loaded project
@@ -96,12 +93,10 @@ class SelectProjectDialog():
             selectedProjectNameIndex = self.projectWindow.comboBox.currentIndex()
             pathProject = self.Graphab.tabFileNameProject[selectedProjectNameIndex]
             # return the path found
-            self.closeProjectWindow()
             return pathProject
             
         # If Cancel clicked
         else:
-            self.closeProjectWindow()
             return None
     
     #--------------------------------------------------------------------------
@@ -157,8 +152,8 @@ class SelectProjectDialog():
         # Verif if a Project has been deleted
         self.Graphab.GraphabProject.updateLoadedProject()
         # If there's Graph to edit and the function isn't already use, it start find which Project graph edit
-        if not self.projectWindowActive and self.Graphab.unableGraph:
-            self.projectWindowActive = True
+        if not self.Graphab.windowIsActive and self.Graphab.unableGraph:
+            self.Graphab.windowIsActive = True
             # Get the current selected layer if it exist
             ltv = self.Graphab.iface.layerTreeView()
             nodeSelected = ltv.currentNode()
@@ -228,5 +223,5 @@ class SelectProjectDialog():
     def closeProjectWindow(self):
         """Close the window use to select a Project for changing one of its Graph symbology"""
         
-        self.projectWindowActive = False
+        self.Graphab.windowIsActive = False
         self.projectWindow = None

@@ -60,7 +60,6 @@ import processing
 class CreateLinksetDialog:
     def __init__(self, Graphab):
         # verif if a create project window isn't already open
-        self.windowLinksetActive = False
         self.windowLinkset = None
         
         self.projectLoaded = False
@@ -79,8 +78,8 @@ class CreateLinksetDialog:
     
     def startConfig(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.windowLinksetActive:
-            self.windowLinksetActive = True
+        if not self.Graphab.windowIsActive:
+            self.Graphab.windowIsActive = True
             if self.windowLinkset == None:
                 #creation of the window
                 self.windowLinkset = CreateLinkset()
@@ -123,6 +122,11 @@ class CreateLinksetDialog:
     
     def select_project_loaded(self):
         """Open a window to show project already loaded and if there is only one project, just load it"""
+        # hide the bouton to use this function
+        self.windowLinkset.pushButton.hide()
+        self.windowLinkset.pushButton_3.hide()
+        
+        #show project already loaded
         filename = self.Graphab.SelectProjectDialog.startConfigSimple()
         self.select_project_file(filename)
     
@@ -346,7 +350,7 @@ class CreateLinksetDialog:
     def closeLinksetWindow(self):
         """Close the window use to create a new Linkset"""
         
-        self.windowLinksetActive = False
+        self.Graphab.windowIsActive = False
         self.windowLinkset = None
         
         self.projectLoaded = False

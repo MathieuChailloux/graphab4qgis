@@ -94,6 +94,9 @@ class Graphab:
         # variable for symbology dialog verification
         self.unableGraph = False
         
+        # variable for window verification
+        self.windowIsActive = False
+        
         # all available styles for Graph circles
         self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
         
@@ -120,7 +123,6 @@ class Graphab:
         self.CreateProjectDialog = CreateProjectDialog()
         self.CalculateMetricsDialogGlobal = CalculateMetricsDialog(['PC', 'EC', 'IIC'], 0, self)
         self.CalculateMetricsDialogLocal = CalculateMetricsDialog(['F', 'IF', 'BC'], 1, self)
-        
 
     #--------------------------------------------------------------------------
 

@@ -59,7 +59,6 @@ from .package_xml_to_python.xmlToPython import convertXmlToPy
 class CreateGraphDialog:
     def __init__(self, Graphab):
         # verif if a create project window isn't already open
-        self.windowGraphActive = False
         self.windowGraph = None
         
         self.projectLoaded = False
@@ -73,8 +72,8 @@ class CreateGraphDialog:
     
     def startConfig(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.windowGraphActive:
-            self.windowGraphActive = True
+        if not self.Graphab.windowIsActive:
+            self.Graphab.windowIsActive = True
             if self.windowGraph == None:
                 #creation of the window
                 self.windowGraph = CreateGraph()
@@ -115,6 +114,11 @@ class CreateGraphDialog:
     
     def select_project_loaded(self):
         """Open a window to show project already loaded and if there is only one project, just load it"""
+        # hide the bouton to use this function
+        self.windowGraph.pushButton.hide()
+        self.windowGraph.pushButton_2.hide()
+        
+        #show project already loaded
         filename = self.Graphab.SelectProjectDialog.startConfigSimple()
         self.select_project_file(filename)
     
@@ -236,7 +240,7 @@ class CreateGraphDialog:
     def closeGraphWindow(self):
         """Close the window use to create a new Graph"""
         
-        self.windowGraphActive = False
+        self.Graphab.windowIsActive = False
         self.windowGraph = None
         
         self.projectLoaded = False

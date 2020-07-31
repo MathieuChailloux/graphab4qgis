@@ -58,7 +58,6 @@ from .package_xml_to_python.xmlToPython import convertXmlToPy
 class CalculateMetricsDialog:
     def __init__(self, metricsNames, typeMetrics, Graphab):
         # verif if a create project window isn't already open
-        self.windowMetricsActive = False
         self.windowMetrics = None
         
         self.projectLoaded = False
@@ -76,8 +75,8 @@ class CalculateMetricsDialog:
     
     def startConfig(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.windowMetricsActive:
-            self.windowMetricsActive = True
+        if not self.Graphab.windowIsActive:
+            self.Graphab.windowIsActive = True
             if self.windowMetrics == None:
                 #creation of the window
                 self.windowMetrics = CalculateMetrics()
@@ -121,6 +120,11 @@ class CalculateMetricsDialog:
     
     def select_project_loaded(self):
         """Open a window to show project already loaded and if there is only one project, just load it"""
+        # hide the bouton to use this function
+        self.windowMetrics.pushButton.hide()
+        self.windowMetrics.pushButton_2.hide()
+        
+        #show project already loaded
         filename = self.Graphab.SelectProjectDialog.startConfigSimple()
         self.select_project_file(filename)
     
@@ -276,7 +280,7 @@ class CalculateMetricsDialog:
     def closeMetricsWindow(self):
         """Close the window use to calculate metrics"""
         
-        self.windowMetricsActive = False
+        self.Graphab.windowIsActive = False
         self.windowMetrics = None
         
         self.projectLoaded = False

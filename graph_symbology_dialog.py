@@ -56,8 +56,8 @@ class GraphSymbologyDialog():
         self.Graphab = Graphab
         
         # variable for symbology dialog verification
-        self.symbologyWindowActive = False
         self.symbologyWindow = None
+        self.symbologyWindowIsActive = False
         
     #--------------------------------------------------------------------------
     
@@ -73,8 +73,8 @@ class GraphSymbologyDialog():
         
         if self.Graphab.unableGraph:
             #open a window to set parameter of centroids
-            if not self.symbologyWindowActive:
-                self.symbologyWindowActive = True
+            if not self.symbologyWindowIsActive:
+                self.symbologyWindowIsActive = True
                 
                 if self.symbologyWindow == None:
                     # Create the dockwidget (after translation) and keep reference
@@ -172,5 +172,5 @@ class GraphSymbologyDialog():
     def closeSymbologyWindow(self):
         """Close the winow use to change a Graph symbology"""
         
-        self.symbologyWindowActive = False
+        self.symbologyWindowIsActive = False
         self.symbologyWindow = None
