@@ -166,6 +166,9 @@ class GraphSymbologyDialog():
                 # Set visible on the QGIS layer window the edited Graph 
                 QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
                 graphGroup.setItemVisibilityChecked(True)
+                
+                # Expand the layer group
+                graphGroup.setExpanded(True)
     
     #--------------------------------------------------------------------------
     

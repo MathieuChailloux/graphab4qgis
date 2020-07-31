@@ -181,6 +181,9 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         # Set visible on the QGIS layer window the edited Graph 
                         QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
                         graphGroup.setItemVisibilityChecked(True)
+                        
+                        # Expand the layer group
+                        graphGroup.setExpanded(True)
             
         elif self.typeCommand == 'linkset' and not self.executionError:
             # if the project is already loaded add the Linkset that has been created

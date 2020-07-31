@@ -287,6 +287,9 @@ class GraphabProject:
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
             
+            # Collapse the layer group
+            group.setExpanded(False)
+            
             # Able to open the edit Graph symbology window
             self.Graphab.unableGraph = True
 
@@ -331,6 +334,9 @@ class GraphabProject:
             
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
+            
+            # Collapse the layer group
+            group.setExpanded(False)
             
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
@@ -398,6 +404,9 @@ class GraphabProject:
             
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
+            
+            # Collapse the layer group
+            group.setExpanded(False)
             
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
