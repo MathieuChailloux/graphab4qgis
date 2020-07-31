@@ -190,6 +190,12 @@ class SelectProjectDialog():
                 self.Graphab.GraphSymbologyDialog.changeSymbology(nodeSelected)
                 self.closeProjectWindow()
             
+            # Provide an error if the node selected is a group of linkset with the same name of a graph in all projects loaded and the project with the linkset got no graphs
+            elif nodeSelected.name() in listGraphName and len(nodeSelected.parent().parent().children()[0].children()) <= 0:
+                #open a select project window
+                self.startProjectWindow()
+                self.closeProjectWindow()
+            
             # If there is 1 Graph selected : open a window to to edit it (but the Graph can be change by the user if he want)
             elif nodeSelected.name() in listGraphName:
                 # Open a window to change symbology of the Graph selected
