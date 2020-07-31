@@ -43,6 +43,8 @@ from PyQt5.QtCore import QFileInfo, QVariant
 # Module to convert graphab xml file to python object
 from .package_xml_to_python.xmlToPython import convertXmlToPy
 
+import urllib
+
 
 class GraphabProject:
     """QGIS Plugin Implementation."""
@@ -426,6 +428,9 @@ class GraphabProject:
     
     def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, group, layer, concatenateField = False, firstField = None, secondField = None, separator = None):
         """Join a CSV file to a specific layer. Use for Linkset and Patches."""
+        
+        # To make the uri path correct for special character we use urllib.parse.quote() function
+        csv_file_path = urllib.parse.quote(csv_file_path)
         
         # Find and load the CSV file
         # The 'delimiter' is to separate all the data in the CSV file
