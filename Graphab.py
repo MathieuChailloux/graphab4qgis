@@ -237,30 +237,6 @@ class Graphab:
             text=self.tr(u'Load a project'),
             callback=self.run,
             parent=self.iface.mainWindow())
-        
-        # Change symbology button
-        icon_path_symbo = ':/plugins/graphab-for-qgis/icons/icon_symbo.png'
-        self.add_action(
-            icon_path_symbo,
-            text=self.tr(u'Change Graph Symbology'),
-            callback=self.SelectProjectDialog.startConfigChangeSymbology,
-            parent=self.iface.mainWindow())
-            
-        # Create Graphab Graph button
-        icon_path_graph = ':/plugins/graphab-for-qgis/icons/icon_graph.png'
-        self.add_action(
-            icon_path_graph,
-            text=self.tr(u'Create Graph'),
-            callback=self.CreateGraphDialog.startConfig,
-            parent=self.iface.mainWindow())
-        
-        # Create Graphab Linkset button
-        icon_path_linkset = ':/plugins/graphab-for-qgis/icons/icon_linkset.png'
-        self.add_action(
-            icon_path_linkset,
-            text=self.tr(u'Create Linkset'),
-            callback=self.CreateLinksetDialog.startConfig,
-            parent=self.iface.mainWindow())
             
         # Create Graphab Project button
         icon_path_project = ':/plugins/graphab-for-qgis/icons/icon_project.png'
@@ -270,12 +246,20 @@ class Graphab:
             callback=self.CreateProjectDialog.startConfig,
             parent=self.iface.mainWindow())
             
-        # Calculate Graphab Global Metrics
-        icon_path_mglobal = ':/plugins/graphab-for-qgis/icons/icon_mglobal.png'
+        # Create Graphab Linkset button
+        icon_path_linkset = ':/plugins/graphab-for-qgis/icons/icon_linkset.png'
         self.add_action(
-            icon_path_mglobal,
-            text=self.tr(u'Calculate Global Metrics'),
-            callback=self.CalculateMetricsDialogGlobal.startConfig,
+            icon_path_linkset,
+            text=self.tr(u'Create Linkset'),
+            callback=self.CreateLinksetDialog.startConfig,
+            parent=self.iface.mainWindow())
+            
+        # Create Graphab Graph button
+        icon_path_graph = ':/plugins/graphab-for-qgis/icons/icon_graph.png'
+        self.add_action(
+            icon_path_graph,
+            text=self.tr(u'Create Graph'),
+            callback=self.CreateGraphDialog.startConfig,
             parent=self.iface.mainWindow())
             
         # Calculate Graphab Local Metrics
@@ -286,6 +270,21 @@ class Graphab:
             callback=self.CalculateMetricsDialogLocal.startConfig,
             parent=self.iface.mainWindow())
             
+        # Calculate Graphab Global Metrics
+        icon_path_mglobal = ':/plugins/graphab-for-qgis/icons/icon_mglobal.png'
+        self.add_action(
+            icon_path_mglobal,
+            text=self.tr(u'Calculate Global Metrics'),
+            callback=self.CalculateMetricsDialogGlobal.startConfig,
+            parent=self.iface.mainWindow())
+            
+        # Change symbology button
+        icon_path_symbo = ':/plugins/graphab-for-qgis/icons/icon_symbo.png'
+        self.add_action(
+            icon_path_symbo,
+            text=self.tr(u'Change Graph Symbology'),
+            callback=self.SelectProjectDialog.startConfigChangeSymbology,
+            parent=self.iface.mainWindow())
             
         # Create processing and add them
         self.initProcessing()
