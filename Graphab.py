@@ -81,7 +81,7 @@ class Graphab:
 
         # Declare instance attributes
         self.actions = []
-        self.menu = self.tr(u'&Graphab Toolbar')
+        self.menu = self.tr(u'&Graphab')
         # TODO: We are going to let the user set this up in a future iteration
         self.toolbar = self.iface.addToolBar(u'GraphabToolBar')
         self.toolbar.setObjectName(u'Graphab')

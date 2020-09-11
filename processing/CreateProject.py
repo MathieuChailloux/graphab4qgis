@@ -200,7 +200,7 @@ class CreateProject(GraphabAlgoProcessing):
         contain lowercase alphanumeric characters only and no spaces or other
         formatting characters.
         """
-        return 'Graphab'
+        return 'graphab'
 
     def tr(self, string):
         return QCoreApplication.translate('Processing', string)

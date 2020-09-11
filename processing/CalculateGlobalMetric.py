@@ -35,14 +35,15 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterFile,
-                       QgsProcessingParameterEnum)
+                       QgsProcessingParameterEnum,
+                       QgsProcessingOutputNumber)
 
 # import subprocess
 import os
 
 from .GraphabAlgoProcessing import GraphabAlgoProcessing
 
-class CalculateMetrics(GraphabAlgoProcessing):
+class CalculateGlobalMetric(GraphabAlgoProcessing):
     """
     Processing algorithm use to calculate metrics. It inherit of GraphabAlgoProcessing
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
@@ -62,9 +63,8 @@ class CalculateMetrics(GraphabAlgoProcessing):
     METRICSNAME = 'METRICSNAME'
     DPARAMETER = 'DPARAMETER'
     PPARAMETER = 'PPARAMETER'
-    TYPE = 'TYPE'
-    
-    TYPES = ['Global metrics', 'Local metrics']
+
+    METRICS = ['PC', 'EC', 'IIC']
     PPARAMETERS = ['0.5', '0.05']
 
     def initAlgorithm(self, config):
@@ -94,10 +94,12 @@ class CalculateMetrics(GraphabAlgoProcessing):
         
         # Input for the shortcut name of metrics
         self.addParameter(
-            QgsProcessingParameterString(
+            QgsProcessingParameterEnum(
                 self.METRICSNAME,
-                self.tr('Shortcut metrics name'),
-                optional=False
+                self.tr('Global metrics name'),
+                self.METRICS,
+                allowMultiple=False,
+                defaultValue=0
             )
         )
         
@@ -105,10 +107,10 @@ class CalculateMetrics(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DPARAMETER,
-                self.tr('D parameter'),
+                self.tr('Distance parameter'),
                 type=QgsProcessingParameterNumber.Double,
                 minValue=0.0,
-                defaultValue=0.0,
+                defaultValue=1000.0,
                 optional=False
             )
         )
@@ -116,62 +118,53 @@ class CalculateMetrics(GraphabAlgoProcessing):
         # Input for the p parameter
         self.addParameter(
             QgsProcessingParameterEnum(self.PPARAMETER,
-                self.tr('P parameter'),
+                self.tr('Probability parameter'),
                 self.PPARAMETERS,
                 allowMultiple=False,
                 defaultValue=0
             )
         )
         
-        # Input for the type of metrics
-        self.addParameter(
-            QgsProcessingParameterEnum(self.TYPE,
-                self.tr('Type of metrics'),
-                self.TYPES,
-                allowMultiple=False,
-                defaultValue=0
+        # Metric result
+        self.addOutput(
+            QgsProcessingOutputNumber(
+                'OUTPUT',
+                self.tr('Global Metric value')
             )
         )
+
 
     def processAlgorithm(self, parameters, context, feedback):
         """
         Create a command line depending of parameters set by the user and send it to its parent 
         to execute it
         """
-        
-        # recreate the list of p value
-        pValueTab = ['0.5', '0.05']
 
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
         graphName = self.parameterAsString(parameters, self.GRAPHNAME, context)
-        metricsName = self.parameterAsString(parameters, self.METRICSNAME, context)
+        metricsName = self.METRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
         dValue = self.parameterAsDouble(parameters, self.DPARAMETER, context)
-        pValue = self.parameterAsString(parameters, self.PPARAMETER, context)
-        typeMetrics = self.parameterAsString(parameters, self.TYPE, context)
+        pValue = self.PPARAMETERS[self.parameterAsInt(parameters, self.PPARAMETER, context)]
         
         project = os.path.normcase(r''+project)
             
-        commandToExec = ' --project "' + project + '" --usegraph ' + graphName
+        commandToExec = ' --project "' + project + '" --usegraph ' + graphName  + ' --gmetric '  + metricsName
         
-        if typeMetrics == str(0):
-            commandToExec = commandToExec + ' --gmetric'
-            
-        else:
-            commandToExec = commandToExec + ' --lmetric'
-            
-        if metricsName == 'IIC':
-            commandToExec = commandToExec + ' ' + metricsName
-            
-        else:
-            commandToExec = commandToExec + ' ' + metricsName + ' d=' + str(dValue) + ' p=' + pValueTab[int(pValue)]
-        
-        if typeMetrics == str(1):
-            commandToExec = commandToExec + ' beta=1'
-        
+        if metricsName != 'IIC':
+            commandToExec = commandToExec + ' d=' + str(dValue) + ' p=' + pValue
+
         super().processAlgorithm(commandToExec, context, feedback)
         
-        return {}
+        if self.executionError:
+            return {}
+        else:
+            metricFile = os.path.join(os.path.dirname(project), metricsName + ".txt")
+            f = open(metricFile, "r")
+            f.readline()
+            metricValue = float(f.readline().split("\t")[3])
+            f.close()
+            return {'OUTPUT': metricValue }
 
     def name(self):
         """
@@ -181,14 +174,14 @@ class CalculateMetrics(GraphabAlgoProcessing):
         lowercase alphanumeric characters only and no spaces or other
         formatting characters.
         """
-        return 'calculate_metrics'
+        return 'global_metric'
 
     def displayName(self):
         """
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr('Calculate Metrics')
+        return self.tr('Calculate Global Metric')
 
     def group(self):
         """
@@ -205,10 +198,10 @@ class CalculateMetrics(GraphabAlgoProcessing):
         contain lowercase alphanumeric characters only and no spaces or other
         formatting characters.
         """
-        return 'Graphab'
+        return 'graphab'
 
     def tr(self, string):
         return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
-        return CalculateMetrics(self.typeCommand, self.Graphab)
+        return CalculateGlobalMetric(self.typeCommand, self.Graphab)

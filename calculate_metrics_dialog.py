@@ -227,11 +227,13 @@ class CalculateMetricsDialog:
                   'GRAPHNAME' : graphName,
                   'METRICSNAME' : metricsName,
                   'DPARAMETER' : dValue,
-                  'PPARAMETER' : selectedpValueIndex,
-                  'TYPE' : self.typeMetrics}
+                  'PPARAMETER' : selectedpValueIndex}
         
         # call the process to create a graph with all the parameters
-        self.windowProcess = processing.createAlgorithmDialog("thema:calculate_metrics", params)
+        if self.typeMetrics == 0:
+            self.windowProcess = processing.createAlgorithmDialog("thema:global_metric", params)
+        else:
+            self.windowProcess = processing.createAlgorithmDialog("thema:local_metric", params)
         self.windowProcess.show()
         self.windowProcess.runAlgorithm()
     

@@ -137,6 +137,8 @@ class CreateGraph(GraphabAlgoProcessing):
         if distanceMax > 0:
             commandToExec = commandToExec + ' threshold=' + str(distanceMax)
         
+        commandToExec = commandToExec + ' --topo'
+        
         super().processAlgorithm(commandToExec, context, feedback)
         
         return {}
@@ -173,7 +175,7 @@ class CreateGraph(GraphabAlgoProcessing):
         contain lowercase alphanumeric characters only and no spaces or other
         formatting characters.
         """
-        return 'Graphab'
+        return 'graphab'
 
     def tr(self, string):
         return QCoreApplication.translate('Processing', string)

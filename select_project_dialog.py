@@ -147,7 +147,7 @@ class SelectProjectDialog():
     def startConfigChangeSymbology(self):
         """Here start the verification to change the symbology of a Graph. Depending the number of 
         Project or a file selected on the QGIS layer window, a window can be open or not. This function is 
-        called but the 'Change symbology button'."""
+        called by the 'Change symbology button'."""
         
         # Verif if a Project has been deleted
         self.Graphab.GraphabProject.updateLoadedProject()

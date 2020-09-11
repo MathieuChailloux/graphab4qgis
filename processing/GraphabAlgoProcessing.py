@@ -62,6 +62,8 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         
         self.Graphab = Graphab
 
+    
+        
     def processAlgorithm(self, parameters, context, feedback):
         """
         Execute a given command by adding the java execuatble at the beginning. Get the output
@@ -69,17 +71,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         this function get importants values to make post execution like loading a new Linkset or Graph.
         """
         
-        _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
-        java_path = os.getenv("JAVA_HOME")
-        
-        if java_path != None:
-            command_base = os.path.join(java_path,'bin','java')
-        else:
-            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
-            feedback.pushInfo("JAVA_HOME not set : we can't find your java executable\n\n")
-            command_base = 'java'
-        
-        fused_command = '"' + command_base + '" -Djava.awt.headless=true -jar "' + _inputJar + '"' + parameters
+        fused_command = getGraphabCommand(feedback) + parameters
         QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:\n')
         feedback.pushCommandInfo(fused_command + "\n\n")
@@ -110,16 +102,14 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         self.executionError = False
                         feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
                         # if the executate command create something that must be reload get the path project
-                        if self.typeCommand == 'metric' or self.typeCommand == 'linkset' or self.typeCommand == 'graph':
+                        if self.typeCommand == 'lmetric' or self.typeCommand == 'linkset' or self.typeCommand == 'graph':
                             commandSplit = parameters.split('"')
                             self.projectPath = commandSplit[1]
-                            # for metric it's verif if it's only a local metric and get graphName topresent the new symbology after the reload
-                            if self.typeCommand == 'metric':
+                            # for metric  get graphName topresent the new symbology after the reload
+                            if self.typeCommand == 'lmetric':
                                 commandSplit = commandSplit[2]
-                                self.isLocalMetric = commandSplit.split(' ')[3] == '--lmetric'
-                                if self.isLocalMetric:
-                                    self.graphName = commandSplit.split(' ')[2]
-                                    self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2])[:-1] + '_' + self.graphName
+                                self.graphName = commandSplit.split(' ')[2]
+                                self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2])[:-1] + '_' + self.graphName
                                     
                             if self.typeCommand == 'graph':
                                 self.graphName = (loglines[-1].split(' ')[2])[:-1]
@@ -135,9 +125,11 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         """After the execution of the processing, depending of the command executed, this function
         can reload CSV file or adding new Linkset or Graph. It finish by showing a window
         with all the output of the execution of the processing"""
+        if self.executionError:
+            return
         
         # reload or load the project with the local metric that has been calculated
-        if self.typeCommand == 'metric' and not self.executionError and self.isLocalMetric:
+        if self.typeCommand == 'lmetric':
             # reload the project csv layers if the project is already loaded
             # return the name of the project if the project is correctly load
             nameProject = self.Graphab.GraphabProject.reloadLayerCSV(self.projectPath)
@@ -172,12 +164,27 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                         # Expand the layer group
                         graphGroup.setExpanded(True)
             
-        elif self.typeCommand == 'linkset' and not self.executionError:
+        elif self.typeCommand == 'linkset':
             # if the project is already loaded add the Linkset that has been created
             self.Graphab.GraphabProject.addLinksetProject(self.linksetName, self.projectPath)
             
-        elif self.typeCommand == 'graph' and not self.executionError:
+        elif self.typeCommand == 'graph':
             # if the project is already loaded add the Graph that has been created
             self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
         
         return {}
+    
+    
+def getGraphabCommand(feedback = None):
+        _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
+        java_path = os.getenv("JAVA_HOME")
+        
+        if java_path != None:
+            command_base = os.path.join(java_path,'bin','java')
+        else:
+            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
+            if feedback:
+                feedback.pushInfo("JAVA_HOME not set : we can't find your java executable\n\n")
+            command_base = 'java'
+        
+        return '"' + command_base + '" -Djava.awt.headless=true -jar "' + _inputJar + '" '

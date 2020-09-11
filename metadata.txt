@@ -1,17 +1,16 @@
 # This file contains metadata for your plugin.
 
-# This file should be included when you package your plugin.# Mandatory items:
+# This file should be included when you package your plugin.
+# Mandatory items:
 
 [general]
 name=Graphab
 qgisMinimumVersion=3.10
 description=This plugin allows you to load easly a Graphab project.
-version=0.1
+version=0.2
 author=Robin Marlin-Lefebvre
 email=robin.marlinl@gmail.com
-
 about=This plugin allows you to load easly a Graphab project and make some actions like 'Create Projects', 'Create Graphs', 'Create Linksets', 'Calculate Metrics' or 'Change Graph circles color and size'.
-
 tracker=http://bugs
 repository=https://gitlab-mshe.univ-fcomte.fr/Robin/graphab-for-qgis
 # End of mandatory metadata
