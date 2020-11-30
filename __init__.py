@@ -33,5 +33,5 @@ def classFactory(iface):  # pylint: disable=invalid-name
     :type iface: QgsInterface
     """
     #
-    from .Graphab import Graphab
-    return Graphab(iface)
+    from .GraphabPlugin import GraphabPlugin
+    return GraphabPlugin(iface)

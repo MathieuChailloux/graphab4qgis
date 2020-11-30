@@ -31,7 +31,6 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
-from qgis.PyQt.QtCore import QCoreApplication
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterFile)
@@ -159,26 +158,6 @@ class CreateGraph(GraphabAlgoProcessing):
         user-visible display of the algorithm name.
         """
         return self.tr('Create Graph')
-
-    def group(self):
-        """
-        Returns the name of the group this algorithm belongs to. This string
-        should be localised.
-        """
-        return self.tr(self.groupId())
-
-    def groupId(self):
-        """
-        Returns the unique ID of the group this algorithm belongs to. This
-        string should be fixed for the algorithm, and must not be localised.
-        The group id should be unique within each provider. Group id should
-        contain lowercase alphanumeric characters only and no spaces or other
-        formatting characters.
-        """
-        return 'graphab'
-
-    def tr(self, string):
-        return QCoreApplication.translate('Processing', string)
 
     def createInstance(self):
         return CreateGraph(self.typeCommand, self.Graphab)

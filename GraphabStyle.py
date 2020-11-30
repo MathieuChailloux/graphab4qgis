@@ -31,7 +31,6 @@ from qgis.core import QgsFillSymbol, QgsLineSymbol
 import tempfile
 
 
-
 class GraphabStyle:
     """QGIS Plugin Implementation."""
 

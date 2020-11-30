@@ -2,24 +2,26 @@
 <ui version="4.0">
  <class>Dialog</class>
  <widget class="QDialog" name="Dialog">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>271</width>
-    <height>253</height>
-   </rect>
+  <property name="windowModality">
+   <enum>Qt::ApplicationModal</enum>
   </property>
   <property name="maximumSize">
    <size>
     <width>16777215</width>
-    <height>253</height>
+    <height>400</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>Calculate Metrics</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
+   <item row="8" column="0">
+    <widget class="QDoubleSpinBox" name="doubleSpinBox">
+     <property name="maximum">
+      <double>99999999999.990005493164063</double>
+     </property>
+    </widget>
+   </item>
    <item row="0" column="0" colspan="3">
     <widget class="QLabel" name="label">
      <property name="text">
@@ -34,8 +36,15 @@
      </property>
     </widget>
    </item>
-   <item row="4" column="0" colspan="3">
-    <widget class="QComboBox" name="comboBox"/>
+   <item row="7" column="1" colspan="2">
+    <widget class="QLabel" name="label_5">
+     <property name="text">
+      <string>Probability</string>
+     </property>
+    </widget>
+   </item>
+   <item row="8" column="1" colspan="2">
+    <widget class="QComboBox" name="pComboBox"/>
    </item>
    <item row="5" column="0" colspan="3">
     <widget class="QLabel" name="label_3">
@@ -44,42 +53,8 @@
      </property>
     </widget>
    </item>
-   <item row="1" column="0" colspan="2">
-    <widget class="QLineEdit" name="lineEdit"/>
-   </item>
-   <item row="1" column="2">
-    <widget class="QPushButton" name="pushButton">
-     <property name="text">
-      <string>...</string>
-     </property>
-    </widget>
-   </item>
-   <item row="2" column="0" colspan="2">
-    <widget class="QPushButton" name="pushButton_2">
-     <property name="text">
-      <string>Use an already loaded Project</string>
-     </property>
-    </widget>
-   </item>
-   <item row="6" column="0" colspan="3">
-    <widget class="QComboBox" name="comboBox_2"/>
-   </item>
-   <item row="7" column="0">
-    <widget class="QLabel" name="label_4">
-     <property name="text">
-      <string>Distance</string>
-     </property>
-    </widget>
-   </item>
-   <item row="8" column="0">
-    <widget class="QDoubleSpinBox" name="doubleSpinBox">
-     <property name="maximum">
-      <double>99999999999.990005493164063</double>
-     </property>
-    </widget>
-   </item>
-   <item row="8" column="1" colspan="2">
-    <widget class="QComboBox" name="comboBox_3"/>
+   <item row="4" column="0" colspan="3">
+    <widget class="QComboBox" name="graphComboBox"/>
    </item>
    <item row="9" column="0" colspan="3">
     <widget class="QDialogButtonBox" name="buttonBox">
@@ -91,12 +66,18 @@
      </property>
     </widget>
    </item>
-   <item row="7" column="1" colspan="2">
-    <widget class="QLabel" name="label_5">
+   <item row="6" column="0" colspan="3">
+    <widget class="QComboBox" name="metricComboBox"/>
+   </item>
+   <item row="7" column="0">
+    <widget class="QLabel" name="label_4">
      <property name="text">
-      <string>Probability</string>
+      <string>Distance</string>
      </property>
     </widget>
+   </item>
+   <item row="1" column="0" colspan="3">
+    <widget class="QComboBox" name="projectComboBox"/>
    </item>
   </layout>
  </widget>

@@ -24,206 +24,99 @@
 """
 
 import os
+import processing
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
+from qgis.PyQt.QtWidgets import QFileDialog
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'calculate_metrics_dialog.ui'))
 
 
-class CalculateMetrics(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, parent=None):
+class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
+    def __init__(self, metricsNames, typeMetrics, Graphab):
         """Constructor."""
-        super(CalculateMetrics, self).__init__(parent)
+        super(CalculateMetricDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
         # After self.setupUi() you can access any designer object by doing
         # self.<objectname>, and you can use autoconnect slots - see
         # http://qt-project.org/doc/qt-4.8/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
-        
-#--------------------------------------------------------------------------#
-#--------------------------------------------------------------------------#
-#--------------------------------------------------------------------------#
 
-from qgis.PyQt.QtWidgets import QFileDialog
-
-import processing
-
-# Module to convert graphab xml file to python object
-from .package_xml_to_python.xmlToPython import convertXmlToPy
-
-class CalculateMetricsDialog:
-    def __init__(self, metricsNames, typeMetrics, Graphab):
-        # verif if a create project window isn't already open
-        self.windowMetrics = None
-        
-        self.projectLoaded = False
-        
-        self.project = None
-        self.pathProject = None
-        
         self.metricsNames = metricsNames
         self.typeMetrics = typeMetrics
         self.pParameters = ['0.5', '0.05']
         
         self.Graphab = Graphab
-        
+        self.projectComboBox.currentIndexChanged.connect(self.select_project)
+        self.metricComboBox.addItems(self.metricsNames)
+        self.metricComboBox.currentIndexChanged.connect(self.updateDPParameters)
+        self.pComboBox.addItems(self.pParameters)
+
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
         
     #--------------------------------------------------------------------------
     
-    def startConfig(self):
+    def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.Graphab.windowIsActive:
-            self.Graphab.windowIsActive = True
-            if self.windowMetrics == None:
-                #creation of the window
-                self.windowMetrics = CalculateMetrics()
-                
-                #clear
-                self.windowMetrics.lineEdit.clear()
-                self.windowMetrics.comboBox.clear()
-                self.windowMetrics.comboBox_2.clear()
-                self.windowMetrics.comboBox_3.clear()
-                
-                # hide for later
-                self.windowMetrics.label_2.hide()
-                self.windowMetrics.comboBox.hide()
-                self.windowMetrics.label_3.hide()
-                self.windowMetrics.comboBox_2.hide()
-                self.windowMetrics.label_4.hide()
-                self.windowMetrics.doubleSpinBox.hide()
-                self.windowMetrics.label_5.hide()
-                self.windowMetrics.comboBox_3.hide()
-                
-                # upgrade the list of loaded project
-                self.Graphab.GraphabProject.updateLoadedProject()
-                if len(self.Graphab.tabFileNameProject) == 0:
-                    self.windowMetrics.pushButton_2.hide()
-                
-                self.windowMetrics.pushButton.clicked.connect(lambda : self.select_project_file())
-                self.windowMetrics.pushButton_2.clicked.connect(self.select_project_loaded)
-                self.windowMetrics.adjustSize()
-                self.windowMetrics.show()
-                
-                result = self.windowMetrics.exec_()
-                # See if OK was pressed
-                if result and self.projectLoaded:
-                    # get all parameters set
-                    self.getMetricsParameters()
-                
-                # set the window as close
-                self.closeMetricsWindow()
+
+        # upgrade the list of loaded project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) == 0:
+            return
+
+        self.projectComboBox.clear()
+        self.projectComboBox.addItems([prj.name for prj in self.Graphab.tabProject])
+        self.adjustSize()
+        self.show()
+
+        result = self.exec_()
+        # See if OK was pressed
+        if result:
+            # get all parameters set
+            self.calcMetric()
+
     
     #--------------------------------------------------------------------------
     
-    def select_project_loaded(self):
-        """Open a window to show project already loaded and if there is only one project, just load it"""
-        # hide the bouton to use this function
-        self.windowMetrics.pushButton.hide()
-        self.windowMetrics.pushButton_2.hide()
-        
-        #show project already loaded
-        filename = self.Graphab.SelectProjectDialog.startConfigSimple()
-        self.select_project_file(filename)
-    
-    #--------------------------------------------------------------------------
-    
-    def select_project_file(self, filename = None):
+    def select_project(self, index):
         """Open a window to select a project if there is no project selected yet and 
         initialize some items with project values"""
-        # hide the bouton to use this function
-        self.windowMetrics.pushButton.hide()
-        self.windowMetrics.pushButton_2.hide()
-        
-        if filename is None:
-            # open a window to select the project
-            filename, _filter = QFileDialog.getOpenFileName(self.windowMetrics, "Select project file ","", '*.xml')
-        
-        # when you close the window but you haven't select a file
-        if filename is None or filename == '':
-            self.wrongProject()
-            return
-        
-        # creation of a python object named 'project' using my lib 'xmlToPython'
-        try:
-            projectTemp = convertXmlToPy(filename)
-        except:
-            # if error show buttons to select an other project
-            print("Corrupt XML file or representing no Graphab Project")
-            self.wrongProject()
-            return
-        
-        # save the project loaded
-        self.project = projectTemp
-        self.pathProject = filename
-        self.windowMetrics.lineEdit.setText(filename)
-        
-        # if the project had no graph show buttons to select an other project
-        if len(self.project.graphs) == 0:
-            self.wrongProject()
-            return
-            
-        # populate the combobox with able graphs and show it
-        self.windowMetrics.comboBox.clear()
-        self.windowMetrics.comboBox.addItems([graph.name for graph in self.project.graphs])
-        
-        self.windowMetrics.label_2.show()
-        self.windowMetrics.comboBox.show()
-        
-        # populate the combobox with shortcut metrics names given and show it
-        self.windowMetrics.comboBox_2.clear()
-        self.windowMetrics.comboBox_2.addItems(self.metricsNames)
-        self.windowMetrics.comboBox_2.currentTextChanged.connect(self.updateDPParameters)
-        
-        self.windowMetrics.label_3.show()
-        self.windowMetrics.comboBox_2.show()
-        
-        # show items for the d parameter
-        self.windowMetrics.label_4.show()
-        self.windowMetrics.doubleSpinBox.show()
-        
-        # populate the combox with value for p parameter and show it
-        self.windowMetrics.comboBox_3.clear()
-        self.windowMetrics.comboBox_3.addItems(self.pParameters)
-        
-        self.windowMetrics.label_5.show()
-        self.windowMetrics.comboBox_3.show()
-        
-        # inform that the loaded project is good to use
-        self.projectLoaded = True
-        
-        # show buttons to select a project
-        self.Graphab.GraphabProject.updateLoadedProject()
-        if len(self.Graphab.tabFileNameProject) > 0:
-            self.windowMetrics.pushButton_2.show()
-        self.windowMetrics.pushButton.show()
+
+        project = self.Graphab.tabProject[index]
+
+        # populate the combobox with graphs and show it
+        self.graphComboBox.clear()
+        self.graphComboBox.addItems([graph.name for graph in project.graphs])
+
     
     #--------------------------------------------------------------------------
     
-    def getMetricsParameters(self):
+    def calcMetric(self):
         """Get all parameters set by the user and send them to the processing to calculate metrics"""
+        indProject = self.projectComboBox.currentIndex()
+        pathProject = self.Graphab.tabFileNameProject[indProject]
+
         # get name of the selected graph
-        selectedGraphNameIndex = self.windowMetrics.comboBox.currentIndex()
-        graphName = self.project.graphs[selectedGraphNameIndex].name
+        graphName = self.graphComboBox.currentText()
         
         # get shortcut metrics name selected
-        selectedMetricsNameIndex = self.windowMetrics.comboBox_2.currentIndex()
+        selectedMetricsNameIndex = self.metricComboBox.currentIndex()
         metricsName = self.metricsNames[selectedMetricsNameIndex]
         
         #get value of d parameters
-        dValue = self.windowMetrics.doubleSpinBox.text()
+        dValue = self.doubleSpinBox.text()
         dValue = float(dValue.replace(',','.'))
         
         #get selected value for p parameter
-        selectedpValueIndex = self.windowMetrics.comboBox_3.currentIndex()
+        selectedpValueIndex = self.pComboBox.currentIndex()
         
         # create readable parameters for processing
-        params = {'INPUT' : self.pathProject,
+        params = {'INPUT' : pathProject,
                   'GRAPHNAME' : graphName,
                   'METRICSNAME' : metricsName,
                   'DPARAMETER' : dValue,
@@ -231,9 +124,9 @@ class CalculateMetricsDialog:
         
         # call the process to create a graph with all the parameters
         if self.typeMetrics == 0:
-            self.windowProcess = processing.createAlgorithmDialog("thema:global_metric", params)
+            self.windowProcess = processing.createAlgorithmDialog("graphab:global_metric", params)
         else:
-            self.windowProcess = processing.createAlgorithmDialog("thema:local_metric", params)
+            self.windowProcess = processing.createAlgorithmDialog("graphab:local_metric", params)
         self.windowProcess.show()
         self.windowProcess.runAlgorithm()
     
@@ -242,52 +135,18 @@ class CalculateMetricsDialog:
     def updateDPParameters(self):
         """Hide or show items depending a selected parameter in a combo box"""
         # get shortcut metrics name selected
-        selectedMetricsNameIndex = self.windowMetrics.comboBox_2.currentIndex()
-        metricsName = self.metricsNames[selectedMetricsNameIndex]
+        metricsName = self.metricsNames[self.metricComboBox.currentIndex()]
         
         if metricsName == 'IIC':
             # hide useless parameters if IIC metric is selected
-            self.windowMetrics.label_4.hide()
-            self.windowMetrics.doubleSpinBox.hide()
-            self.windowMetrics.label_5.hide()
-            self.windowMetrics.comboBox_3.hide()
-            self.windowMetrics.adjustSize()
-            
+            self.label_4.hide()
+            self.doubleSpinBox.hide()
+            self.label_5.hide()
+            self.pComboBox.hide()
+            self.adjustSize()
         else:
             # show parameter if IIC metric is not selected
-            self.windowMetrics.label_4.show()
-            self.windowMetrics.doubleSpinBox.show()
-            self.windowMetrics.label_5.show()
-            self.windowMetrics.comboBox_3.show()
-    
-    #--------------------------------------------------------------------------
-    
-    def wrongProject(self):
-        """Set default value to let the user try to load a new project again"""
-        # default value
-        self.projectLoaded = False
-        
-        self.project = None
-        self.pathProject = None
-        
-        #clear all
-        self.windowMetrics.lineEdit.clear()
-        self.windowMetrics.comboBox.clear()
-        self.windowMetrics.comboBox_2.clear()
-        self.windowMetrics.comboBox_3.clear()
-        
-        # show buttons to select a project
-        self.Graphab.GraphabProject.updateLoadedProject()
-        if len(self.Graphab.tabFileNameProject) > 0:
-            self.windowMetrics.pushButton_2.show()
-        self.windowMetrics.pushButton.show()
-    
-    #--------------------------------------------------------------------------
-    
-    def closeMetricsWindow(self):
-        """Close the window use to calculate metrics"""
-        
-        self.Graphab.windowIsActive = False
-        self.windowMetrics = None
-        
-        self.projectLoaded = False
+            self.label_4.show()
+            self.doubleSpinBox.show()
+            self.label_5.show()
+            self.pComboBox.show()

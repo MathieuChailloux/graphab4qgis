@@ -1,10 +1,12 @@
 <RCC>
     <qresource prefix="/plugins/graphab-for-qgis" >
         <file>icons/icon.png</file>
-        <file>icons/icon_base.png</file>
+        <file>icons/icon_open_project.png</file>
         <file>icons/icon_symbo.png</file>
         <file>icons/icon_graph.png</file>
         <file>icons/icon_linkset.png</file>
+        <file>icons/icon_graph_rem.png</file>
+        <file>icons/icon_linkset_rem.png</file>
         <file>icons/icon_project.png</file>
         <file>icons/icon_mlocal.png</file>
         <file>icons/icon_mglobal.png</file>

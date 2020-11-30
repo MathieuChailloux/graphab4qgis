@@ -24,19 +24,23 @@
 """
 
 import os
+import processing
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
+from qgis.PyQt.QtWidgets import QFileDialog
+from PyQt5.QtWidgets import QTableWidgetItem
+
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'create_linkset_dialog.ui'))
 
 
-class CreateLinkset(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, parent=None):
+class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
+    def __init__(self, graphab):
         """Constructor."""
-        super(CreateLinkset, self).__init__(parent)
+        super(CreateLinksetDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
         # After self.setupUi() you can access any designer object by doing
         # self.<objectname>, and you can use autoconnect slots - see
@@ -44,326 +48,158 @@ class CreateLinkset(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
         
-#--------------------------------------------------------------------------#
-#--------------------------------------------------------------------------#
-#--------------------------------------------------------------------------#
-
-from qgis.PyQt.QtWidgets import QFileDialog
-
-# Module to convert graphab xml file to python object
-from .package_xml_to_python.xmlToPython import convertXmlToPy
-
-from PyQt5.QtWidgets import QTableWidgetItem
-
-import processing
-
-class CreateLinksetDialog:
-    def __init__(self, Graphab):
-        # verif if a create project window isn't already open
-        self.windowLinkset = None
-        
-        self.projectLoaded = False
-        
-        self.project = None
-        self.pathProject = None
-        
-        self.CostFilePath = None
-        self.CostFileLoaded = False
-        
-        self.CostTabLoaded = False
-        
-        self.Graphab = Graphab
+        self.Graphab = graphab
         
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
-        
-    #--------------------------------------------------------------------------
-    
-    def startConfig(self):
-        """Initialize basic window and waiting for any action of the user"""
-        if not self.Graphab.windowIsActive:
-            self.Graphab.windowIsActive = True
-            if self.windowLinkset == None:
-                #creation of the window
-                self.windowLinkset = CreateLinkset()
-                
-                #clear
-                self.windowLinkset.lineEdit.clear()
-                self.windowLinkset.lineEdit_2.clear()
-                self.windowLinkset.lineEdit_3.clear()
-                self.windowLinkset.tableWidget.clear()
-                
-                #hide for later
-                self.windowLinkset.groupBox.hide()
-                self.windowLinkset.label_2.hide()
-                self.windowLinkset.lineEdit_2.hide()
-                self.windowLinkset.tableWidget.hide()
-                self.windowLinkset.label_3.hide()
-                self.windowLinkset.lineEdit_3.hide()
-                self.windowLinkset.pushButton_2.hide()
-                
-                # upgrade the list of loaded project
-                self.Graphab.GraphabProject.updateLoadedProject()
-                if len(self.Graphab.tabFileNameProject) == 0:
-                    self.windowLinkset.pushButton_3.hide()
-                
-                self.windowLinkset.pushButton.clicked.connect(lambda : self.select_project_file())
-                self.windowLinkset.pushButton_3.clicked.connect(self.select_project_loaded)
-                self.windowLinkset.adjustSize()
-                self.windowLinkset.show()
-                
-                result = self.windowLinkset.exec_()
-                # See if OK was pressed
-                if result and self.projectLoaded and (self.windowLinkset.radioButton.isChecked() or (self.windowLinkset.radioButton_2.isChecked() and self.CostTabLoaded) or (self.windowLinkset.radioButton_3.isChecked() and self.CostFileLoaded)):
-                    # get all parameters set
-                    self.getLinksetParameters()
-                
-                # set the window as close
-                self.closeLinksetWindow()
-                
-    #--------------------------------------------------------------------------
-    
-    def select_project_loaded(self):
-        """Open a window to show project already loaded and if there is only one project, just load it"""
-        # hide the bouton to use this function
-        self.windowLinkset.pushButton.hide()
-        self.windowLinkset.pushButton_3.hide()
-        
-        #show project already loaded
-        filename = self.Graphab.SelectProjectDialog.startConfigSimple()
-        self.select_project_file(filename)
-    
-    #--------------------------------------------------------------------------
-    
-    def select_project_file(self, filename = None):
-        """Open a window to select a project if there is no project selected yet and 
-        initialize some items with project values"""
-        # hide the bouton to use this function
-        self.windowLinkset.pushButton.hide()
-        self.windowLinkset.pushButton_3.hide()
-        
-        if filename is None:
-        # open a window to select the project
-            filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select project file ","", '*.xml')
-        
-        # when you close the window but you haven't select a file
-        if filename is None or filename == '':
-            self.wrongProject()
-            return
-        
-        # creation of a python object named 'project' using my lib 'xmlToPython'
-        try:
-            projectTemp = convertXmlToPy(filename)
-        except:
-            # if error show buttons to select an other project
-            print("Corrupt XML file or representing no Graphab Project")
-            self.wrongProject()
-            return
-        
-        # save the project loaded
-        self.project = projectTemp
-        self.pathProject = filename
-        self.windowLinkset.lineEdit.setText(filename)
-        
+
+        """Connect the button to execute the 'select_cost_file' function after click"""
+        self.extFilePushButton.clicked.connect(self.select_cost_file)
         # links specifics buttons that can show other items if it's selected
-        self.windowLinkset.radioButton.clicked.connect(self.hideAll)
-        self.windowLinkset.radioButton_2.clicked.connect(self.showTabCodes)
-        self.windowLinkset.radioButton_3.clicked.connect(self.showExternalFileResearch)
+        self.euclidRadioButton.clicked.connect(self.hideAll)
+        self.costRadioButton.clicked.connect(self.showTabCodes)
+        self.extRadioButton.clicked.connect(self.showExternalFileResearch)
+        self.projectComboBox.currentIndexChanged.connect(self.select_project)
+
+        self.hideAll()
         
-        # show basic input for linkset
-        self.windowLinkset.groupBox.show()
-        self.windowLinkset.label_2.show()
-        self.windowLinkset.lineEdit_2.show()
-        self.windowLinkset.adjustSize()
-        
+    #--------------------------------------------------------------------------
+    
+    def showDialog(self):
+        """Initialize basic window and waiting for any action of the user"""
+
+        # upgrade the list of loaded project
+        self.Graphab.GraphabProject.updateLoadedProject()
+        if len(self.Graphab.tabFileNameProject) == 0:
+            return
+
+        self.projectComboBox.clear()
+        self.projectComboBox.addItems([prj.name for prj in self.Graphab.tabProject])
+        self.adjustSize()
+        self.show()
+
+        result = self.exec_()
+        # See if OK was pressed
+        if result:
+            # get all parameters set
+            self.createLinkset()
+
+    # --------------------------------------------------------------------------
+    def select_project(self, index):
+        """Open a window to select a project if there is no project selected yet and
+        initialize some items with project values"""
+        project = self.Graphab.tabProject[index]
+
         # find a non-use linkset name
         basicName = "newLinkset"
         counter = 1
-        while (basicName+str(counter)) in [linkset.name for linkset in self.project.costLinks]:
+        while (basicName + str(counter)) in [linkset.name for linkset in project.costLinks]:
             counter += 1
 
-        # set the default linkset name found
-        self.windowLinkset.lineEdit_2.setText(basicName+str(counter))
-        
+        # set the default graph name found
+        self.nameLineEdit.setText(basicName + str(counter))
+
         # init specific items like cost tab and ext cost file researcher
-        self.initCostTab()
-        self.initExtCostTab()
-        
-        # inform that the loaded project is good to use
-        self.projectLoaded = True
-        
-        # show buttons to select a project
-        self.Graphab.GraphabProject.updateLoadedProject()
-        if len(self.Graphab.tabFileNameProject) > 0:
-            self.windowLinkset.pushButton_3.show()
-        self.windowLinkset.pushButton.show()
-    
+        self.initCostTab(project)
+
     #--------------------------------------------------------------------------
-    
-    def initCostTab(self):
+    def initCostTab(self, project):
         """Initialize the cost tab with the selected project values where a Linkset will be created"""
         # set default value of cost table
-        self.windowLinkset.tableWidget.setColumnCount(2)
-        self.windowLinkset.tableWidget.setRowCount(len(self.project.codes))
-        self.windowLinkset.tableWidget.setHorizontalHeaderLabels(["Code", "Value"])
+        self.tableWidget.setColumnCount(2)
+        self.tableWidget.setRowCount(len(project.codes))
+        self.tableWidget.setHorizontalHeaderLabels(["Code", "Value"])
         
         # Fill lines
         counter = 0
-        for code in self.project.codes:
-            self.windowLinkset.tableWidget.setItem(counter, 0, QTableWidgetItem(str(code)))
-            self.windowLinkset.tableWidget.setItem(counter, 1, QTableWidgetItem("1"))
+        for code in project.codes:
+            self.tableWidget.setItem(counter, 0, QTableWidgetItem(str(code)))
+            self.tableWidget.setItem(counter, 1, QTableWidgetItem("1"))
             counter += 1
-            
-        self.CostTabLoaded = True
-    
-    #--------------------------------------------------------------------------
-    
-    def initExtCostTab(self):
-        """Connect the button to execute the 'select_cost_file' function after click"""
-        self.windowLinkset.pushButton_2.clicked.connect(self.select_cost_file)
-    
+
     #--------------------------------------------------------------------------
     
     def select_cost_file(self):
         """Open a window to select the external cost file for the Linkset"""
-        # hide the bouton to use this function
-        self.windowLinkset.pushButton_2.hide()
         
         # open a window to select the project
-        self.windowLinkset.lineEdit_3.clear()
         filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select external cost file ","", '*.tif')
-        self.windowLinkset.lineEdit_3.setText(filename)
-        
+
         # when you close the window but you haven't select a file
-        if filename is None or filename == '':
-            self.CostFileLoaded = False
-        else:
-            self.CostFilePath = filename
-            self.CostFileLoaded = True
-            
-        self.windowLinkset.pushButton_2.show()
+        if filename is not None and filename != '':
+            self.extFileLineEdit.setText(filename)
+
         
     #--------------------------------------------------------------------------
     
     def hideAll(self):
         """Hide all items which are use for a cost Linkset"""
-        self.windowLinkset.tableWidget.hide()
-        self.windowLinkset.label_3.hide()
-        self.windowLinkset.lineEdit_3.hide()
-        self.windowLinkset.pushButton_2.hide()
-        self.windowLinkset.adjustSize()
+        self.tableWidget.hide()
+        self.label_3.hide()
+        self.extFileLineEdit.hide()
+        self.extFilePushButton.hide()
+        self.adjustSize()
     
     #--------------------------------------------------------------------------
     
     def showTabCodes(self):
         """Show items use for a Linkset with a cost tab"""
         self.hideAll()
-        self.windowLinkset.tableWidget.show()
-        self.windowLinkset.adjustSize()
+        self.tableWidget.show()
+        self.adjustSize()
         
     #--------------------------------------------------------------------------
     
     def showExternalFileResearch(self):
         """Show items use for a Linkset with external cost"""
         self.hideAll()
-        self.windowLinkset.label_3.show()
-        self.windowLinkset.lineEdit_3.show()
-        self.windowLinkset.pushButton_2.show()
-        self.windowLinkset.adjustSize()
+        self.label_3.show()
+        self.extFileLineEdit.show()
+        self.extFilePushButton.show()
+        self.adjustSize()
     
     #--------------------------------------------------------------------------
     
-    def getLinksetParameters(self):
+    def createLinkset(self):
         """Get all parameters set by the user and send them to the processing to create a Linkset"""
+        indProject = self.projectComboBox.currentIndex()
+        pathProject = self.Graphab.tabFileNameProject[indProject]
+
         # get linkset name
-        linksetName = self.windowLinkset.lineEdit_2.text()
+        linksetName = self.nameLineEdit.text()
         
         # get distance type of linkset and code if the distance is cost
-        if self.windowLinkset.radioButton.isChecked():
+        if self.euclidRadioButton.isChecked():
             # create readable parameters for processing
-            params = {'INPUT' : self.pathProject,
+            params = {'INPUT' : pathProject,
                       'TYPE' : 0,
                       'NAME' : linksetName}
         
-        elif self.windowLinkset.radioButton_2.isChecked():
+        elif self.costRadioButton.isChecked():
             # get all codes set into a string
             codesSTR = ''
             counter = 0
             for code in self.project.codes:
-                codesSTR += str(code) + '=' + self.windowLinkset.tableWidget.item(counter, 1).text() + ' '
+                codesSTR += str(code) + '=' + self.tableWidget.item(counter, 1).text() + ' '
                 counter += 1
                 
             codesSTR = codesSTR[:-1]
             
             # create readable parameters for processing
-            params = {'INPUT' : self.pathProject,
+            params = {'INPUT' : pathProject,
                       'TYPE' : 1,
                       'NAME' : linksetName,
                       'CODE' : codesSTR}
                       
-        elif self.windowLinkset.radioButton_3.isChecked():
+        elif self.extRadioButton.isChecked():
             # create readable parameters for processing
-            params = {'INPUT' : self.pathProject,
+            params = {'INPUT' : pathProject,
                       'TYPE' : 1,
                       'NAME' : linksetName,
                       'EXTCOST' : self.CostFilePath}
         
         # call the process to create a linkset with all the parameters
-        self.windowProcess = processing.createAlgorithmDialog("thema:create_linkset", params)
+        self.windowProcess = processing.createAlgorithmDialog("graphab:create_linkset", params)
         self.windowProcess.show()
         self.windowProcess.runAlgorithm()
     
-    #--------------------------------------------------------------------------
-    
-    def wrongProject(self):
-        """Set default value to let the user try to load a new project again"""
-        # default value
-        self.projectLoaded = False
-        
-        self.project = None
-        self.pathProject = None
-        
-        self.CostFilePath = None
-        self.CostFileLoaded = False
-        
-        self.CostTabLoaded = False
-        
-        #clear all
-        self.windowLinkset.lineEdit.clear()
-        self.windowLinkset.lineEdit_2.clear()
-        self.windowLinkset.lineEdit_3.clear()
-        self.windowLinkset.tableWidget.clear()
-        
-        # show buttons to select a project
-        self.Graphab.GraphabProject.updateLoadedProject()
-        if len(self.Graphab.tabFileNameProject) > 0:
-            self.windowLinkset.pushButton_3.show()
-        self.windowLinkset.pushButton.show()
-        
-        # show specific items depending the checked radio button
-        if self.windowLinkset.radioButton.isChecked():
-            self.hideAll()
-            
-        elif self.windowLinkset.radioButton_2.isChecked():
-            self.showTabCodes()
-            
-        elif self.windowLinkset.radioButton_3.isChecked():
-            self.showExternalFileResearch()
-    
-    #--------------------------------------------------------------------------
-    
-    def closeLinksetWindow(self):
-        """Close the window use to create a new Linkset"""
-        
-        self.Graphab.windowIsActive = False
-        self.windowLinkset = None
-        
-        self.projectLoaded = False
-        
-        self.project = None
-        self.pathProject = None
-        
-        self.CostFilePath = None
-        self.CostFileLoaded = False
-        
-        self.CostTabLoaded = False

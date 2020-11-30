@@ -31,6 +31,7 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
+from PyQt5.QtCore import QCoreApplication
 from qgis.core import (
     QgsProcessingAlgorithm,
     QgsMessageLog,
@@ -51,8 +52,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         super().__init__()
         
         self.executionError = False
-        
-        self.isLocalMetric = False
+
         self.graphName = None
         self.linksetName = None
         self.projectPath = None
@@ -62,7 +62,25 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         
         self.Graphab = Graphab
 
-    
+    def group(self):
+        """
+        Returns the name of the group this algorithm belongs to. This string
+        should be localised.
+        """
+        return self.tr(self.groupId())
+
+    def groupId(self):
+        """
+        Returns the unique ID of the group this algorithm belongs to. This
+        string should be fixed for the algorithm, and must not be localised.
+        The group id should be unique within each provider. Group id should
+        contain lowercase alphanumeric characters only and no spaces or other
+        formatting characters.
+        """
+        return 'graphab'
+
+    def tr(self, string):
+        return QCoreApplication.translate('Processing', string)
         
     def processAlgorithm(self, parameters, context, feedback):
         """
@@ -109,10 +127,10 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                             if self.typeCommand == 'lmetric':
                                 commandSplit = commandSplit[2]
                                 self.graphName = commandSplit.split(' ')[2]
-                                self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2])[:-1] + '_' + self.graphName
+                                self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2]) + '_' + self.graphName
                                     
                             if self.typeCommand == 'graph':
-                                self.graphName = (loglines[-1].split(' ')[2])[:-1]
+                                self.graphName = (commandSplit[2].split(' ')[4])[5:]
                                 
                             if self.typeCommand == 'linkset':
                                 self.linksetName = (commandSplit[2].split(' ')[3])[5:]
@@ -128,7 +146,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         if self.executionError:
             return
         
-        # reload or load the project with the local metric that has been calculated
+        # reload the project with the local metric that has been calculated
         if self.typeCommand == 'lmetric':
             # reload the project csv layers if the project is already loaded
             # return the name of the project if the project is correctly load
@@ -143,26 +161,20 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                 projectGroup = root.findGroup(nameProject)
                 
                 # Try to find the Graph group
-                graphGroup = None
-                for graph in projectGroup.children()[0].children():
-                    if graph.name() == self.graphName:
-                        graphGroup = graph
-                        break
+                graphGroup = projectGroup.children()[0].findGroup(self.graphName)
                 
                 # get patches of the specific graphGroup
-                for layerGraphTree in graphGroup.children():
-                    if layerGraphTree.name() == 'patches':
-                        layerGraph = layerGraphTree.layer()
+                layerGraph = graphGroup.children()[0]
                         
-                        #Change the symbology with the metric calculated
-                        self.Graphab.GraphabStyle.prepareStyle(self.fieldName, layerGraph, self.Graphab.stylesTabUnabled[0], None, None, True)
-                        
-                        # Set visible on the QGIS layer window the edited Graph 
-                        QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
-                        graphGroup.setItemVisibilityChecked(True)
-                        
-                        # Expand the layer group
-                        graphGroup.setExpanded(True)
+                #Change the symbology with the metric calculated
+                self.Graphab.GraphabStyle.prepareStyle(self.fieldName, layerGraph.layer(), self.Graphab.stylesTabUnabled[0], None, None, True)
+
+                # Set visible on the QGIS layer window the edited Graph
+                layerGraph.setItemVisibilityChecked(True)
+                graphGroup.setItemVisibilityChecked(True)
+
+                # Expand the layer group
+                graphGroup.setExpanded(True)
             
         elif self.typeCommand == 'linkset':
             # if the project is already loaded add the Linkset that has been created
@@ -182,7 +194,7 @@ def getGraphabCommand(feedback = None):
         if java_path != None:
             command_base = os.path.join(java_path,'bin','java')
         else:
-            #PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
+            # PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
             if feedback:
                 feedback.pushInfo("JAVA_HOME not set : we can't find your java executable\n\n")
             command_base = 'java'

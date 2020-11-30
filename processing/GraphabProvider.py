@@ -10,7 +10,7 @@
 *                                                                         *
 ***************************************************************************
 """
-
+from PyQt5.QtGui import QIcon
 from qgis.core import QgsProcessingProvider
 from processing.core.ProcessingConfig import Setting, ProcessingConfig
 from .CreateLinkset import CreateLinkset
@@ -20,7 +20,7 @@ from .CalculateLocalMetric import CalculateLocalMetric
 from .CalculateGlobalMetric import CalculateGlobalMetric
 
 
-class ThemaProvider(QgsProcessingProvider):
+class GraphabProvider(QgsProcessingProvider):
 
 
     def __init__(self, Graphab):
@@ -33,7 +33,7 @@ class ThemaProvider(QgsProcessingProvider):
         """
         ProcessingConfig.settingIcons[self.name()] = self.icon()
         # Deactivate provider by default
-        ProcessingConfig.addSetting(Setting(self.name(), 'ACTIVATE_THEMA',
+        ProcessingConfig.addSetting(Setting(self.name(), 'ACTIVATE_GRAPHAB',
                                             'Activate', True))
 
         ProcessingConfig.readSettings()
@@ -44,14 +44,14 @@ class ThemaProvider(QgsProcessingProvider):
         """Setting should be removed here, so they do not appear anymore
         when the plugin is unloaded.
         """
-        ProcessingConfig.removeSetting('ACTIVATE_THEMA')
+        ProcessingConfig.removeSetting('ACTIVATE_GRAPHAB')
 
     def isActive(self):
         """Return True if the provider is activated and ready to run algorithms"""
-        return ProcessingConfig.getSetting('ACTIVATE_THEMA')
+        return ProcessingConfig.getSetting('ACTIVATE_GRAPHAB')
 
     def setActive(self, active):
-        ProcessingConfig.setSettingValue('ACTIVATE_THEMA', active)
+        ProcessingConfig.setSettingValue('ACTIVATE_GRAPHAB', active)
 
     def id(self):
         """This is the name that will appear on the toolbox group.
@@ -59,17 +59,17 @@ class ThemaProvider(QgsProcessingProvider):
         It is also used to create the command line name of all the
         algorithms from this provider.
         """
-        return 'thema'
+        return 'graphab'
 
     def name(self):
         """This is the localised full name.
         """
-        return 'ThéMA'
+        return 'Graphab'
 
     def icon(self):
         """We return the default icon.
         """
-        return QgsProcessingProvider.icon(self)
+        return QIcon(':/plugins/graphab-for-qgis/icons/icon.png')
 
     def loadAlgorithms(self):
         """Here we fill the list of algorithms in self.algs.

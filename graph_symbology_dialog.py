@@ -25,155 +25,144 @@
 
 import os
 
+from PyQt5.QtWidgets import QMessageBox
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
+from qgis.core import QgsProject
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'graph_symbology_dialog.ui'))
 
-
-class GraphSymbology(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, parent=None):
+class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
+    def __init__(self, graphab):
         """Constructor."""
-        super(GraphSymbology, self).__init__(parent)
+        super(GraphSymbologyDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
         # After self.setupUi() you can access any designer object by doing
         # self.<objectname>, and you can use autoconnect slots - see
         # http://qt-project.org/doc/qt-4.8/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
-        
-#--------------------------------------------------------------------------#
-#--------------------------------------------------------------------------#
-#--------------------------------------------------------------------------#
 
-from qgis.core import QgsProject
-
-class GraphSymbologyDialog():
-    def __init__(self, Graphab):
         # Link the window to the main object (Graphab) for shared variables
-        self.Graphab = Graphab
-        
-        # variable for symbology dialog verification
-        self.symbologyWindow = None
-        self.symbologyWindowIsActive = False
+        self.Graphab = graphab
+        self.projectGroup = None
+
+        # populate the combobox with existing style files names
+        self.colorComboBox.addItems(self.Graphab.stylesTabUnabled)
+
+        self.graphComboBox.currentIndexChanged.connect(self.selectGraph)
         
     #--------------------------------------------------------------------------
     
-    def changeSymbology(self, projectGroup, graphGroup = None):
+    def showDialog(self):
         """Open a dialog window to choose a Graph (if it is not done yet) of a specific Project and 
         paramters like the color ramp of circles, the scale size, the field what color depends and if 
         the size depends of  the Capacity of circles or not."""
-        
-        #make sure that window can be use
-        layers = QgsProject.instance().mapLayersByName('patches')
-        if len(layers) < 2:
-            self.Graphab.unableGraph = False
-        
-        if self.Graphab.unableGraph:
-            #open a window to set parameter of centroids
-            if not self.symbologyWindowIsActive:
-                self.symbologyWindowIsActive = True
-                
-                if self.symbologyWindow == None:
-                    # Create the dockwidget (after translation) and keep reference
-                    self.symbologyWindow = GraphSymbology()
-                
-                #clear
-                self.symbologyWindow.comboBox.clear()
-                self.symbologyWindow.comboBox_2.clear()
-                self.symbologyWindow.comboBox_3.clear()
-                self.symbologyWindow.lineEdit.clear()
-                self.symbologyWindow.lineEdit_2.clear()
-                
-                #populate the combobox with existing fieldnames 
-                for layerProject in projectGroup.children():
-                    if layerProject.name() == 'patches':
-                        layer = layerProject.layer()
-                        break
-                self.symbologyWindow.comboBox.addItems([field.name() for field in layer.fields()])
-                #populate the combobox with existing style files names
-                self.symbologyWindow.comboBox_2.addItems(self.Graphab.stylesTabUnabled)
-                #populate the combobox with existing groups names
-                self.symbologyWindow.comboBox_3.addItems([groupGraphLoop.name() for groupGraphLoop in projectGroup.children()[0].children()])
-                if graphGroup != None:
-                    try:
-                        self.symbologyWindow.comboBox_3.setCurrentIndex(projectGroup.children()[0].children().index(graphGroup))
-                    except:
-                        print("Wrong selected Graph group")
-                
-                #writing default value for min and max scale
-                self.symbologyWindow.lineEdit.setText("1")
-                self.symbologyWindow.lineEdit_2.setText("25")
-                
-                # show the dialog
-                self.symbologyWindow.show()
-                
-                # Run the dialog event loop
-                result = self.symbologyWindow.exec_()
-                # See if OK was pressed
-                if result:
-                    # change symbology of graph selected
-                    self.getInfoGraph(layer, projectGroup)
-                
-                # Close the window
-                self.closeSymbologyWindow()
-    
+
+        # Verif if a Project has been deleted
+        self.Graphab.GraphabProject.updateLoadedProject()
+
+        # Get the current selected layer if it exist
+        nodeSelected = self.Graphab.iface.layerTreeView().currentNode()
+
+        # create a list with all graphs name
+        listGraphName = []
+        for project in self.Graphab.tabProject:
+            for graph in project.graphs:
+                listGraphName.append(graph.name)
+
+        # Verif if there is Graph availables and stop the function if not
+        if len(listGraphName) == 0:
+            QMessageBox.information(self.Graphab.iface.mainWindow(), "Graphab", "There is no graph in open projects")
+            return
+
+        graphGroup = None
+        if nodeSelected.name() in listGraphName:
+            self.projectGroup = nodeSelected.parent().parent()
+            graphGroup = nodeSelected
+        elif len(self.Graphab.tabProject) == 1:
+            self.projectGroup = QgsProject.instance().layerTreeRoot().findGroup(self.Graphab.tabProject[0].name)
+        elif nodeSelected.parent() == QgsProject.instance().layerTreeRoot() and nodeSelected.name() in [project.name for project in self.Graphab.tabProject]:
+            self.projectGroup = nodeSelected
+        else:
+            QMessageBox.information(self.Graphab.iface.mainWindow(), "Graphab", "Select a graph or a project before.")
+            return
+
+        #populate the combobox with existing groups names
+        self.graphComboBox.clear()
+        self.graphComboBox.addItems([groupGraphLoop.name() for groupGraphLoop in self.projectGroup.children()[0].children()])
+        if graphGroup != None:
+            try:
+                self.graphComboBox.setCurrentIndex(self.projectGroup.children()[0].children().index(graphGroup))
+            except:
+                print("Wrong selected Graph group")
+
+        #writing default value for min and max scale
+        self.lineEdit.setText("1")
+        self.lineEdit_2.setText("25")
+
+        # show the dialog
+        self.show()
+
+        # Run the dialog event loop
+        result = self.exec_()
+        # See if OK was pressed
+        if result:
+            # change symbology of graph selected
+            self.getInfoGraph()
+
+    # --------------------------------------------------------------------------
+
+    def selectGraph(self, index):
+        # populate the combobox with existing fieldnames
+        layer = self.projectGroup.children()[2].layer()
+        graphName = self.graphComboBox.currentText()
+
+        self.metricComboBox.clear()
+        for field in layer.fields():
+            if field.name().endswith("_"+graphName) or field.name() == "_Capacity":
+                self.metricComboBox.addItems([field.name()])
+
     #--------------------------------------------------------------------------
     
-    def getInfoGraph(self, layer, projectGroup):
+    def getInfoGraph(self):
         """Get parameters entered by the user in the Symbology window and use them to change the symbology
         of the Graph selected."""
-        
-        # Set default parameters
-        fieldname = 'Capacity'
-        styleName = 'BleuDegrade'
+
+        # get fieldname choosen
+        fieldname = self.metricComboBox.currentText()
+        # get stylename choosen
+        styleName = self.colorComboBox.currentText()
         minScale = None
         maxScale = None
         
         #get graphGroup choosen
-        selectedgraphGroupIndex = self.symbologyWindow.comboBox_3.currentIndex()
-        graphGroup = projectGroup.children()[0].children()[selectedgraphGroupIndex]
-        
-        # get patches of the specific graphGroup
-        for layerGraphTree in graphGroup.children():
-            if layerGraphTree.name() == 'patches':
-                layerGraph = layerGraphTree.layer()
-                #get fieldname choosen
-                selectedFieldNameIndex = self.symbologyWindow.comboBox.currentIndex()
-                fieldname = layer.fields()[selectedFieldNameIndex].name()
-                
-                #get stylename choosen
-                selectedStyleNameIndex = self.symbologyWindow.comboBox_2.currentIndex()
-                styleName = self.Graphab.stylesTabUnabled[selectedStyleNameIndex]
-                
-                #get min and max scale
-                minScaleTampon = self.symbologyWindow.lineEdit.text()
-                if minScaleTampon.isnumeric():
-                    minScale = minScaleTampon
-                    
-                maxScaleTampon = self.symbologyWindow.lineEdit_2.text()
-                if maxScaleTampon.isnumeric():
-                    maxScale = maxScaleTampon
-                    
-                #get a boolean if the checkbox is checked
-                defaultSize = self.symbologyWindow.checkBox.isChecked()
-                
-                # Use paremeters to change the symbology of a specific Graph
-                self.Graphab.GraphabStyle.prepareStyle(fieldname, layerGraph, styleName, minScale, maxScale, defaultSize)
-                
-                # Set visible on the QGIS layer window the edited Graph 
-                QgsProject.instance().layerTreeRoot().findLayer(layerGraph.id()).setItemVisibilityChecked(True)
-                graphGroup.setItemVisibilityChecked(True)
-                
-                # Expand the layer group
-                graphGroup.setExpanded(True)
-    
-    #--------------------------------------------------------------------------
-    
-    def closeSymbologyWindow(self):
-        """Close the winow use to change a Graph symbology"""
-        
-        self.symbologyWindowIsActive = False
-        self.symbologyWindow = None
+        selectedgraphGroupIndex = self.graphComboBox.currentIndex()
+        graphGroup = self.projectGroup.children()[0].children()[selectedgraphGroupIndex]
+
+        # get nodes layer of the specific graphGroup
+        layerGraph = graphGroup.children()[0]
+
+        #get min and max scale
+        minScaleTampon = self.lineEdit.text()
+        if minScaleTampon.isnumeric():
+            minScale = minScaleTampon
+
+        maxScaleTampon = self.lineEdit_2.text()
+        if maxScaleTampon.isnumeric():
+            maxScale = maxScaleTampon
+
+        #get a boolean if the checkbox is checked
+        defaultSize = self.checkBox.isChecked()
+
+        # Use paremeters to change the symbology of a specific Graph
+        self.Graphab.GraphabStyle.prepareStyle(fieldname, layerGraph.layer(), styleName, minScale, maxScale, defaultSize)
+
+        # Set visible on the QGIS layer window the edited Graph
+        layerGraph.setItemVisibilityChecked(True)
+        graphGroup.setItemVisibilityChecked(True)
+
+        # Expand the layer group
+        graphGroup.setExpanded(True)
