@@ -45,6 +45,9 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
+        self.convPushButton.clicked.connect(self.convert)
+        self.pruningCheckBox.clicked.connect(self.showDist)
+
         self.Graphab = Graphab
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -89,9 +92,22 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         self.linksetComboBox.clear()
         self.linksetComboBox.addItems([linkset.name for linkset in project.costLinks])
 
-    
+    # --------------------------------------------------------------------------
+
+    def showDist(self):
+        self.doubleSpinBox.setEnabled(self.pruningCheckBox.isChecked())
+        self.convPushButton.setEnabled(self.pruningCheckBox.isChecked())
+
     #--------------------------------------------------------------------------
-    
+
+    def convert(self):
+        """Convert distance from meter to cost"""
+        dist = self.Graphab.GraphabProject.convertDistance(self.projectComboBox.currentIndex(), self.linksetComboBox.currentText())
+        if dist:
+            self.doubleSpinBox.setValue(dist)
+
+    #--------------------------------------------------------------------------
+
     def createGraph(self):
         """Get all parameters set by the user and send them to the processing to create a Graph"""
         # get the name of the linkset selected
@@ -101,16 +117,17 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # get the graph name
         graphName = self.graphLineEdit.text()
-        
-        # get the treshold value
-        treshold = self.doubleSpinBox.text()
-        treshold = float(treshold.replace(',','.'))
+
+        threshold = 0
+        # get the threshold value
+        if self.pruningCheckBox.isChecked():
+            threshold = self.doubleSpinBox.value()
         
         # create readable parameters for processing
         params = {'INPUT' : pathProject,
                   'NAMEGRAPH' : graphName,
                   'NAMELINKSET' : linksetName,
-                  'DIST' : treshold}
+                  'DIST' : threshold}
         
         # call the process to create a graph with all the parameters
         self.windowProcess = processing.createAlgorithmDialog("graphab:create_graph", params)

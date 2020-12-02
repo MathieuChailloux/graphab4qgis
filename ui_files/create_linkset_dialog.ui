@@ -26,7 +26,7 @@
       <item>
        <widget class="QRadioButton" name="euclidRadioButton">
         <property name="text">
-         <string>Euclid</string>
+         <string>Euclidean</string>
         </property>
         <property name="checkable">
          <bool>true</bool>

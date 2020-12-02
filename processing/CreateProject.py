@@ -73,7 +73,7 @@ class CreateProject(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.NAMEPROJECT,
-                self.tr('Project name'),
+                self.translate('py', 'Project name'),
                 defaultValue='Project1',
                 optional=False
             )
@@ -83,7 +83,7 @@ class CreateProject(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterRasterLayer(
                 self.INPUT,
-                self.tr('Input raster project file'),
+                self.translate('py', 'Landscape raster'),
                 optional=False
             )
         )
@@ -92,7 +92,7 @@ class CreateProject(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.LANDCODE,
-                self.tr('Land codes separate by comma (ex: 0,0,0,0)'),
+                self.translate('py', 'Habitat patch codes (separated by commas ex: 1,4,3)'),
                 optional=False
             )
         )
@@ -101,7 +101,7 @@ class CreateProject(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterFolderDestination(
                 self.DIRPATH,
-                self.tr('Choose your folder destination for the project'),
+                self.translate('py', 'Project destination folder'),
                 optional=False
             )
         )
@@ -110,7 +110,7 @@ class CreateProject(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.SIZEPATCHES,
-                self.tr('Minimum size patches'),
+                self.translate('py', 'Minimum size patches'),
                 type=QgsProcessingParameterNumber.Double,
                 minValue=0.0,
                 defaultValue=0.0,
@@ -182,7 +182,7 @@ class CreateProject(GraphabAlgoProcessing):
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr('Create Project')
+        return self.translate('py', 'Create Project')
 
 
     def createInstance(self):

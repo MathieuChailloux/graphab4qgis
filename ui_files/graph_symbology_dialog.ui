@@ -20,7 +20,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Graph symbology setting</string>
+   <string>Display metric</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="0" column="0">

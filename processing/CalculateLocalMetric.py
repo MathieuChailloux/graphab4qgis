@@ -31,6 +31,7 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
+from PyQt5.QtCore import QCoreApplication
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterFile,
@@ -76,7 +77,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterFile(
                 self.INPUT,
-                self.tr('Input XML project file'),
+                self.translate('py', 'XML project file'),
                 fileFilter = 'xml(*.xml)',
                 optional=False
             )
@@ -86,7 +87,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.GRAPHNAME,
-                self.tr('Graph name'),
+                self.translate('py', 'Graph name'),
                 optional=False
             )
         )
@@ -95,7 +96,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterEnum(
                 self.METRICSNAME,
-                self.tr('Local metrics name'),
+                self.translate('py', 'Local metric'),
                 self.METRICS,
                 allowMultiple=False,
                 defaultValue=0
@@ -106,7 +107,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DPARAMETER,
-                self.tr('Distance parameter'),
+                self.translate('py', 'Distance'),
                 type=QgsProcessingParameterNumber.Double,
                 minValue=0.0,
                 defaultValue=1000.0,
@@ -117,7 +118,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         # Input for the p parameter
         self.addParameter(
             QgsProcessingParameterEnum(self.PPARAMETER,
-                self.tr('Probability parameter'),
+                self.translate('py', 'Probability'),
                 self.PPARAMETERS,
                 allowMultiple=False,
                 defaultValue=0
@@ -161,7 +162,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr('Calculate Local Metric')
+        return self.translate('py', 'Calculate Local Metric')
 
     def createInstance(self):
         return CalculateLocalMetric(self.typeCommand, self.Graphab)

@@ -77,7 +77,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterFile(
                 self.INPUT,
-                self.tr('Input XML project file'),
+                self.translate('py', 'XML project file'),
                 fileFilter = 'xml(*.xml)',
                 optional=False
             )
@@ -87,7 +87,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.GRAPHNAME,
-                self.tr('Graph name'),
+                self.translate('py', 'Graph name'),
                 optional=False
             )
         )
@@ -96,7 +96,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterEnum(
                 self.METRICSNAME,
-                self.tr('Global metrics name'),
+                self.translate('py', 'Global metric'),
                 self.METRICS,
                 allowMultiple=False,
                 defaultValue=0
@@ -107,7 +107,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DPARAMETER,
-                self.tr('Distance parameter'),
+                self.translate('py', 'Distance'),
                 type=QgsProcessingParameterNumber.Double,
                 minValue=0.0,
                 defaultValue=1000.0,
@@ -118,7 +118,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         # Input for the p parameter
         self.addParameter(
             QgsProcessingParameterEnum(self.PPARAMETER,
-                self.tr('Probability parameter'),
+                self.translate('py', 'Probability'),
                 self.PPARAMETERS,
                 allowMultiple=False,
                 defaultValue=0
@@ -129,7 +129,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         self.addOutput(
             QgsProcessingOutputNumber(
                 'OUTPUT',
-                self.tr('Global Metric value')
+                self.translate('py', 'Global Metric value')
             )
         )
 
@@ -181,7 +181,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr('Calculate Global Metric')
+        return self.translate('py', 'Calculate Global Metric')
 
     def createInstance(self):
         return CalculateGlobalMetric(self.typeCommand, self.Graphab)

@@ -74,7 +74,7 @@ class CreateGraph(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterFile(
                 self.INPUT,
-                self.tr('Input XML project file'),
+                self.translate('py', 'XML project file'),
                 fileFilter = 'xml(*.xml)',
                 optional=False
             )
@@ -84,7 +84,7 @@ class CreateGraph(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.NAMEGRAPH,
-                self.tr('Graph name'),
+                self.translate('py', 'Graph name'),
                 optional=True
             )
         )
@@ -93,7 +93,7 @@ class CreateGraph(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.NAMELINKSET,
-                self.tr('Linkset name'),
+                self.translate('py', 'Linkset name'),
                 optional=True
             )
         )
@@ -103,7 +103,7 @@ class CreateGraph(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DIST,
-                self.tr('Graph treshold'),
+                self.translate('py', 'Threshold distance for pruning (0 = no pruning)'),
                 type=QgsProcessingParameterNumber.Double,
                 minValue=0.0,
                 defaultValue=0.0,
@@ -157,7 +157,7 @@ class CreateGraph(GraphabAlgoProcessing):
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr('Create Graph')
+        return self.translate('py', 'Create Graph')
 
     def createInstance(self):
         return CreateGraph(self.typeCommand, self.Graphab)

@@ -73,7 +73,7 @@ class CreateLinkset(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterFile(
                 self.INPUT,
-                self.tr('Input XML project file'),
+                self.translate('py', 'XML project file'),
                 fileFilter='xml(*.xml)'
             )
         )
@@ -82,7 +82,7 @@ class CreateLinkset(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterString(
                 self.NAME,
-                self.tr('Linkset name'),
+                self.translate('py', 'Linkset name'),
                 defaultValue='',
                 optional=True
             )
@@ -91,18 +91,18 @@ class CreateLinkset(GraphabAlgoProcessing):
         # Input for the type of Linkset
         self.addParameter(
             QgsProcessingParameterEnum(self.TYPE,
-                self.tr('Type of Linkset'),
+                self.translate('py', 'Distance type'),
                 self.TYPES,
                 allowMultiple=False,
                 defaultValue=0
             )
         )
         
-        # Input for Linkset slope
+        # Input for Linkset codes
         self.addParameter(
             QgsProcessingParameterString(
                 self.CODE,
-                self.tr('Linkset code'),
+                self.translate('py', 'Costs definition from landscape codes (ex: 1,2=1 3,4,5=10 6,7=100)'),
                 defaultValue='',
                 optional=True
             )
@@ -112,7 +112,7 @@ class CreateLinkset(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterFile(
                 self.EXTCOST,
-                self.tr('Input TIF external cost file'),
+                self.translate('py', 'External cost raster'),
                 fileFilter='tif(*.tif)',
                 optional=True
             )
@@ -169,7 +169,7 @@ class CreateLinkset(GraphabAlgoProcessing):
         Returns the translated algorithm name, which should be used for any
         user-visible display of the algorithm name.
         """
-        return self.tr('Create Linkset')
+        return self.translate('py', 'Create Linkset')
 
 
     def createInstance(self):

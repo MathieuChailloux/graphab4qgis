@@ -52,6 +52,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         
         self.Graphab = Graphab
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
+        self.convPushButton.clicked.connect(self.convert)
         self.metricComboBox.addItems(self.metricsNames)
         self.metricComboBox.currentIndexChanged.connect(self.updateDPParameters)
         self.pComboBox.addItems(self.pParameters)
@@ -93,7 +94,17 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         self.graphComboBox.clear()
         self.graphComboBox.addItems([graph.name for graph in project.graphs])
 
-    
+    # --------------------------------------------------------------------------
+
+    def convert(self):
+        """Convert distance from meter to cost"""
+        project = self.Graphab.tabProject[self.projectComboBox.currentIndex()]
+        linksetName = project.graphs[self.graphComboBox.currentIndex()].costLink.name
+        dist = self.Graphab.GraphabProject.convertDistance(self.projectComboBox.currentIndex(),
+                                                           linksetName)
+        if dist:
+            self.doubleSpinBox.setValue(dist)
+
     #--------------------------------------------------------------------------
     
     def calcMetric(self):

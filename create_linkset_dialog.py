@@ -123,10 +123,10 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         """Open a window to select the external cost file for the Linkset"""
         
         # open a window to select the project
-        filename, _filter = QFileDialog.getOpenFileName(self.windowLinkset, "Select external cost file ","", '*.tif')
+        filename, _filter = QFileDialog.getOpenFileName(self, "Select external cost file ","", '*.tif')
 
         # when you close the window but you haven't select a file
-        if filename is not None and filename != '':
+        if filename is not None:
             self.extFileLineEdit.setText(filename)
 
         
@@ -196,7 +196,7 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
             params = {'INPUT' : pathProject,
                       'TYPE' : 1,
                       'NAME' : linksetName,
-                      'EXTCOST' : self.CostFilePath}
+                      'EXTCOST' : self.extFileLineEdit.text()}
         
         # call the process to create a linkset with all the parameters
         self.windowProcess = processing.createAlgorithmDialog("graphab:create_linkset", params)

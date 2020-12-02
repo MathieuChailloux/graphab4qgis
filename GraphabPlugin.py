@@ -25,13 +25,11 @@
 
 import os # This is is needed in the pyqgis console also
 
-from PyQt5.QtWidgets import QInputDialog, QMessageBox
-
 import processing
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtWidgets import QAction, QInputDialog, QMessageBox
 
 # Initialize Qt resources from file resources.py
 from .resources import *
@@ -73,7 +71,7 @@ class GraphabPlugin:
         locale_path = os.path.join(
             self.plugin_dir,
             'i18n',
-            'graphab-for-qgis_{}.qm'.format(locale))
+            '{}.qm'.format(locale))
 
         if os.path.exists(locale_path):
             self.translator = QTranslator()
@@ -82,7 +80,7 @@ class GraphabPlugin:
 
         # Declare instance attributes
         self.actions = []
-        self.menu = self.tr(u'&Graphab')
+        self.menu = u'&Graphab'
 
         self.toolbar = self.iface.addToolBar(u'GraphabToolBar')
         self.toolbar.setObjectName(u'Graphab')
@@ -114,20 +112,8 @@ class GraphabPlugin:
 
     #--------------------------------------------------------------------------
 
-    # noinspection PyMethodMayBeStatic
-    def tr(self, message):
-        """Get the translation for a string using Qt translation API.
-
-        We implement this ourselves since we do not inherit QObject.
-
-        :param message: String for translation.
-        :type message: str, QString
-
-        :returns: Translated version of message.
-        :rtype: QString
-        """
-        # noinspection PyTypeChecker,PyArgumentList,PyCallByClass
-        return QCoreApplication.translate('Graphab', message)
+    def translate(self, context, string):
+        return QCoreApplication.translate(context, string)
 
     #--------------------------------------------------------------------------
 
@@ -220,59 +206,59 @@ class GraphabPlugin:
         # Load Graphab project button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_open_project.png',
-            text=self.tr(u'Load a project'),
+            text=self.translate('py', u'Load a project'),
             callback=self.GraphabProject.select_project_file,
             parent=self.iface.mainWindow())
             
         # Create Graphab Project button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_project.png',
-            text=self.tr(u'Create Project'),
+            text=self.translate('py', u'Create Project'),
             callback=self.createNewProject,
             parent=self.iface.mainWindow())
             
         # Create Graphab Linkset button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_linkset.png',
-            text=self.tr(u'Create Linkset'),
+            text=self.translate('py', u'Create Linkset'),
             callback=self.CreateLinksetDialog.showDialog,
             parent=self.iface.mainWindow())
         # Remove Graphab Linkset button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_linkset_rem.png',
-            text=self.tr(u'Remove Linkset'),
+            text=self.translate('py', u'Remove Linkset'),
             callback=self.removeLinkset,
             parent=self.iface.mainWindow())
         # Create Graphab Graph button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_graph.png',
-            text=self.tr(u'Create Graph'),
+            text=self.translate('py', u'Create Graph'),
             callback=self.CreateGraphDialog.showDialog,
             parent=self.iface.mainWindow())
         # Remove Graphab Graph button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_graph_rem.png',
-            text=self.tr(u'Remove Graph'),
+            text=self.translate('py', u'Remove Graph'),
             callback=self.removeGraph,
             parent=self.iface.mainWindow())
         # Calculate Graphab Local Metrics
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_mlocal.png',
-            text=self.tr(u'Calculate Local Metrics'),
+            text=self.translate('py', u'Calculate Local Metric'),
             callback=self.CalculateMetricDialogLocal.showDialog,
             parent=self.iface.mainWindow())
             
         # Calculate Graphab Global Metrics
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_mglobal.png',
-            text=self.tr(u'Calculate Global Metrics'),
+            text=self.translate('py', u'Calculate Global Metric'),
             callback=self.CalculateMetricDialogGlobal.showDialog,
             parent=self.iface.mainWindow())
             
         # Change symbology button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_symbo.png',
-            text=self.tr(u'Change Graph Symbology'),
+            text=self.translate('py', u'Display metric'),
             callback=self.GraphSymbologyDialog.showDialog,
             parent=self.iface.mainWindow())
             
@@ -305,11 +291,12 @@ class GraphabPlugin:
         linksetNames = []
         for prj in self.tabProject:
             for linkset in prj.costLinks:
-                linksetNames.append(prj.name + ' | ' + linkset.name)
+                linksetNames.append(prj.name + ' -> ' + linkset.name)
 
-        res, ok = QInputDialog().getItem(self.iface.mainWindow(), "Remove linkset", "Select the linkset to remove :", linksetNames, 0, False)
+        res, ok = QInputDialog().getItem(self.iface.mainWindow(), self.translate('py', "Remove linkset"),
+                                         self.translate('py', "Select the linkset to remove :"), linksetNames, 0, False)
         if ok and res:
-            project, linkset = res.split(' | ')
+            project, linkset = res.split(' -> ')
             prjFile = self.getProjectFile(project)
             if self.GraphabProject.removeLinkset(prjFile, linkset):
                 linksetGroup = QgsProject.instance().layerTreeRoot().findGroup(project).children()[1]
@@ -318,17 +305,20 @@ class GraphabPlugin:
                         linksetGroup.removeChildNode(layer)
                         break
             else:
-                QMessageBox.warning(self.iface.mainWindow(), "Remove linkset", "Impossible to remove linkset " + linkset)
+                QMessageBox.warning(self.iface.mainWindow(), self.translate('py', "Remove linkset"), "Impossible to remove linkset " + linkset)
+
+    # --------------------------------------------------------------------------
 
     def removeGraph(self):
         graphNames = []
         for prj in self.tabProject:
             for graph in prj.graphs:
-                graphNames.append(prj.name + ' | ' + graph.name)
+                graphNames.append(prj.name + ' -> ' + graph.name)
 
-        res, ok = QInputDialog().getItem(self.iface.mainWindow(), "Remove graph", "Select the graph to remove :", graphNames, 0, False)
+        res, ok = QInputDialog().getItem(self.iface.mainWindow(), self.translate('py', "Remove graph"),
+                                         self.translate('py', "Select the graph to remove :"), graphNames, 0, False)
         if ok and res:
-            project, graph = res.split(' | ')
+            project, graph = res.split(' -> ')
             prjFile = self.getProjectFile(project)
             if self.GraphabProject.removeGraph(prjFile, graph):
                 graphGroup = QgsProject.instance().layerTreeRoot().findGroup(project).children()[0]
@@ -337,9 +327,10 @@ class GraphabPlugin:
                         graphGroup.removeChildNode(layer)
                         break
             else:
-                QMessageBox.warning(self.iface.mainWindow(), "Remove graph", "Impossible to remove graph " + graph)
+                QMessageBox.warning(self.iface.mainWindow(), self.translate('py', "Remove graph"), "Impossible to remove graph " + graph)
 
-    #--------------------------------------------------------------------------
+
+    # --------------------------------------------------------------------------
 
     def getProjectFile(self, projectName):
         indPrj = [project.name for project in self.tabProject].index(projectName)

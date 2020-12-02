@@ -67,7 +67,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         Returns the name of the group this algorithm belongs to. This string
         should be localised.
         """
-        return self.tr(self.groupId())
+        return 'Graphab'
 
     def groupId(self):
         """
@@ -79,14 +79,14 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         """
         return 'graphab'
 
-    def tr(self, string):
-        return QCoreApplication.translate('Processing', string)
+    def translate(self, context, string):
+        return QCoreApplication.translate(context, string)
         
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Execute a given command by adding the java execuatble at the beginning. Get the output
+        Execute a given command by adding the java executable at the beginning. Get the output
         of the execution and stock it to show it after the execution. Depending of the command
-        this function get importants values to make post execution like loading a new Linkset or Graph.
+        this function get important values to make post execution like loading a new Linkset or Graph.
         """
         
         fused_command = getGraphabCommand(feedback) + parameters

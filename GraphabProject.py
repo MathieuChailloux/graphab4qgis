@@ -25,8 +25,10 @@
 
 import os # This is is needed in the pyqgis console also
 import subprocess
+import numpy as np
+import math
 
-from qgis.PyQt.QtWidgets import QFileDialog, QMessageBox
+from qgis.PyQt.QtWidgets import QFileDialog, QMessageBox, QInputDialog
 from qgis.core import (
     QgsProject,
     QgsVectorLayer,
@@ -39,7 +41,7 @@ from qgis.core import (
     QgsField
 )
 
-from PyQt5.QtCore import QFileInfo, QVariant
+from PyQt5.QtCore import QFileInfo, QVariant, QCoreApplication
 
 # Module to convert graphab xml file to python object
 from .xml_to_python.xmlToPython import convertXmlToPy
@@ -68,7 +70,7 @@ class GraphabProject:
         self.updateLoadedProject()
 
         # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
-        filename, _filter = QFileDialog.getOpenFileName(None, "Select graphab project","", '*.xml')
+        filename, _filter = QFileDialog.getOpenFileName(None, "Select Graphab project","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
@@ -670,3 +672,30 @@ class GraphabProject:
             return True
         else:
             return False
+
+    # --------------------------------------------------------------------------
+
+    def convertDistance(self, indexProject, linksetName):
+
+        d, ok = QInputDialog().getDouble(self.Graphab.iface.mainWindow(), "Distance conversion",
+                                         QCoreApplication.translate('py', "Distance (in meter) :"), 1000)
+        if ok and d:
+            # get theproject name
+            nameProject = self.Graphab.tabProject[indexProject].name
+            # get 'Linksets' group
+            linksetsGroup = QgsProject.instance().layerTreeRoot().findGroup(nameProject).children()[1]
+            for layer in linksetsGroup.findLayers():
+                if layer.name() == linksetName:
+                    linksetLayer = layer.layer()
+
+            dist = []
+            cost = []
+            for feature in linksetLayer.getFeatures():
+                dist.append(math.log(feature.attribute("DistM")))
+                cost.append(math.log(feature.attribute("Dist")))
+
+            a, b = np.polyfit(dist, cost, deg=1)
+
+            return math.exp(a*math.log(d)+b)
+        else:
+            return None

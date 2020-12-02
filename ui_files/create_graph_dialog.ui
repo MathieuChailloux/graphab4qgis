@@ -9,24 +9,47 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>314</width>
-    <height>253</height>
+    <width>278</width>
+    <height>290</height>
    </rect>
   </property>
   <property name="maximumSize">
    <size>
     <width>16777215</width>
-    <height>253</height>
+    <height>500</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>Create Graph</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="6" column="0" colspan="2">
-    <widget class="QLabel" name="label_4">
+   <item row="8" column="1">
+    <widget class="QPushButton" name="convPushButton">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
      <property name="text">
-      <string>Treshold</string>
+      <string>Convert distance</string>
+     </property>
+    </widget>
+   </item>
+   <item row="3" column="0" colspan="2">
+    <widget class="QLineEdit" name="graphLineEdit"/>
+   </item>
+   <item row="2" column="0" colspan="2">
+    <widget class="QLabel" name="label_2">
+     <property name="text">
+      <string>Graph name</string>
+     </property>
+    </widget>
+   </item>
+   <item row="13" column="0" colspan="2">
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
      </property>
     </widget>
    </item>
@@ -37,25 +60,21 @@
      </property>
     </widget>
    </item>
-   <item row="5" column="0" colspan="2">
-    <widget class="QComboBox" name="linksetComboBox"/>
-   </item>
-   <item row="3" column="0" colspan="2">
-    <widget class="QLineEdit" name="graphLineEdit"/>
-   </item>
-   <item row="7" column="0" colspan="2">
-    <widget class="QDoubleSpinBox" name="doubleSpinBox">
-     <property name="maximum">
-      <double>99999999999.990005493164063</double>
+   <item row="12" column="0" colspan="2">
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
      </property>
-    </widget>
-   </item>
-   <item row="2" column="0" colspan="2">
-    <widget class="QLabel" name="label_2">
-     <property name="text">
-      <string>Graph name</string>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
      </property>
-    </widget>
+    </spacer>
+   </item>
+   <item row="1" column="0" colspan="2">
+    <widget class="QComboBox" name="projectComboBox"/>
    </item>
    <item row="0" column="0" colspan="2">
     <widget class="QLabel" name="label">
@@ -64,18 +83,38 @@
      </property>
     </widget>
    </item>
-   <item row="8" column="0" colspan="2">
-    <widget class="QDialogButtonBox" name="buttonBox">
-     <property name="orientation">
-      <enum>Qt::Horizontal</enum>
-     </property>
-     <property name="standardButtons">
-      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+   <item row="7" column="0">
+    <widget class="QCheckBox" name="pruningCheckBox">
+     <property name="text">
+      <string>Pruning</string>
      </property>
     </widget>
    </item>
-   <item row="1" column="0" colspan="2">
-    <widget class="QComboBox" name="projectComboBox"/>
+   <item row="7" column="1">
+    <widget class="QDoubleSpinBox" name="doubleSpinBox">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="maximum">
+      <double>99999999999.990005493164063</double>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="0" colspan="2">
+    <widget class="QComboBox" name="linksetComboBox"/>
+   </item>
+   <item row="6" column="0">
+    <spacer name="verticalSpacer_2">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
    </item>
   </layout>
  </widget>
