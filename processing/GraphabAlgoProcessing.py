@@ -31,6 +31,8 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
+from builtins import Exception
+
 from PyQt5.QtCore import QCoreApplication
 from qgis.core import (
     QgsProcessingAlgorithm,
@@ -41,26 +43,17 @@ from qgis.core import (
 import subprocess
 import os
 
-from qgis.core import QgsProject
-
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
     This Processing algorithms should extend the QgsProcessingAlgorithm
     class because it's the main file that execute command.
     """
-    def __init__(self, typeCommand, Graphab = None):
+    def __init__(self, Graphab = None):
         super().__init__()
         
         self.executionError = False
-
-        self.graphName = None
-        self.linksetName = None
-        self.projectPath = None
-        self.fieldName = None
-        
-        self.typeCommand = typeCommand
-        
         self.Graphab = Graphab
+        self.loglines = []
 
     def group(self):
         """
@@ -89,14 +82,14 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         this function get important values to make post execution like loading a new Linkset or Graph.
         """
         
-        fused_command = getGraphabCommand(feedback) + parameters
+        fused_command = getGraphabCommand() + parameters
         QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:\n')
         feedback.pushCommandInfo(fused_command + "\n\n")
         feedback.pushInfo('Graphab command output:\n')
 
-        loglines = []
-        loglines.append('Graphab execution console output : ')
+        self.loglines = []
+        self.loglines.append('Graphab execution console output : ')
 
         with subprocess.Popen(
                     fused_command,
@@ -109,94 +102,38 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                 ) as proc:
                     for line in proc.stdout:
                         feedback.pushConsoleInfo(line)
-                        loglines.append(line)
+                        self.loglines.append(line)
                     if proc.wait() > 0:
                         # raise an exeption
                         self.executionError = True
-                        raise IOError("Error during Graphab execution!\n" + ''.join(loglines))
+                        raise IOError("Error during Graphab execution!\n" + ''.join(self.loglines))
                         feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
-                    
                     else:
                         self.executionError = False
                         feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
                         # if the executate command create something that must be reload get the path project
-                        if self.typeCommand == 'lmetric' or self.typeCommand == 'linkset' or self.typeCommand == 'graph':
+                        if self.name() == 'local_metric' or self.name() == 'create_linkset' or self.name() == 'create_graph':
                             commandSplit = parameters.split('"')
                             self.projectPath = commandSplit[1]
-                            # for metric  get graphName topresent the new symbology after the reload
-                            if self.typeCommand == 'lmetric':
+                            # for metric  get graphName to present the new symbology after the reload
+                            if self.name() == 'local_metric':
                                 commandSplit = commandSplit[2]
                                 self.graphName = commandSplit.split(' ')[2]
-                                self.fieldName = self.Graphab.prefix + (loglines[-1].split(' ')[2]) + '_' + self.graphName
-                                    
-                            if self.typeCommand == 'graph':
-                                self.graphName = (commandSplit[2].split(' ')[4])[5:]
-                                
-                            if self.typeCommand == 'linkset':
-                                self.linksetName = (commandSplit[2].split(' ')[3])[5:]
+                                self.fieldName = self.Graphab.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
 
-        QgsMessageLog.logMessage(''.join(loglines), 'Processing', Qgis.Info)
+
+        QgsMessageLog.logMessage(''.join(self.loglines), 'Processing', Qgis.Info)
         
         return {}
-        
-    def postProcessAlgorithm(self, context, feedback):
-        """After the execution of the processing, depending of the command executed, this function
-        can reload CSV file or adding new Linkset or Graph. It finish by showing a window
-        with all the output of the execution of the processing"""
-        if self.executionError:
-            return
-        
-        # reload the project with the local metric that has been calculated
-        if self.typeCommand == 'lmetric':
-            # reload the project csv layers if the project is already loaded
-            # return the name of the project if the project is correctly load
-            nameProject = self.Graphab.GraphabProject.reloadLayerCSV(self.projectPath)
-            
-            if nameProject is not None:
-                # Here we just want to get the layer to change its symbology
-                # Get QGIS layer window
-                root = QgsProject.instance().layerTreeRoot()
-                
-                # Try to find the Project group
-                projectGroup = root.findGroup(nameProject)
-                
-                # Try to find the Graph group
-                graphGroup = projectGroup.children()[0].findGroup(self.graphName)
-                
-                # get patches of the specific graphGroup
-                layerGraph = graphGroup.children()[0]
-                        
-                #Change the symbology with the metric calculated
-                self.Graphab.GraphabStyle.prepareStyle(self.fieldName, layerGraph.layer(), self.Graphab.stylesTabUnabled[0], None, None, True)
 
-                # Set visible on the QGIS layer window the edited Graph
-                layerGraph.setItemVisibilityChecked(True)
-                graphGroup.setItemVisibilityChecked(True)
 
-                # Expand the layer group
-                graphGroup.setExpanded(True)
-            
-        elif self.typeCommand == 'linkset':
-            # if the project is already loaded add the Linkset that has been created
-            self.Graphab.GraphabProject.addLinksetProject(self.linksetName, self.projectPath)
-            
-        elif self.typeCommand == 'graph':
-            # if the project is already loaded add the Graph that has been created
-            self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
-        
-        return {}
-    
-    
-def getGraphabCommand(feedback = None):
-        _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.4.jar'))
-        java_path = os.getenv("JAVA_HOME")
-        
-        if java_path != None:
-            command_base = os.path.join(java_path,'bin','java')
-        else:
-            # PAS VERSION FINAL IL FAUT TROUVER MOYEN DE L'AMELIORER
-            if feedback:
-                feedback.pushInfo("JAVA_HOME not set : we can't find your java executable\n\n")
-            command_base = 'java'
-        
-        return '"' + command_base + '" -Djava.awt.headless=true -jar "' + _inputJar + '" '
+def getGraphabCommand():
+    _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.6.jar'))
+    return '"' + getJavaCommand() + '" -Djava.awt.headless=true -jar "' + _inputJar + '" '
+
+def getJavaCommand():
+    java_path = os.getenv("JAVA_HOME")
+    if java_path != None:
+        return os.path.join(java_path, 'bin', 'java')
+    else:
+        return 'java'

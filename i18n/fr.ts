@@ -128,163 +128,203 @@
         <source>Display metric</source>
         <translation>Afficher une métrique</translation>
     </message>
+    <message>
+        <location filename="../ui_files/corridor_dialog.ui" line="23"/>
+        <source>Corridor</source>
+        <translation>Corridor</translation>
+    </message>
+    <message>
+        <location filename="../ui_files/corridor_dialog.ui" line="69"/>
+        <source>Distance max</source>
+        <translation>Distance max</translation>
+    </message>
 </context>
 <context>
     <name>py</name>
     <message>
-        <location filename="../processing/CalculateLocalMetric.py" line="165"/>
+        <location filename="../processing/CalculateLocalMetric.py" line="214"/>
         <source>Calculate Local Metric</source>
         <translation>Métrique locale</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="73"/>
+        <location filename="../processing/CreateProject.py" line="72"/>
         <source>Project name</source>
         <translation>Nom du projet</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="83"/>
+        <location filename="../processing/CreateProject.py" line="82"/>
         <source>Landscape raster</source>
         <translation>Carte du paysage</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="92"/>
+        <location filename="../processing/CreateProject.py" line="91"/>
         <source>Habitat patch codes (separated by commas ex: 1,4,3)</source>
         <translation>Codes d&apos;habitat (séparé par des virgules ex: 1,4,3)</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="101"/>
+        <location filename="../processing/CreateProject.py" line="100"/>
         <source>Project destination folder</source>
         <translation>Répertoire de création du projet</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="110"/>
+        <location filename="../processing/CreateProject.py" line="109"/>
         <source>Minimum size patches</source>
         <translation>Taille minimale des taches</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="185"/>
+        <location filename="../processing/CreateProject.py" line="184"/>
         <source>Create Project</source>
         <translation>Créer un projet</translation>
     </message>
     <message>
-        <location filename="../processing/CreateLinkset.py" line="73"/>
+        <location filename="../processing/CreateLinkset.py" line="71"/>
         <source>XML project file</source>
         <translation>Fichier XML du projet</translation>
     </message>
     <message>
-        <location filename="../processing/CreateGraph.py" line="84"/>
+        <location filename="../processing/CreateGraph.py" line="89"/>
         <source>Graph name</source>
         <translation>Nom du Graphe</translation>
     </message>
     <message>
-        <location filename="../processing/CalculateGlobalMetric.py" line="96"/>
+        <location filename="../processing/CalculateGlobalMetric.py" line="93"/>
         <source>Global metric</source>
         <translation>Métrique globale</translation>
     </message>
     <message>
-        <location filename="../processing/CalculateLocalMetric.py" line="107"/>
+        <location filename="../processing/CalculateLocalMetric.py" line="115"/>
         <source>Distance</source>
         <translation>Distance</translation>
     </message>
     <message>
-        <location filename="../processing/CalculateLocalMetric.py" line="119"/>
+        <location filename="../processing/CalculateLocalMetric.py" line="127"/>
         <source>Probability</source>
         <translation>Probabilité</translation>
     </message>
     <message>
-        <location filename="../processing/CalculateLocalMetric.py" line="96"/>
+        <location filename="../processing/CalculateLocalMetric.py" line="92"/>
         <source>Local metric</source>
         <translation>Métrique locale</translation>
     </message>
     <message>
-        <location filename="../processing/CreateLinkset.py" line="82"/>
+        <location filename="../processing/CreateLinkset.py" line="80"/>
         <source>Linkset name</source>
         <translation>Nom du jeu de liens</translation>
     </message>
     <message>
-        <location filename="../processing/CreateGraph.py" line="103"/>
+        <location filename="../processing/CreateGraph.py" line="111"/>
         <source>Threshold distance for pruning (0 = no pruning)</source>
         <translation>Seuil de distance pour l&apos;élagage (0 = pas d&apos;élagage)</translation>
     </message>
     <message>
-        <location filename="../processing/CreateGraph.py" line="160"/>
+        <location filename="../processing/CreateGraph.py" line="180"/>
         <source>Create Graph</source>
         <translation>Créer un Graphe</translation>
     </message>
     <message>
-        <location filename="../processing/CreateLinkset.py" line="92"/>
+        <location filename="../processing/CreateLinkset.py" line="90"/>
         <source>Distance type</source>
         <translation>Type de distance</translation>
     </message>
     <message>
-        <location filename="../processing/CreateLinkset.py" line="112"/>
+        <location filename="../processing/CreateLinkset.py" line="110"/>
         <source>External cost raster</source>
         <translation>Raster de coût externe</translation>
     </message>
     <message>
-        <location filename="../processing/CreateLinkset.py" line="172"/>
+        <location filename="../processing/CreateLinkset.py" line="179"/>
         <source>Create Linkset</source>
         <translation>Créer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../processing/CalculateGlobalMetric.py" line="129"/>
+        <location filename="../processing/CalculateGlobalMetric.py" line="138"/>
         <source>Global Metric value</source>
         <translation>Valeur de la métrique globale</translation>
     </message>
     <message>
-        <location filename="../processing/CalculateGlobalMetric.py" line="184"/>
+        <location filename="../processing/CalculateGlobalMetric.py" line="197"/>
         <source>Calculate Global Metric</source>
         <translation>Métrique globale</translation>
     </message>
     <message>
-        <location filename="../GraphabProject.py" line="680"/>
+        <location filename="../GraphabProject.py" line="693"/>
         <source>Distance (in meter) :</source>
         <translation>Distance (en mètre) :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="207"/>
+        <location filename="../GraphabPlugin.py" line="217"/>
         <source>Load a project</source>
         <translation>Charger un projet</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="227"/>
+        <location filename="../GraphabPlugin.py" line="237"/>
         <source>Remove Linkset</source>
         <translation>Supprimer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="239"/>
+        <location filename="../GraphabPlugin.py" line="249"/>
         <source>Remove Graph</source>
         <translation>Supprimer un graphe</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="308"/>
+        <location filename="../GraphabPlugin.py" line="322"/>
         <source>Remove linkset</source>
         <translation>Supprimer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="296"/>
+        <location filename="../GraphabPlugin.py" line="310"/>
         <source>Select the linkset to remove :</source>
         <translation>Sélectionner le jeu de liens à supprimer :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="330"/>
+        <location filename="../GraphabPlugin.py" line="344"/>
         <source>Remove graph</source>
         <translation>Supprimer un graphe</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="318"/>
+        <location filename="../GraphabPlugin.py" line="332"/>
         <source>Select the graph to remove :</source>
         <translation>sélectionner le graphe à supprimer :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="259"/>
+        <location filename="../GraphabPlugin.py" line="273"/>
         <source>Display metric</source>
         <translation>Afficher une métrique</translation>
     </message>
     <message>
-        <location filename="../processing/CreateLinkset.py" line="102"/>
+        <location filename="../processing/CreateLinkset.py" line="100"/>
         <source>Costs definition from landscape codes (ex: 1,2=1 3,4,5=10 6,7=100)</source>
         <translation>Définition des coûts à partir de la carte de paysage (ex: 1,2=1 3,4,5=10 6,7=100)</translation>
+    </message>
+    <message>
+        <location filename="../GraphabPlugin.py" line="110"/>
+        <source>Meter</source>
+        <translation>Mètre</translation>
+    </message>
+    <message>
+        <location filename="../GraphabPlugin.py" line="110"/>
+        <source>Cost</source>
+        <translation>Coût</translation>
+    </message>
+    <message>
+        <location filename="../GraphabPlugin.py" line="255"/>
+        <source>Calculate Corridors</source>
+        <translation>Corridors</translation>
+    </message>
+    <message>
+        <location filename="../processing/CreateGraph.py" line="98"/>
+        <source>Distance unit</source>
+        <translation>Unité de distance</translation>
+    </message>
+    <message>
+        <location filename="../processing/CalculateCorridor.py" line="98"/>
+        <source>Maximum distance</source>
+        <translation>Distance maximum</translation>
+    </message>
+    <message>
+        <location filename="../processing/CalculateCorridor.py" line="167"/>
+        <source>Create corridors</source>
+        <translation>Corridors</translation>
     </message>
 </context>
 </TS>

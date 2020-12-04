@@ -46,10 +46,8 @@ class CreateLinkset(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, typeCommand, Graphab):
-        super().__init__(typeCommand, Graphab)
-        self.typeCommand = typeCommand
-        self.Graphab = Graphab
+    def __init__(self, Graphab):
+        super().__init__(Graphab)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -126,7 +124,7 @@ class CreateLinkset(GraphabAlgoProcessing):
         
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
-        linksetName = self.parameterAsString(parameters, self.NAME, context)
+        self.linksetName = self.parameterAsString(parameters, self.NAME, context)
         typeLinkset = self.parameterAsString(parameters, self.TYPE, context)
         codeLinkset = self.parameterAsString(parameters, self.CODE, context)
         externalCost = self.parameterAsFile(parameters, self.EXTCOST, context)
@@ -136,12 +134,12 @@ class CreateLinkset(GraphabAlgoProcessing):
         else:
             typeLinkset = 'cost'
             
-        project = os.path.normcase(r''+project)
+        self.projectPath = os.path.normcase(r''+project)
             
-        commandToExec = ' --project "' + project + '" --linkset distance=' + typeLinkset
+        commandToExec = ' --project "' + self.projectPath + '" --linkset distance=' + typeLinkset
         
-        if linksetName:
-            commandToExec = commandToExec + ' name=' + linksetName
+        if self.linksetName:
+            commandToExec = commandToExec + ' name=' + self.linksetName
             
         if typeLinkset == 'cost' and codeLinkset:
             commandToExec = commandToExec + ' ' + codeLinkset
@@ -152,6 +150,15 @@ class CreateLinkset(GraphabAlgoProcessing):
         
         super().processAlgorithm(commandToExec, context, feedback)
         
+        return {}
+
+    def postProcessAlgorithm(self, context, feedback):
+        """After the execution of the processing, this function
+        add and show the new Linkset in the map. """
+        if not self.executionError:
+            # if the project is already loaded add the Linkset that has been created
+            self.Graphab.GraphabProject.addLinksetProject(self.linksetName, self.projectPath)
+
         return {}
 
     def name(self):
@@ -173,4 +180,4 @@ class CreateLinkset(GraphabAlgoProcessing):
 
 
     def createInstance(self):
-        return CreateLinkset(self.typeCommand, self.Graphab)
+        return CreateLinkset(self.Graphab)

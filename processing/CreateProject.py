@@ -49,9 +49,8 @@ class CreateProject(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, typeCommand):
-        super().__init__(typeCommand)
-        self.typeCommand = typeCommand
+    def __init__(self):
+        super().__init__()
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -186,4 +185,4 @@ class CreateProject(GraphabAlgoProcessing):
 
 
     def createInstance(self):
-        return CreateProject(self.typeCommand)
+        return CreateProject()

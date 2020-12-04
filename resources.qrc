@@ -10,5 +10,6 @@
         <file>icons/icon_project.png</file>
         <file>icons/icon_mlocal.png</file>
         <file>icons/icon_mglobal.png</file>
+        <file>icons/icon_corridor.png</file>
     </qresource>
 </RCC>

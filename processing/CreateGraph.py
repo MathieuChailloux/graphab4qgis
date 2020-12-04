@@ -33,7 +33,7 @@ __revision__ = '$Format:%H$'
 
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterNumber,
-                       QgsProcessingParameterFile)
+                       QgsProcessingParameterFile, QgsProcessingParameterEnum)
 
 # import subprocess
 import os
@@ -46,10 +46,8 @@ class CreateGraph(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, typeCommand, Graphab):
-        super().__init__(typeCommand, Graphab)
-        self.typeCommand = typeCommand
-        self.Graphab = Graphab
+    def __init__(self,Graphab):
+        super().__init__(Graphab)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -59,10 +57,8 @@ class CreateGraph(GraphabAlgoProcessing):
     NAMEGRAPH = 'NAMEGRAPH'
     NAMELINKSET = 'NAMELINKSET'
     DIST = 'DIST'
-    TYPE = 'TYPE'
-    INTRA = 'INTRA'
-    
-    TYPES = ['Graph seuillé', 'Graphe non seuillé', 'Arbre couvrant minimal']
+    DISTUNIT = 'DISTUNIT'
+
 
     def initAlgorithm(self, config):
         """
@@ -80,6 +76,15 @@ class CreateGraph(GraphabAlgoProcessing):
             )
         )
 
+        # Input for the Linkset name
+        self.addParameter(
+            QgsProcessingParameterString(
+                self.NAMELINKSET,
+                self.translate('py', 'Linkset name'),
+                optional=False
+            )
+        )
+
         # Input for the Graph name
         self.addParameter(
             QgsProcessingParameterString(
@@ -88,16 +93,19 @@ class CreateGraph(GraphabAlgoProcessing):
                 optional=True
             )
         )
-        
-        # Input for the Linkset name
+
+        # Unit of the distance
         self.addParameter(
-            QgsProcessingParameterString(
-                self.NAMELINKSET,
-                self.translate('py', 'Linkset name'),
-                optional=True
+            QgsProcessingParameterEnum(
+                self.DISTUNIT,
+                self.translate('py', 'Distance unit'),
+                self.Graphab.UNITS,
+                allowMultiple=False,
+                defaultValue=0,
+                optional=False
             )
         )
-        
+
         # Input for Graph distance max
         # If value equals 0 -> non-thresholded graph
         self.addParameter(
@@ -111,6 +119,7 @@ class CreateGraph(GraphabAlgoProcessing):
             )
         )
 
+
     def processAlgorithm(self, parameters, context, feedback):
         """
         Create a command line depending of parameters set by the user and send it to its parent 
@@ -119,28 +128,39 @@ class CreateGraph(GraphabAlgoProcessing):
 
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
-        graphName = self.parameterAsString(parameters, self.NAMEGRAPH, context)
+        self.graphName = self.parameterAsString(parameters, self.NAMEGRAPH, context)
         linksetName = self.parameterAsString(parameters, self.NAMELINKSET, context)
         distanceMax = self.parameterAsDouble(parameters, self.DIST, context)
+        distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
         
-        project = os.path.normcase(r''+project)
+        self.projectPath = os.path.normcase(r''+project)
         
-        commandToExec = ' --project "' + project + '"'
-        
-        if linksetName != '':
-            commandToExec = commandToExec + ' --uselinkset ' + linksetName
-        
-        if graphName != '':
-            commandToExec = commandToExec + ' --graph name=' + graphName
+        commandToExec = ' --project "' + self.projectPath + '"' + ' --uselinkset ' + linksetName + ' --graph '
+
+        if self.graphName != '':
+            commandToExec = commandToExec + ' name=' + self.graphName
         
         if distanceMax > 0:
-            commandToExec = commandToExec + ' threshold=' + str(distanceMax)
+            strDist = str(distanceMax)
+            if distUnit == 0:
+                strDist = '{' + strDist + '}'
+            commandToExec = commandToExec + ' threshold=' + strDist
         
         commandToExec = commandToExec + ' --topo'
         
         super().processAlgorithm(commandToExec, context, feedback)
         
         return {}
+
+    def postProcessAlgorithm(self, context, feedback):
+        """After the execution of the processing, this function
+        add and show the new Graph in the map. """
+        if not self.executionError:
+            # if the project is already loaded add the Graph that has been created
+            self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
+
+        return {}
+
 
     def name(self):
         """
@@ -160,4 +180,4 @@ class CreateGraph(GraphabAlgoProcessing):
         return self.translate('py', 'Create Graph')
 
     def createInstance(self):
-        return CreateGraph(self.typeCommand, self.Graphab)
+        return CreateGraph(self.Graphab)

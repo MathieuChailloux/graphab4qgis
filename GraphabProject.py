@@ -500,8 +500,8 @@ class GraphabProject:
     #--------------------------------------------------------------------------
     
     def indexOfProject(self, projectPath):
-        """Function that return the name of the project represented by the given path if the
-        project is already loaded, else return None"""
+        """Function that return the index of the project represented by the given path if the
+        project is already loaded, else return -1"""
         
         #update loaded project before
         self.updateLoadedProject()
@@ -509,7 +509,30 @@ class GraphabProject:
             return self.Graphab.tabFileNameProject.index(projectPath)
         except ValueError:
             return -1
-        
+
+    # --------------------------------------------------------------------------
+
+    def getProjectGroup(self, projectPath):
+        """Function that return the index of the project represented by the given path if the
+        project is already loaded, else return -1"""
+        # find if the project is already loaded
+        indexProject = self.indexOfProject(projectPath)
+
+        # if the project is loaded, add the new Graph
+        if indexProject >= 0:
+            # replace the previous stocked project by the new one
+            result = self.upgradeLoadedProject(indexProject)
+            if result == -1:
+                return None
+
+            # get theproject name
+            nameProject = self.Graphab.tabProject[indexProject].name
+
+            # Try to find the Project group
+            return QgsProject.instance().layerTreeRoot().findGroup(nameProject)
+        else:
+            return None
+
     #--------------------------------------------------------------------------
     
     def deleteJoins(self, indexProject, csvGroup):
@@ -551,7 +574,7 @@ class GraphabProject:
             # replace the previous stocked project by the new one
             result = self.upgradeLoadedProject(indexProject)
             if result == -1:
-                return None
+                return
             
             # get theproject name
             nameProject = self.Graphab.tabProject[indexProject].name
@@ -585,10 +608,7 @@ class GraphabProject:
                         
                     else:
                         self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph, indexProject = indexProject)
-            
-            return nameProject
-        
-        return None
+
     
     #--------------------------------------------------------------------------
     
@@ -598,37 +618,30 @@ class GraphabProject:
         # find if the project is already loaded
         indexProject = self.indexOfProject(projectPath)
         if indexProject == -1:
-            isLoaded = False
-        else:
-            isLoaded = True
-            
-        # if the project is loaded, add the new Linkset
-        if isLoaded:
-            # replace the previous stocked project by the new one
-            result = self.upgradeLoadedProject(indexProject)
-            if result == -1:
-                return None
-            
-            # get theproject name
-            nameProject = self.Graphab.tabProject[indexProject].name
-            
-            # Get QGIS layer window
-            root = QgsProject.instance().layerTreeRoot()
-        
-            # Try to find the Project group
-            projectGroup = root.findGroup(nameProject)
-            
-            # get 'Linksets' group
-            linksetsGroup = projectGroup.children()[1]
-            csvGroup = projectGroup.findGroup("Tabular data")
-            
-            # get the project with the new linkset
-            project = self.Graphab.tabProject[indexProject]
+            return
 
-            # try to find the new linkset with its name and load it
-            for linkset in project.costLinks:
-                if linkset.name == linksetName:
-                    self.setLinkset(linksetName, linkset, linksetsGroup, csvGroup, visible=True)
+        # replace the previous stocked project by the new one
+        result = self.upgradeLoadedProject(indexProject)
+        if result == -1:
+            return
+
+        # get theproject name
+        nameProject = self.Graphab.tabProject[indexProject].name
+
+        # Try to find the Project group
+        projectGroup = QgsProject.instance().layerTreeRoot().findGroup(nameProject)
+
+        # get 'Linksets' group
+        linksetsGroup = projectGroup.children()[1]
+        csvGroup = projectGroup.findGroup("Tabular data")
+
+        # get the project with the new linkset
+        project = self.Graphab.tabProject[indexProject]
+
+        # try to find the new linkset with its name and load it
+        for linkset in project.costLinks:
+            if linkset.name == linksetName:
+                self.setLinkset(linksetName, linkset, linksetsGroup, csvGroup, visible=True)
     
     #--------------------------------------------------------------------------
     

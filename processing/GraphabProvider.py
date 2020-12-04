@@ -13,6 +13,8 @@
 from PyQt5.QtGui import QIcon
 from qgis.core import QgsProcessingProvider
 from processing.core.ProcessingConfig import Setting, ProcessingConfig
+
+from .CalculateCorridor import CalculateCorridor
 from .CreateLinkset import CreateLinkset
 from .CreateGraph import CreateGraph
 from .CreateProject import CreateProject
@@ -85,5 +87,7 @@ class GraphabProvider(QgsProcessingProvider):
         even if the list does not change, since the self.algs list is
         cleared before calling this method.
         """
-        for alg in [CreateProject('project'), CreateLinkset('linkset', self.Graphab), CreateGraph('graph', self.Graphab), CalculateGlobalMetric('gmetric', self.Graphab), CalculateLocalMetric('lmetric', self.Graphab)]:
+        for alg in [CreateProject(), CreateLinkset(self.Graphab), CreateGraph(self.Graphab),
+                    CalculateGlobalMetric(self.Graphab), CalculateLocalMetric(self.Graphab),
+                    CalculateCorridor(self.Graphab)]:
             self.addAlgorithm(alg)

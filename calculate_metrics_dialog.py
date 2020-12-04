@@ -48,14 +48,13 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.metricsNames = metricsNames
         self.typeMetrics = typeMetrics
-        self.pParameters = ['0.5', '0.05']
         
         self.Graphab = Graphab
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
         self.convPushButton.clicked.connect(self.convert)
         self.metricComboBox.addItems(self.metricsNames)
         self.metricComboBox.currentIndexChanged.connect(self.updateDPParameters)
-        self.pComboBox.addItems(self.pParameters)
+        self.pComboBox.addItems(Graphab.PROBA_DIST)
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -120,8 +119,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         metricsName = self.metricsNames[selectedMetricsNameIndex]
         
         #get value of d parameters
-        dValue = self.doubleSpinBox.text()
-        dValue = float(dValue.replace(',','.'))
+        dValue = self.doubleSpinBox.value()
         
         #get selected value for p parameter
         selectedpValueIndex = self.pComboBox.currentIndex()

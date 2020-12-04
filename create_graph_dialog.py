@@ -45,8 +45,8 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
-        self.convPushButton.clicked.connect(self.convert)
         self.pruningCheckBox.clicked.connect(self.showDist)
+        self.unitComboBox.addItems(Graphab.UNITS)
 
         self.Graphab = Graphab
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
@@ -96,15 +96,7 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def showDist(self):
         self.doubleSpinBox.setEnabled(self.pruningCheckBox.isChecked())
-        self.convPushButton.setEnabled(self.pruningCheckBox.isChecked())
-
-    #--------------------------------------------------------------------------
-
-    def convert(self):
-        """Convert distance from meter to cost"""
-        dist = self.Graphab.GraphabProject.convertDistance(self.projectComboBox.currentIndex(), self.linksetComboBox.currentText())
-        if dist:
-            self.doubleSpinBox.setValue(dist)
+        self.unitComboBox.setEnabled(self.pruningCheckBox.isChecked())
 
     #--------------------------------------------------------------------------
 
@@ -117,6 +109,7 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # get the graph name
         graphName = self.graphLineEdit.text()
+        distUnit = self.unitComboBox.currentIndex()
 
         threshold = 0
         # get the threshold value
@@ -127,7 +120,8 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         params = {'INPUT' : pathProject,
                   'NAMEGRAPH' : graphName,
                   'NAMELINKSET' : linksetName,
-                  'DIST' : threshold}
+                  'DIST' : threshold,
+                  'DISTUNIT' : distUnit}
         
         # call the process to create a graph with all the parameters
         self.windowProcess = processing.createAlgorithmDialog("graphab:create_graph", params)
