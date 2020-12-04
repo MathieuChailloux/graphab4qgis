@@ -31,6 +31,7 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
+import sys
 from builtins import Exception
 
 from PyQt5.QtCore import QCoreApplication
@@ -98,13 +99,13 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     stdin=subprocess.DEVNULL,
                     stderr=subprocess.STDOUT,
                     universal_newlines=True,
-                    encoding='850',
+                    encoding=sys.getdefaultencoding(),
                 ) as proc:
                     for line in proc.stdout:
                         feedback.pushConsoleInfo(line)
                         self.loglines.append(line)
                     if proc.wait() > 0:
-                        # raise an exeption
+                        # raise an exception
                         self.executionError = True
                         raise IOError("Error during Graphab execution!\n" + ''.join(self.loglines))
                         feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
@@ -136,4 +137,69 @@ def getJavaCommand():
     if java_path != None:
         return os.path.join(java_path, 'bin', 'java')
     else:
+        if sys.platform == 'win32':
+            cmd = getJavaWin('java.exe')
+            if cmd:
+                return cmd
         return 'java'
+
+def getJavaWin(program):
+    import os
+    def is_exe(fpath):
+        return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
+
+    for path in getJavaHomesWin():
+        path = path.strip('"')
+        exe_file = os.path.join(path, 'bin', program)
+        if is_exe(exe_file):
+            return exe_file
+
+    for path in getenv_system("PATH").split(os.pathsep):
+        path = path.strip('"')
+        exe_file = os.path.join(path, program)
+        if is_exe(exe_file):
+            return exe_file
+    return None
+
+# This function gets a system variable
+# it was necessary to use this instead of os.environ["PATH"] because QGIS overwrites the path variable
+# the win32 libraries appear not to be part of the standard python install, but they are included in the
+# python version that comes with QGIS
+def getenv_system(varname, default=''):
+    import os
+    import win32api
+    import win32con
+    v = default
+    try:
+        rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment')
+        try:
+            v = str(win32api.RegQueryValueEx(rkey, varname)[0])
+            v = win32api.ExpandEnvironmentStrings(v)
+        except:
+            pass
+    finally:
+        win32api.RegCloseKey(rkey)
+    return v
+
+def getJavaHomesWin():
+    import os
+    import win32api
+    import win32con
+
+    javahomes = []
+    try:
+        rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SOFTWARE\\JavaSoft\\Java Runtime Environment')
+        versions = win32api.RegEnumKeyEx(rkey)
+        for version in versions:
+            try:
+                vkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
+                                           'SOFTWARE\\JavaSoft\\Java Runtime Environment\\' + version[0])
+                javahomes.append(str(win32api.RegQueryValueEx(vkey, 'JavaHome')[0]))
+                win32api.RegCloseKey(vkey)
+            except:
+                pass
+        win32api.RegCloseKey(rkey)
+    except:
+        pass
+
+    return javahomes
