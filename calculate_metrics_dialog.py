@@ -51,9 +51,9 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         
         self.Graphab = Graphab
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
-        self.convPushButton.clicked.connect(self.convert)
         self.metricComboBox.addItems(self.metricsNames)
         self.metricComboBox.currentIndexChanged.connect(self.updateDPParameters)
+        self.unitComboBox.addItems(Graphab.UNITS)
         self.pComboBox.addItems(Graphab.PROBA_DIST)
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
@@ -95,17 +95,6 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         self.graphComboBox.clear()
         self.graphComboBox.addItems([graph.name for graph in project.graphs])
 
-    # --------------------------------------------------------------------------
-
-    def convert(self):
-        """Convert distance from meter to cost"""
-        project = self.Graphab.tabProject[self.projectComboBox.currentIndex()]
-        linksetName = project.graphs[self.graphComboBox.currentIndex()].costLink.name
-        dist = self.Graphab.GraphabProject.convertDistance(self.projectComboBox.currentIndex(),
-                                                           linksetName)
-        if dist:
-            self.doubleSpinBox.setValue(dist)
-
     #--------------------------------------------------------------------------
     
     def calcMetric(self):
@@ -122,7 +111,8 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         
         #get value of d parameters
         dValue = self.doubleSpinBox.value()
-        
+        distUnit = self.unitComboBox.currentIndex()
+
         #get selected value for p parameter
         selectedpValueIndex = self.pComboBox.currentIndex()
         
@@ -131,6 +121,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
                   'GRAPHNAME' : graphName,
                   'METRICSNAME' : metricsName,
                   'DPARAMETER' : dValue,
+                  'DISTUNIT' : distUnit,
                   'PPARAMETER' : selectedpValueIndex}
         
         # call the process to create a graph with all the parameters
@@ -154,6 +145,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
             self.doubleSpinBox.hide()
             self.label_5.hide()
             self.pComboBox.hide()
+            self.unitComboBox.hide()
             self.adjustSize()
         else:
             # show parameter if IIC metric is not selected
@@ -161,3 +153,4 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
             self.doubleSpinBox.show()
             self.label_5.show()
             self.pComboBox.show()
+            self.unitComboBox.show()
