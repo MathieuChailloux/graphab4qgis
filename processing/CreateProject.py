@@ -49,8 +49,8 @@ class CreateProject(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self):
-        super().__init__()
+    def __init__(self, Graphab):
+        super().__init__(Graphab)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -109,7 +109,7 @@ class CreateProject(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.SIZEPATCHES,
-                self.translate('py', 'Minimum size patches'),
+                self.translate('py', 'Minimum size patches (hectare)'),
                 type=QgsProcessingParameterNumber.Double,
                 minValue=0.0,
                 defaultValue=0.0,
@@ -125,19 +125,20 @@ class CreateProject(GraphabAlgoProcessing):
         """
 
         # Get all parameter set
-        project = self.parameterDefinition('INPUT').valueAsPythonString(parameters['INPUT'], context)
+        raster = self.parameterDefinition('INPUT').valueAsPythonString(parameters['INPUT'], context)
         projectName = self.parameterAsString(parameters, self.NAMEPROJECT, context)
         landCodes = self.parameterAsString(parameters, self.LANDCODE, context)
         dirPath = self.parameterAsFile(parameters, self.DIRPATH, context)
         sizePatches = self.parameterAsDouble(parameters, self.SIZEPATCHES, context)
         
-        project = project[:-1]
-        project = project[1:]
+        raster = raster[:-1]
+        raster = raster[1:]
         
-        pathProject = os.path.normcase(r''+project)
+        pathRaster = os.path.normcase(r''+raster)
         dirPath = os.path.normcase(r''+dirPath)
-        
-        filename, file_extension = os.path.splitext(pathProject)
+        self.projectFile = os.path.join(dirPath, projectName, projectName + ".xml")
+
+        filename, file_extension = os.path.splitext(pathRaster)
         
         _output = None
         if file_extension != '.tif':
@@ -147,15 +148,15 @@ class CreateProject(GraphabAlgoProcessing):
             _output.close()
             
             # export the raster file in a tif file
-            ds = gdal.Open(pathProject)
+            ds = gdal.Open(pathRaster)
             ds = gdal.Translate(_output.name, ds)
             ds = None
                 
             # get the new path for the temp file
-            pathProject = os.path.normcase(_output.name)
+            pathRaster = os.path.normcase(_output.name)
         
         #create the command that will be execute
-        commandToExec = ' --create '+projectName+' "'+pathProject+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
+        commandToExec = ' --create '+projectName+' "'+pathRaster+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
         
         #execute the command
         super().processAlgorithm(commandToExec, context, feedback)
@@ -164,6 +165,15 @@ class CreateProject(GraphabAlgoProcessing):
             # remove temporary file
             os.remove(_output.name)
         
+        return {}
+
+    def postProcessAlgorithm(self, context, feedback):
+        """After the execution of the processing, this function
+        add and show the new Graph in the map. """
+        if not self.executionError:
+            # if the project is already loaded add the Graph that has been created
+            self.Graphab.GraphabProject.loadProject(self.projectFile)
+
         return {}
 
     def name(self):
@@ -185,4 +195,4 @@ class CreateProject(GraphabAlgoProcessing):
 
 
     def createInstance(self):
-        return CreateProject()
+        return CreateProject(self.Graphab)

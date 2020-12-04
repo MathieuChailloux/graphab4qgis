@@ -56,6 +56,10 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
     
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
+        if not self.Graphab.java:
+            self.Graphab.showJavaNotFound()
+            return
+
         # upgrade the list of loaded project
         self.Graphab.GraphabProject.updateLoadedProject()
         if len(self.Graphab.tabProject) == 0:

@@ -89,12 +89,6 @@ class GraphabPlugin:
             self.translator.load(locale_path)
             QCoreApplication.installTranslator(self.translator)
 
-        # Declare instance attributes
-        self.actions = []
-        self.menu = u'&Graphab'
-
-        self.toolbar = self.iface.addToolBar(u'GraphabToolBar')
-        self.toolbar.setObjectName(u'Graphab')
         
         # all available styles for Graph circles
         self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
@@ -126,8 +120,8 @@ class GraphabPlugin:
 
         if subprocess.call(getJavaCommand() + " -version", shell=True) != 0:
             self.java = False
-            QMessageBox.warning(self.iface.mainWindow(), "Graphab plugin", "Java executable not found, you can only display Graphab project. "
-                                                                           "Please install Java from https://adoptopenjdk.net to access all features of the plugin")
+        else:
+            self.initProcessing()
 
 
     #--------------------------------------------------------------------------
@@ -192,10 +186,10 @@ class GraphabPlugin:
         action.triggered.connect(callback)
         action.setEnabled(enabled_flag)
 
-        if status_tip is not None:
+        if status_tip:
             action.setStatusTip(status_tip)
 
-        if whats_this is not None:
+        if whats_this:
             action.setWhatsThis(whats_this)
 
         if add_to_toolbar:
@@ -222,7 +216,12 @@ class GraphabPlugin:
 
     def initGui(self):
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
-        
+        self.menu = u'&Graphab'
+
+        self.toolbar = self.iface.addToolBar(u'GraphabToolBar')
+        self.toolbar.setObjectName(u'Graphab')
+        self.actions = []
+
         # Load Graphab project button
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_open_project.png',
@@ -230,56 +229,56 @@ class GraphabPlugin:
             callback=self.GraphabProject.select_project_file,
             parent=self.iface.mainWindow())
 
-        if self.java:
-            # Create Graphab Project button
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_project.png',
-                text=self.translate('py', u'Create Project'),
-                callback=self.createNewProject,
-                parent=self.iface.mainWindow())
 
-            # Create Linkset button
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_linkset.png',
-                text=self.translate('py', u'Create Linkset'),
-                callback=self.CreateLinksetDialog.showDialog,
-                parent=self.iface.mainWindow())
-            # Remove Linkset button
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_linkset_rem.png',
-                text=self.translate('py', u'Remove Linkset'),
-                callback=self.removeLinkset,
-                parent=self.iface.mainWindow())
-            # Create Graph button
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_graph.png',
-                text=self.translate('py', u'Create Graph'),
-                callback=self.CreateGraphDialog.showDialog,
-                parent=self.iface.mainWindow())
-            # Remove Graph button
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_graph_rem.png',
-                text=self.translate('py', u'Remove Graph'),
-                callback=self.removeGraph,
-                parent=self.iface.mainWindow())
-            # Calculate corridors
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_corridor.png',
-                text=self.translate('py', u'Calculate Corridors'),
-                callback=self.CorridorDialog.showDialog,
-                parent=self.iface.mainWindow())
-            # Calculate Local Metrics
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_mlocal.png',
-                text=self.translate('py', u'Calculate Local Metric'),
-                callback=self.CalculateMetricDialogLocal.showDialog,
-                parent=self.iface.mainWindow())
-            # Calculate Global Metrics
-            self.add_action(
-                ':/plugins/graphab-for-qgis/icons/icon_mglobal.png',
-                text=self.translate('py', u'Calculate Global Metric'),
-                callback=self.CalculateMetricDialogGlobal.showDialog,
-                parent=self.iface.mainWindow())
+        # Create Graphab Project button
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_project.png',
+            text=self.translate('py', u'Create Project'),
+            callback=self.createNewProject,
+            parent=self.iface.mainWindow())
+
+        # Create Linkset button
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_linkset.png',
+            text=self.translate('py', u'Create Linkset'),
+            callback=self.CreateLinksetDialog.showDialog,
+            parent=self.iface.mainWindow())
+        # Remove Linkset button
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_linkset_rem.png',
+            text=self.translate('py', u'Remove Linkset'),
+            callback=self.removeLinkset,
+            parent=self.iface.mainWindow())
+        # Create Graph button
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_graph.png',
+            text=self.translate('py', u'Create Graph'),
+            callback=self.CreateGraphDialog.showDialog,
+            parent=self.iface.mainWindow())
+        # Remove Graph button
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_graph_rem.png',
+            text=self.translate('py', u'Remove Graph'),
+            callback=self.removeGraph,
+            parent=self.iface.mainWindow())
+        # Calculate corridors
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_corridor.png',
+            text=self.translate('py', u'Calculate Corridors'),
+            callback=self.CorridorDialog.showDialog,
+            parent=self.iface.mainWindow())
+        # Calculate Local Metrics
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_mlocal.png',
+            text=self.translate('py', u'Calculate Local Metric'),
+            callback=self.CalculateMetricDialogLocal.showDialog,
+            parent=self.iface.mainWindow())
+        # Calculate Global Metrics
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_mglobal.png',
+            text=self.translate('py', u'Calculate Global Metric'),
+            callback=self.CalculateMetricDialogGlobal.showDialog,
+            parent=self.iface.mainWindow())
 
         # Change symbology button
         self.add_action(
@@ -287,35 +286,29 @@ class GraphabPlugin:
             text=self.translate('py', u'Display metric'),
             callback=self.GraphSymbologyDialog.showDialog,
             parent=self.iface.mainWindow())
-            
-        # Create processing and add them
-        if self.java:
-            self.initProcessing()
 
-    #--------------------------------------------------------------------------
+    # --------------------------------------------------------------------------
 
-    def unload(self):
-        """Removes the plugin menu item and icon from QGIS GUI."""
-
-        if self.graphabProvider:
-            QgsApplication.processingRegistry().removeProvider(self.graphabProvider)
-
-        for action in self.actions:
-            self.iface.removePluginMenu(
-                self.menu,
-                action)
-            self.iface.removeToolBarIcon(action)
-        # remove the toolbar
-        del self.toolbar
+    def showJavaNotFound(self):
+        QMessageBox.warning(self.iface.mainWindow(), "Graphab plugin",
+                            "Java executable not found, you can only display Graphab project. "
+                            "Please install Java from https://adoptopenjdk.net to access all features of the plugin")
 
     # --------------------------------------------------------------------------
 
     def createNewProject(self):
+        if not self.java:
+            self.showJavaNotFound()
+            return
         processing.execAlgorithmDialog("graphab:create_project")
 
     # --------------------------------------------------------------------------
 
     def removeLinkset(self):
+        if not self.java:
+            self.showJavaNotFound()
+            return
+
         linksetNames = []
         for prj in self.tabProject:
             for linkset in prj.costLinks:
@@ -338,6 +331,10 @@ class GraphabPlugin:
     # --------------------------------------------------------------------------
 
     def removeGraph(self):
+        if not self.java:
+            self.showJavaNotFound()
+            return
+
         graphNames = []
         for prj in self.tabProject:
             for graph in prj.graphs:
@@ -357,6 +354,21 @@ class GraphabPlugin:
             else:
                 QMessageBox.warning(self.iface.mainWindow(), self.translate('py', "Remove graph"), "Impossible to remove graph " + graph)
 
+    # --------------------------------------------------------------------------
+
+    def unload(self):
+        """Removes the plugin menu item and icon from QGIS GUI."""
+
+        if self.graphabProvider:
+            QgsApplication.processingRegistry().removeProvider(self.graphabProvider)
+
+        for action in self.actions:
+            self.iface.removePluginMenu(
+                self.menu,
+                action)
+            self.iface.removeToolBarIcon(action)
+        # remove the toolbar
+        del self.toolbar
 
     # --------------------------------------------------------------------------
 

@@ -9,7 +9,7 @@
         <translation>Calcul de métriques</translation>
     </message>
     <message>
-        <location filename="../ui_files/create_graph_dialog.ui" line="32"/>
+        <location filename="../ui_files/calculate_metrics_dialog.ui" line="46"/>
         <source>Convert distance</source>
         <translation>Conversion distance</translation>
     </message>
@@ -44,17 +44,17 @@
         <translation>Créer un Graphe</translation>
     </message>
     <message>
-        <location filename="../ui_files/create_graph_dialog.ui" line="42"/>
+        <location filename="../ui_files/create_graph_dialog.ui" line="49"/>
         <source>Graph name</source>
         <translation>Nom du Graphe</translation>
     </message>
     <message>
-        <location filename="../ui_files/create_graph_dialog.ui" line="89"/>
+        <location filename="../ui_files/create_graph_dialog.ui" line="29"/>
         <source>Pruning</source>
         <translation>Élagage</translation>
     </message>
     <message>
-        <location filename="../ui_files/create_graph_dialog.ui" line="59"/>
+        <location filename="../ui_files/create_graph_dialog.ui" line="56"/>
         <source>Linkset</source>
         <translation>Jeu de liens</translation>
     </message>
@@ -167,12 +167,7 @@
         <translation>Répertoire de création du projet</translation>
     </message>
     <message>
-        <location filename="../processing/CreateProject.py" line="109"/>
-        <source>Minimum size patches</source>
-        <translation>Taille minimale des taches</translation>
-    </message>
-    <message>
-        <location filename="../processing/CreateProject.py" line="184"/>
+        <location filename="../processing/CreateProject.py" line="194"/>
         <source>Create Project</source>
         <translation>Créer un projet</translation>
     </message>
@@ -247,47 +242,47 @@
         <translation>Métrique globale</translation>
     </message>
     <message>
-        <location filename="../GraphabProject.py" line="693"/>
+        <location filename="../GraphabProject.py" line="695"/>
         <source>Distance (in meter) :</source>
         <translation>Distance (en mètre) :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="217"/>
+        <location filename="../GraphabPlugin.py" line="227"/>
         <source>Load a project</source>
         <translation>Charger un projet</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="237"/>
+        <location filename="../GraphabPlugin.py" line="248"/>
         <source>Remove Linkset</source>
         <translation>Supprimer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="249"/>
+        <location filename="../GraphabPlugin.py" line="260"/>
         <source>Remove Graph</source>
         <translation>Supprimer un graphe</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="322"/>
+        <location filename="../GraphabPlugin.py" line="336"/>
         <source>Remove linkset</source>
         <translation>Supprimer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="310"/>
+        <location filename="../GraphabPlugin.py" line="324"/>
         <source>Select the linkset to remove :</source>
         <translation>Sélectionner le jeu de liens à supprimer :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="344"/>
+        <location filename="../GraphabPlugin.py" line="358"/>
         <source>Remove graph</source>
         <translation>Supprimer un graphe</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="332"/>
+        <location filename="../GraphabPlugin.py" line="346"/>
         <source>Select the graph to remove :</source>
         <translation>sélectionner le graphe à supprimer :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="273"/>
+        <location filename="../GraphabPlugin.py" line="285"/>
         <source>Display metric</source>
         <translation>Afficher une métrique</translation>
     </message>
@@ -297,17 +292,17 @@
         <translation>Définition des coûts à partir de la carte de paysage (ex: 1,2=1 3,4,5=10 6,7=100)</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="110"/>
+        <location filename="../GraphabPlugin.py" line="115"/>
         <source>Meter</source>
         <translation>Mètre</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="110"/>
+        <location filename="../GraphabPlugin.py" line="115"/>
         <source>Cost</source>
         <translation>Coût</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="255"/>
+        <location filename="../GraphabPlugin.py" line="266"/>
         <source>Calculate Corridors</source>
         <translation>Corridors</translation>
     </message>
@@ -325,6 +320,11 @@
         <location filename="../processing/CalculateCorridor.py" line="167"/>
         <source>Create corridors</source>
         <translation>Corridors</translation>
+    </message>
+    <message>
+        <location filename="../processing/CreateProject.py" line="109"/>
+        <source>Minimum size patches (hectare)</source>
+        <translation>Taille minimale des taches (hectare)</translation>
     </message>
 </context>
 </TS>

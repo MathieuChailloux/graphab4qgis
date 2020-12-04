@@ -87,7 +87,7 @@ class GraphabProvider(QgsProcessingProvider):
         even if the list does not change, since the self.algs list is
         cleared before calling this method.
         """
-        for alg in [CreateProject(), CreateLinkset(self.Graphab), CreateGraph(self.Graphab),
+        for alg in [CreateProject(self.Graphab), CreateLinkset(self.Graphab), CreateGraph(self.Graphab),
                     CalculateGlobalMetric(self.Graphab), CalculateLocalMetric(self.Graphab),
                     CalculateCorridor(self.Graphab)]:
             self.addAlgorithm(alg)

@@ -62,20 +62,22 @@ class GraphabProject:
         self.tabPatches = []
 
     def select_project_file(self):
-        """It's the main function of the plugin. It make some verifications, get the XML file
-        of a Graphab project, transform it in Python object and load all required files like : 
-        patches, linkset..."""
-        
-        # update the list of loaded projects
-        self.updateLoadedProject()
-
-        # open a window to select a project xlm of Graphab and show the path in the lineEdit widget
+        # open a window to select a project xlm of Graphab a
         filename, _filter = QFileDialog.getOpenFileName(None, "Select Graphab project","", '*.xml')
         
         # when you close the window but you haven't select a file
         if filename is None or filename == '':
             return
-            
+
+        self.loadProject(filename)
+
+    def loadProject(self, filename):
+        """It make some verifications, get the XML file
+            of a Graphab project, transform it in Python object and load all required files like :
+            patches, linkset..."""
+        # update the list of loaded projects
+        self.updateLoadedProject()
+
         # if the file is already load the plugin stop
         if os.path.normcase(filename) in self.Graphab.tabFileNameProject:
             return
