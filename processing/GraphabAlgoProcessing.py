@@ -100,29 +100,33 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     stdin=subprocess.DEVNULL,
                     stderr=subprocess.STDOUT
                 ) as proc:
-                    reader = io.TextIOWrapper(proc.stdout, errors='ignore', encoding='utf8')
+            reader = io.TextIOWrapper(proc.stdout, errors='ignore', encoding='utf8')
+            p = 0
+            line = reader.readline()
+            while line != '':
+                self.loglines.append(line)
+                if line.endswith(": 0,0%\n") or line.endswith(": 0.0%\n"):
+                    feedback.pushConsoleInfo(line[0:-7])
                     p = 0
-                    line = reader.readline()
-                    while line != '':
-                        self.loglines.append(line)
-                        if line.endswith(": 0,0%\n") or line.endswith(": 0.0%\n"):
-                            feedback.pushConsoleInfo(line[-6])
-                            p = 0
-                        elif line.endswith("%\n"):
-                            p += 0.1
-                            feedback.setProgress(p)
-                        else:
-                            feedback.pushConsoleInfo(line)
-                        line = reader.readline()
+                elif line.endswith("%\n"):
+                    p += 0.1
+                    feedback.setProgress(p)
+                else:
+                    feedback.pushConsoleInfo(line[0:-1])
+                #if feedback.isCanceled():
+                #    feedback.pushConsoleInfo("Try to cancel Graphab...")
+                #    proc.kill()
 
-                    if proc.wait() > 0:
-                        # raise an exception
-                        self.executionError = True
-                        raise IOError("Error during Graphab execution!\n" + ''.join(self.loglines))
-                        feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
-                    else:
-                        self.executionError = False
-                        feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
+                line = reader.readline()
+
+            if proc.wait() > 0:
+                # raise an exception
+                self.executionError = True
+                raise IOError("Error during Graphab execution!\n" + ''.join(self.loglines))
+                feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
+            else:
+                self.executionError = False
+                feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
 
 
         QgsMessageLog.logMessage(''.join(self.loglines), 'Processing', Qgis.Info)

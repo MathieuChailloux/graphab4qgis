@@ -141,10 +141,9 @@ class CreateProject(GraphabAlgoProcessing):
         landCodes = self.parameterAsString(parameters, self.LANDCODE, context)
         dirPath = self.parameterAsFile(parameters, self.DIRPATH, context)
         sizePatches = self.parameterAsDouble(parameters, self.SIZEPATCHES, context)
-        nodata = self.parameterAsDouble(parameters, self.NODATA, context)
+        nodata = self.parameterAsString(parameters, self.NODATA, context)
         
-        raster = raster[:-1]
-        raster = raster[1:]
+        raster = raster[1:-1]
         
         pathRaster = os.path.normcase(r''+raster)
         dirPath = os.path.normcase(r''+dirPath)
@@ -161,8 +160,7 @@ class CreateProject(GraphabAlgoProcessing):
             
             # export the raster file in a tif file
             ds = gdal.Open(pathRaster)
-            ds = gdal.Translate(_output.name, ds)
-            ds = None
+            gdal.Translate(_output.name, ds)
                 
             # get the new path for the temp file
             pathRaster = os.path.normcase(_output.name)
@@ -170,13 +168,13 @@ class CreateProject(GraphabAlgoProcessing):
         #create the command that will be execute
         commandToExec = ' --create '+projectName+' "'+pathRaster+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
 
-        if nodata:
-            commandToExec += ' nodata=' + str(nodata)
+        if nodata != '':
+            commandToExec += ' nodata=' + nodata
 
         #execute the command
         super().processAlgorithm(commandToExec, context, feedback)
         
-        if _output != None:
+        if _output is not None:
             # remove temporary file
             os.remove(_output.name)
         

@@ -58,8 +58,6 @@ class GraphabProject:
     def __init__(self, Graphab):
         # Link the object to the main object (Graphab) for shared variables
         self.Graphab = Graphab
-        
-        self.tabPatches = []
 
     def select_project_file(self):
         # open a window to select a project xlm of Graphab a
@@ -114,8 +112,8 @@ class GraphabProject:
         patchLayer = self.setPatches(path_to_patchesshp, projectGroup)
         
         path_to_patchescsv = os.path.join(self.projectDir, "patches.csv")
-        if os.path.isfile(path_to_patchescsv):
-            self.tabPatches.append(patchLayer)
+        tabPatches = []
+        tabPatches.append(patchLayer)
                 
         # get all graphab linksets and add them in qgis layers group 'Linksets'
         linksetsGroup = projectGroup.insertGroup(0, 'Linksets')
@@ -133,19 +131,16 @@ class GraphabProject:
             if graph.type == 1 or graph.type == 2:
                 graphGroup = graphsGroup.addGroup(graph.name)
                 QgsProject.instance().layerTreeRoot().findGroup(graphGroup.name()).setItemVisibilityChecked(False)
+                layer = self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph)
+                tabPatches.append(layer)
+            
+        # if there is csv file for patches -> link to all patches layer
+        if os.path.isfile(path_to_patchescsv):
+            self.joinCsvFile(path_to_patchescsv, "patches", 'Id', 'Id', csvGroup, tabPatches)
+            
+        # add the new tab of layer (empty or not) to the graphab global var
+        self.Graphab.tabListPatches.append(list(tabPatches))
 
-                if os.path.isfile(path_to_patchescsv):
-                    self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph, path_to_patchescsv)
-                else:
-                    self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph)
-            
-        # there is csv file for patches, link to all patches layer
-        if len(self.tabPatches) > 0:
-            self.joinCsvFile(path_to_patchescsv, "patches", 'Id', 'Id', csvGroup, self.tabPatches)
-            
-        # add the new tab of layer (empty or not) to the graphab global var and clear the current tab
-        self.Graphab.tabListPatches.append(list(self.tabPatches))
-        self.tabPatches.clear()
 
     #--------------------------------------------------------------------------
 
@@ -236,7 +231,7 @@ class GraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def setGraph(self, patches, group, csvGroup, graph, patches_csv = None, indexProject = None):
+    def setGraph(self, patches, group, csvGroup, graph, indexProject = None):
         """Load every file that compose a Graph and change symboly of them."""
 
         # Get the path and the name of the file to be sure the file can be load
@@ -278,26 +273,22 @@ class GraphabProject:
 
             # Change the symbology of the current Graph
             self.Graphab.GraphabStyle.prepareStyle(fieldname, layer, styleName, minScale, maxScale, defaultSize)
-            
-            # Join CSV file if it exists
-            if patches_csv is not None:
-                # if there is an index of the project that mean it's an add and the tab of patches is already stocked
-                if indexProject is not None:
-                    # add the new layer with other layer already stocked
-                    self.Graphab.tabListPatches[indexProject].append(layer)
-                    
-                else:
-                    # self.joinCsvFile(patches_csv, baseName, 'Id', 'Id', group, layer)
-                    self.tabPatches.append(layer)
-            
+
+            # if there is an index of the project that mean it's an add and the tab of patches is already stocked
+            if indexProject is not None:
+                # add the new layer with other layer already stocked
+                self.Graphab.tabListPatches[indexProject].append(layer)
+
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(True)
             
             # Collapse the layer group
             group.setExpanded(False)
 
+            return layer
         else:
             print ("Unable to read basename and file path - Your string is probably invalid")
+            return None
             
 
     #--------------------------------------------------------------------------
@@ -550,18 +541,12 @@ class GraphabProject:
                     print("Join removed successfully")
                 else:
                     print("Couldn't remove the layer join")
-                    
-        # find the csv file
-        csvFileNode = None
 
+        # find and delete the csv file
         for layerGraphTree in csvGroup.children():
             if layerGraphTree.name() == 'patches.csv':
-                csvFileNode = layerGraphTree
+                QgsProject.instance().removeMapLayer(layerGraphTree.layer())
                 break
-        
-        # delete the csv file
-        QgsProject.instance().removeMapLayer(csvFileNode.layer())
-
     
     #--------------------------------------------------------------------------
     
@@ -603,13 +588,9 @@ class GraphabProject:
             for graph in project.graphs:
                 if graph.name == graphName:
                     graphGroup = graphsGroup.addGroup(graph.name)
-                    
+                    self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph, indexProject)
                     if os.path.isfile(path_to_patchescsv):
-                        self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph, path_to_patchescsv, indexProject)
                         self.reloadLayerCSV(projectPath)
-                        
-                    else:
-                        self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph, indexProject = indexProject)
 
     
     #--------------------------------------------------------------------------
