@@ -7,7 +7,7 @@
 name=Graphab
 qgisMinimumVersion=3.10
 description=Graphab in QGis
-version=0.3.5
+version=0.3.6
 author=Robin Marlin-Lefebvre, Gilles Vuidel
 email=gilles.vuidel@univ-fcomte.fr
 about=This plugin allows you to model easily ecological networks with landscape graphs in QGis without opening the Graphab software.

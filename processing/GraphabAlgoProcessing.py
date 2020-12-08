@@ -147,6 +147,14 @@ def getJavaCommand():
             cmd = getJavaWin('java.exe')
             if cmd:
                 return cmd
+            else:
+                for java_dir in ["Java", "AdoptOpenJDK"]:
+                    java_path = "C:\\Program Files\\" + java_dir
+                    if os.path.isdir(java_path):
+                        for jdir in os.listdir(java_path):
+                            javaExec = os.path.join(java_path, jdir, "bin", "java.exe")
+                            if os.path.isfile(javaExec):
+                                return javaExec
         return 'java'
 
 def getJavaWin(program):
