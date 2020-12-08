@@ -31,6 +31,7 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
+import io
 import sys
 from builtins import Exception
 
@@ -97,13 +98,23 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     shell=True,
                     stdout=subprocess.PIPE,
                     stdin=subprocess.DEVNULL,
-                    stderr=subprocess.STDOUT,
-                    universal_newlines=True,
-                    encoding=sys.getdefaultencoding(),
+                    stderr=subprocess.STDOUT
                 ) as proc:
-                    for line in proc.stdout:
-                        feedback.pushConsoleInfo(line)
+                    reader = io.TextIOWrapper(proc.stdout, errors='ignore', encoding='utf8')
+                    p = 0
+                    line = reader.readline()
+                    while line != '':
                         self.loglines.append(line)
+                        if line.endswith(": 0,0%\n") or line.endswith(": 0.0%\n"):
+                            feedback.pushConsoleInfo(line[-6])
+                            p = 0
+                        elif line.endswith("%\n"):
+                            p += 0.1
+                            feedback.setProgress(p)
+                        else:
+                            feedback.pushConsoleInfo(line)
+                        line = reader.readline()
+
                     if proc.wait() > 0:
                         # raise an exception
                         self.executionError = True
@@ -112,15 +123,6 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     else:
                         self.executionError = False
                         feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
-                        # if the executate command create something that must be reload get the path project
-                        if self.name() == 'local_metric' or self.name() == 'create_linkset' or self.name() == 'create_graph':
-                            commandSplit = parameters.split('"')
-                            self.projectPath = commandSplit[1]
-                            # for metric  get graphName to present the new symbology after the reload
-                            if self.name() == 'local_metric':
-                                commandSplit = commandSplit[2]
-                                self.graphName = commandSplit.split(' ')[2]
-                                self.fieldName = self.Graphab.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
 
 
         QgsMessageLog.logMessage(''.join(self.loglines), 'Processing', Qgis.Info)
@@ -165,11 +167,14 @@ def getJavaWin(program):
 # it was necessary to use this instead of os.environ["PATH"] because QGIS overwrites the path variable
 # the win32 libraries appear not to be part of the standard python install, but they are included in the
 # python version that comes with QGIS
-def getenv_system(varname, default=''):
-    import os
-    import win32api
-    import win32con
-    v = default
+def getenv_system(varname):
+    v = ''
+    try:
+        import win32api
+        import win32con
+    except:
+        return v
+
     try:
         rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment')
         try:
@@ -182,11 +187,14 @@ def getenv_system(varname, default=''):
     return v
 
 def getJavaHomesWin():
-    import os
-    import win32api
-    import win32con
 
     javahomes = []
+    try:
+        import win32api
+        import win32con
+    except:
+        return javahomes
+
     try:
         rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SOFTWARE\\JavaSoft\\Java Runtime Environment')
         versions = win32api.RegEnumKeyEx(rkey)

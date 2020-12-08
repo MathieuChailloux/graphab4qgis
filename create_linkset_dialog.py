@@ -181,13 +181,9 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         elif self.costRadioButton.isChecked():
             # get all codes set into a string
             codesSTR = ''
-            counter = 0
-            for code in self.project.codes:
-                codesSTR += str(code) + '=' + self.tableWidget.item(counter, 1).text() + ' '
-                counter += 1
-                
-            codesSTR = codesSTR[:-1]
-            
+            for i in range(0,self.tableWidget.rowCount()):
+                codesSTR += self.tableWidget.item(i, 0).text() + '=' + self.tableWidget.item(i, 1).text() + ' '
+
             # create readable parameters for processing
             params = {'INPUT' : pathProject,
                       'TYPE' : 1,

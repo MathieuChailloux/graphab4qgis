@@ -61,6 +61,7 @@ class CreateProject(GraphabAlgoProcessing):
     LANDCODE = 'LANDCODE'
     DIRPATH = 'DIRPATH'
     SIZEPATCHES = 'SIZEPATCHES'
+    NODATA = 'NODATA'
 
     def initAlgorithm(self, config):
         """
@@ -116,7 +117,17 @@ class CreateProject(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
+        # Nodata
+        self.addParameter(
+            QgsProcessingParameterNumber(
+                self.NODATA,
+                self.translate('py', 'Nodata'),
+                type=QgsProcessingParameterNumber.Double,
+                defaultValue=None,
+                optional=True
+            )
+        )
 
     def processAlgorithm(self, parameters, context, feedback):
         """
@@ -130,6 +141,7 @@ class CreateProject(GraphabAlgoProcessing):
         landCodes = self.parameterAsString(parameters, self.LANDCODE, context)
         dirPath = self.parameterAsFile(parameters, self.DIRPATH, context)
         sizePatches = self.parameterAsDouble(parameters, self.SIZEPATCHES, context)
+        nodata = self.parameterAsDouble(parameters, self.NODATA, context)
         
         raster = raster[:-1]
         raster = raster[1:]
@@ -157,7 +169,10 @@ class CreateProject(GraphabAlgoProcessing):
         
         #create the command that will be execute
         commandToExec = ' --create '+projectName+' "'+pathRaster+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
-        
+
+        if nodata:
+            commandToExec += ' nodata=' + str(nodata)
+
         #execute the command
         super().processAlgorithm(commandToExec, context, feedback)
         
