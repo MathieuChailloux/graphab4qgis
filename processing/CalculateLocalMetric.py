@@ -143,7 +143,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
         self.graphName = self.parameterAsString(parameters, self.GRAPHNAME, context)
-        metricsName = self.Graphab.LMETRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
+        self.metricsName = self.Graphab.LMETRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
         dValue = self.parameterAsDouble(parameters, self.DPARAMETER, context)
         distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
         pValue = self.Graphab.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
@@ -152,7 +152,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         strDist = str(dValue)
         if distUnit == 0:
             strDist = '{' + strDist + '}'
-        commandToExec = ' --project "' + self.projectPath + '" --usegraph ' + self.graphName + ' --lmetric ' + metricsName + \
+        commandToExec = ' --project "' + self.projectPath + '" --usegraph ' + self.graphName + ' --lmetric ' + self.metricsName + \
                         ' d=' + strDist + ' p=' + pValue + ' beta=1'
         
         super().processAlgorithm(commandToExec, context, feedback)
@@ -164,35 +164,40 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         can reload CSV file and show the new metric with its graph"""
         if self.executionError:
             return {}
-
+        indProj = self.Graphab.GraphabProject.indexOfProject(self.projectPath)
+        if indProj < 0:
+            return
+        project = self.Graphab.tabProject[indProj]
         # reload the project csv layers if the project is already loaded
-        # return the name of the project if the project is correctly load
-        nameProject = self.Graphab.GraphabProject.reloadLayerCSV(self.projectPath)
+        self.Graphab.GraphabProject.reloadPatchCSV(self.projectPath)
+        if self.metricsName == 'BC':
+            for graph in project.graphs:
+                if graph.name == self.graphName:
+                    self.Graphab.GraphabProject.reloadLinksetCSV(self.projectPath, graph.costLink.name)
 
-        if nameProject is not None:
-            # Here we just want to get the layer to change its symbology
+        # Here we just want to get the layer to change its symbology
 
-            # Try to find the Project group
-            projectGroup = QgsProject.instance().layerTreeRoot().findGroup(nameProject)
+        # Try to find the Project group
+        projectGroup = QgsProject.instance().layerTreeRoot().findGroup(project.name)
 
-            # Try to find the Graph group
-            graphGroup = projectGroup.children()[0].findGroup(self.graphName)
+        # Try to find the Graph group
+        graphGroup = projectGroup.children()[0].findGroup(self.graphName)
 
-            # get patches of the specific graphGroup
-            layerGraph = graphGroup.children()[0]
+        # get patches of the specific graphGroup
+        layerGraph = graphGroup.children()[0]
 
-            fieldName = self.Graphab.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
+        fieldName = self.Graphab.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
 
-            # Change the symbology with the metric calculated
-            self.Graphab.GraphabStyle.prepareStyle(fieldName, layerGraph.layer(),
-                                                   self.Graphab.stylesTabUnabled[0], None, None, True)
+        # Change the symbology with the metric calculated
+        self.Graphab.GraphabStyle.prepareStyle(fieldName, layerGraph.layer(),
+                                               self.Graphab.stylesTabUnabled[0], None, None, True)
 
-            # Set visible on the QGIS layer window the edited Graph
-            layerGraph.setItemVisibilityChecked(True)
-            graphGroup.setItemVisibilityChecked(True)
+        # Set visible on the QGIS layer window the edited Graph
+        layerGraph.setItemVisibilityChecked(True)
+        graphGroup.setItemVisibilityChecked(True)
 
-            # Expand the layer group
-            graphGroup.setExpanded(True)
+        # Expand the layer group
+        graphGroup.setExpanded(True)
 
         return {}
 

@@ -101,7 +101,7 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
 
         #writing default value for min and max scale
         self.lineEdit.setText("1")
-        self.lineEdit_2.setText("25")
+        self.lineEdit_2.setText("15")
 
         # show the dialog
         self.show()

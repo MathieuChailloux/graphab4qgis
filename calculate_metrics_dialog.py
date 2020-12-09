@@ -107,7 +107,6 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         
         # get shortcut metrics name selected
         selectedMetricsNameIndex = self.metricComboBox.currentIndex()
-        metricsName = self.metricsNames[selectedMetricsNameIndex]
         
         #get value of d parameters
         dValue = self.doubleSpinBox.value()
@@ -119,7 +118,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         # create readable parameters for processing
         params = {'INPUT' : pathProject,
                   'GRAPHNAME' : graphName,
-                  'METRICSNAME' : metricsName,
+                  'METRICSNAME' : selectedMetricsNameIndex,
                   'DPARAMETER' : dValue,
                   'DISTUNIT' : distUnit,
                   'PPARAMETER' : selectedpValueIndex}

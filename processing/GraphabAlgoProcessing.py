@@ -137,6 +137,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 def getGraphabCommand():
     _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.6.jar'))
     return '"' + getJavaCommand() + '" -Djava.awt.headless=true -jar "' + _inputJar + '" '
+    #return [getJavaCommand(), "-Djava.awt.headless=true", "-jar", _inputJar]
 
 def getJavaCommand():
     java_path = os.getenv("JAVA_HOME")

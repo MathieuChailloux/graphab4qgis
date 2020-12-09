@@ -69,7 +69,7 @@ class GraphabProject:
 
         self.loadProject(filename)
 
-    def loadProject(self, filename):
+    def loadProject(self, projectFile):
         """It make some verifications, get the XML file
             of a Graphab project, transform it in Python object and load all required files like :
             patches, linkset..."""
@@ -77,48 +77,42 @@ class GraphabProject:
         self.updateLoadedProject()
 
         # if the file is already load the plugin stop
-        if os.path.normcase(filename) in self.Graphab.tabFileNameProject:
+        if os.path.normcase(projectFile) in self.Graphab.tabFileNameProject:
             return
         
         # creation of a python object named 'project' using my lib 'xmlToPython'
         try:
-            projectTemp = convertXmlToPy(filename)
+            project = convertXmlToPy(projectFile)
         except:
             # if error stop the plugin
             QMessageBox.warning(None, "Graphab", "Corrupt XML file or representing no Graphab Project")
             return
-        
-        self.project = projectTemp
-        self.projectFile = filename
-        self.projectDir = os.path.dirname(filename)
+
+        projectDir = os.path.dirname(projectFile)
         
         #save new project
-        self.Graphab.tabFileNameProject.append(os.path.normcase(filename))
-        self.Graphab.tabProject.append(self.project)
+        self.Graphab.tabFileNameProject.append(os.path.normcase(projectFile))
+        self.Graphab.tabProject.append(project)
         
         # creation of a layers group with the name of the Graphab project
         root = QgsProject.instance().layerTreeRoot()
-        projectGroup = root.addGroup(self.project.name)
+        projectGroup = root.addGroup(project.name)
         
         csvGroup = projectGroup.addGroup("Tabular data")
         csvGroup.setExpanded(False)
         
         # try to load the source.tif file in 'projectGroup' layers group
-        path_to_sourcetif = os.path.join(self.projectDir, "source.tif")
+        path_to_sourcetif = os.path.join(projectDir, "source.tif")
         self.setSource(path_to_sourcetif, projectGroup)
         
         # try to load the patches.shp file in 'projectGroup' layers group
-        path_to_patchesshp = os.path.join(self.projectDir, "patches.shp")
-        patchLayer = self.setPatches(path_to_patchesshp, projectGroup)
-        
-        path_to_patchescsv = os.path.join(self.projectDir, "patches.csv")
-        tabPatches = []
-        tabPatches.append(patchLayer)
+        path_to_patchesshp = os.path.join(projectDir, "patches.shp")
+        self.setPatches(path_to_patchesshp, projectGroup)
                 
         # get all graphab linksets and add them in qgis layers group 'Linksets'
         linksetsGroup = projectGroup.insertGroup(0, 'Linksets')
-        for linkset in self.project.costLinks:
-            self.setLinkset(linkset.name, linkset, linksetsGroup, csvGroup)
+        for linkset in project.costLinks:
+            self.setLinkset(linkset.name, linkset, projectDir, linksetsGroup)
             
         # get all graphab graph and add them in qgis layers group 'Graphs' with for each a new layers group
         graphsGroup = projectGroup.insertGroup(0, 'Graphs')
@@ -127,19 +121,17 @@ class GraphabProject:
         graphsGroup.setIsMutuallyExclusive(True)
         
         #load each graph
-        for graph in self.project.graphs:
+        for graph in project.graphs:
             if graph.type == 1 or graph.type == 2:
                 graphGroup = graphsGroup.addGroup(graph.name)
                 QgsProject.instance().layerTreeRoot().findGroup(graphGroup.name()).setItemVisibilityChecked(False)
-                layer = self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph)
-                tabPatches.append(layer)
+                self.setGraph(projectFile, graphGroup, graph)
             
-        # if there is csv file for patches -> link to all patches layer
-        if os.path.isfile(path_to_patchescsv):
-            self.joinCsvFile(path_to_patchescsv, "patches", 'Id', 'Id', csvGroup, tabPatches)
-            
-        # add the new tab of layer (empty or not) to the graphab global var
-        self.Graphab.tabListPatches.append(list(tabPatches))
+        # loads patches.csv and link to all patches layer
+        self.loadCSV(projectFile, 'patches.csv')
+
+        for linkset in project.costLinks:
+            self.reloadLinksetCSV(projectFile, linkset.name)
 
 
     #--------------------------------------------------------------------------
@@ -201,8 +193,7 @@ class GraphabProject:
         """Laod the Graph voronoi file and change its symbology."""
         
         # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(voronoi)
-        path = fileInfo.filePath()
+        path = QFileInfo(voronoi).filePath()
 
         # Load the file and add it to a specific group to have the same structure of a Graphab project
         layer = QgsVectorLayer(path, "Components")
@@ -210,7 +201,7 @@ class GraphabProject:
         group.addLayer(layer)
 
         # If the file is loaded
-        if layer.isValid() is True:
+        if layer.isValid():
             print ("Layer was loaded successfully!")
             
             # Create a new symbology
@@ -231,37 +222,38 @@ class GraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def setGraph(self, patches, group, csvGroup, graph, indexProject = None):
+    def setGraph(self, projectPath, group, graph, indexProject = None):
         """Load every file that compose a Graph and change symboly of them."""
 
         # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(patches)
-        path = fileInfo.filePath()
+        projectDir = os.path.dirname(projectPath);
+        path_to_patchesshp = os.path.join(projectDir, "patches.shp")
+        pathPatches = QFileInfo(path_to_patchesshp).filePath()
         
         # Load the file and add it to a specific group to have the same structure of a Graphab project
-        layer = QgsVectorLayer(path, "Nodes")
+        layer = QgsVectorLayer(pathPatches, "Nodes")
         QgsProject.instance().addMapLayer(layer, False)
         group.addLayer(layer)
-        
+
         # If the file is loaded
         if layer.isValid():
             print ("Layer was loaded successfully!")
             
-            topoLinkset = os.path.join(os.path.dirname(patches), graph.name + '-topo_links.shp')
+            topoLinkset = os.path.join(projectDir, graph.name + '-topo_links.shp')
             if not os.path.isfile(topoLinkset):
-                self.createTopoLinkset(self.projectFile, graph)
+                self.createTopoLinkset(projectPath, graph)
             
             # Load Linkset with filter or not depending of the type of the Graph loaded
             if graph.type == 1:
-                self.setLinkset("Edges", graph.costLink, group, csvGroup, graph.name, True)
-                self.setLinkset("Paths", graph.costLink, group, csvGroup, None,  False)
+                self.setLinkset("Edges", graph.costLink, projectDir, group, graph.name, True)
+                self.setLinkset("Paths", graph.costLink, projectDir, group, None,  False)
                 
             if graph.type == 2:
-                self.setLinkset("Edges", graph.costLink, group, csvGroup, graph.name, True)
-                self.setLinkset("Paths", graph.costLink, group, csvGroup, None, False, graph.threshold)
+                self.setLinkset("Edges", graph.costLink, projectDir, group, graph.name, True)
+                self.setLinkset("Paths", graph.costLink, projectDir, group, None, False, graph.threshold)
             
             # Load voronoi file
-            path_to_voronoi = os.path.join(self.projectDir, graph.name+"-voronoi.shp")
+            path_to_voronoi = os.path.join(projectDir, graph.name+"-voronoi.shp")
             self.setVoronoi(path_to_voronoi, group)
             
             # Set default Graph symbology parameters
@@ -320,7 +312,7 @@ class GraphabProject:
 
     #--------------------------------------------------------------------------
     
-    def setLinkset(self, name, linkset, group, csvGroup, graphName = None, visible = False, threshold = 0):
+    def setLinkset(self, name, linkset, projectDir, group, graphName = None, visible = False, threshold = 0):
         """Load Linkset and change symbology depending on their type."""
 
         if graphName:
@@ -329,7 +321,7 @@ class GraphabProject:
             linksetFile = linkset.name+"-links.shp"
 
         # Get the path and the name of the file to be sure the file can be load
-        fileInfo = QFileInfo(os.path.join(self.projectDir, linksetFile))
+        fileInfo = QFileInfo(os.path.join(projectDir, linksetFile))
         path = fileInfo.filePath()
 
         # Load the file and add it to a specific group to have the same structure of a Graphab project
@@ -354,11 +346,6 @@ class GraphabProject:
                 equation = '"Dist" <= %d' % (threshold,)
                 layer.setSubsetString(equation)
             
-            csvName = linkset.name+"-links"
-            csv_path = os.path.join(self.projectDir, csvName + ".csv")
-            # Join the csv file by creating a virtual field what concatenate 2 id (ID1-ID2)
-            self.joinCsvFile(csv_path, csvName, 'Id', 'Id', csvGroup, layer, True, 'ID1', 'ID2', '-')
-            
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(visible)
             
@@ -376,62 +363,7 @@ class GraphabProject:
         field = QgsField( fieldName, QVariant.String )
         layer.addExpressionField( 'concat("' + firstField + '", ' + separator + ', "' + secondField + '")', field )
     
-    #--------------------------------------------------------------------------
-    
-    def joinCsvFile(self, csv_file_path, csv_file_name, joinField, targetField, csvGroup, layer, concatenateField = False, firstField = None, secondField = None, separator = None):
-        """Join a CSV file to a specific layer. Use for Linkset and Patches."""
-        
-        # check if csv layer is already loaded
-        csvLayer = None
-        for l in csvGroup.children():
-            if l.name() == (csv_file_name + ".csv"):
-                csvLayer = l.layer()
-                break
 
-        if csvLayer is None:
-            # To make the uri path correct for special character we use urllib.parse.quote() function
-            csv_file_path = urllib.parse.quote(csv_file_path)
-
-            # Find and load the CSV file
-            # The 'delimiter' is to separate all the data in the CSV file
-            csv_uri = 'file:///' + csv_file_path + '?delimiter=,'            
-            csvLayer = QgsVectorLayer(csv_uri, csv_file_name + ".csv", "delimitedtext")
-            
-            if csvLayer.isValid():
-                print ("Csv file was loaded successfully!")
-                # If there is 2 fields to concatenate
-                if concatenateField:
-                    self.addConcatenateField(csvLayer, joinField, firstField, secondField, separator)
-
-                # Add it to the QGIS layer window
-                QgsProject.instance().addMapLayer(csvLayer, False)
-                csvGroup.addLayer(csvLayer)
-            
-        
-        # If the CSV file is loaded
-        if csvLayer.isValid():
-
-            # Create the link between the CSV file and the layer based on a specific field ('Id' in general)
-            joinObject = QgsVectorLayerJoinInfo()
-            
-            joinObject.setJoinLayerId(csvLayer.id())
-            joinObject.setJoinFieldName(joinField)
-            joinObject.setTargetFieldName(targetField)
-            joinObject.setUsingMemoryCache(True)
-            if concatenateField:
-                joinObject.setJoinFieldNamesBlackList([firstField, secondField])
-            joinObject.setPrefix(self.Graphab.prefix)
-            joinObject.setJoinLayer(csvLayer)
-            
-            if isinstance(layer, list):
-                for layerP in layer:
-                    layerP.addJoin(joinObject)
-            else:
-                layer.addJoin(joinObject)
-        
-        else:
-            print ("Unable to read basename and file path - Your string is probably invalid")
-                    
     #--------------------------------------------------------------------------
     
     def updateLoadedProject(self):
@@ -460,35 +392,88 @@ class GraphabProject:
             self.Graphab.tabFileNameProject.pop(toDelete - 1)
             self.Graphab.tabListPatches.pop(toDelete - 1)
 
-        
-    #--------------------------------------------------------------------------
-    
-    def reloadLayerCSV(self, projectPath):
-        """Reload project csv layers using for patches by deleting and reloading them and return
-        the project name to confirm or if it doesn't exist just return None"""
-        
+    # --------------------------------------------------------------------------
+
+    def loadCSV(self, projectPath, csvName):
+
         # find if the project is already loaded
         indexProject = self.indexOfProject(projectPath)
 
-        # if the project is loaded delete it and reload it        
-        if indexProject >= 0:
-            # get the name of the project and its group
-            nameProject = self.Graphab.tabProject[indexProject].name
-            root = QgsProject.instance().layerTreeRoot()
-            csvGroup = root.findGroup(nameProject).findGroup("Tabular data")
-            
-            # get the path to the directory of the project and the csv path for patches
-            path_to_patchescsv = os.path.join(self.projectDir, "patches.csv")
-            
-            # delete all patches join
-            self.deleteJoins(indexProject, csvGroup)
-            
-            # reload joins for the project patches selected
-            self.joinCsvFile(path_to_patchescsv, "patches", 'Id', 'Id', csvGroup, self.Graphab.tabListPatches[indexProject])
-            
-            return nameProject
-            
-        return None
+        # if the project is not loaded nothing to do
+        if indexProject < 0:
+            return
+        isPatch = csvName == 'patches.csv'
+
+        # get the name of the project and its group
+        project = self.Graphab.tabProject[indexProject]
+        prjGroup = QgsProject.instance().layerTreeRoot().findGroup(project.name)
+        csvGroup = prjGroup.findGroup("Tabular data")
+
+        # find and delete the csv file and remove automatically all joins
+        for layerGraphTree in csvGroup.children():
+            if layerGraphTree.name() == csvName:
+                QgsProject.instance().removeMapLayer(layerGraphTree.layer())
+                break
+
+        # get the path to the directory of the project and the csv path for patches
+        path_to_csv = os.path.join(os.path.dirname(projectPath), csvName)
+
+        if not os.path.isfile(path_to_csv):
+            return
+
+        # To make the uri path correct for special character we use urllib.parse.quote() function
+        csv_file_path = urllib.parse.quote(path_to_csv)
+
+        # Find and load the CSV file
+        csv_uri = 'file:///' + csv_file_path + '?watchFile=no'
+        csvLayer = QgsVectorLayer(csv_uri, csvName, "delimitedtext")
+
+        if not isPatch:
+            self.addConcatenateField(csvLayer, 'Id', 'ID1', 'ID2', '-')
+
+        # Add it to the QGIS layer window
+        QgsProject.instance().addMapLayer(csvLayer, False)
+        csvGroup.addLayer(csvLayer)
+
+        # Create the link between the CSV file and the layer based on a specific field ('Id' in general)
+        joinObject = QgsVectorLayerJoinInfo()
+        joinObject.setJoinLayerId(csvLayer.id())
+        joinObject.setJoinFieldName('Id')
+        joinObject.setTargetFieldName('Id')
+        joinObject.setUsingMemoryCache(True)
+        if not isPatch:
+            joinObject.setJoinFieldNamesBlackList(['ID1', 'ID2'])
+        joinObject.setPrefix(self.Graphab.prefix)
+        joinObject.setJoinLayer(csvLayer)
+
+        shpName = csvName.replace('.csv', '.shp')
+        shpNameTopo = []
+        if shpName.endswith('-links.shp'):
+            for graph in project.graphs:
+                if graph.costLink.name == csvName.replace('-links.csv', ''):
+                    shpNameTopo.append(graph.name + '-topo_links.shp')
+
+        for l in prjGroup.findLayers():
+            layer = l.layer()
+            if layer.source().endswith(shpName) or (shpName + '|') in layer.source():
+                layer.addJoin(joinObject)
+            # for graph topo linkset
+            for name in shpNameTopo:
+                if layer.source().endswith(name):
+                    layer.addJoin(joinObject)
+
+
+    # --------------------------------------------------------------------------
+    def reloadLinksetCSV(self, projectPath, linksetName):
+        self.loadCSV(projectPath, linksetName + '-links.csv')
+
+    #--------------------------------------------------------------------------
+
+    def reloadPatchCSV(self, projectPath):
+        """Reload project csv layers using for patches by deleting and reloading them and return
+        the project name to confirm or if it doesn't exist just return None"""
+
+        self.loadCSV(projectPath, 'patches.csv')
 
     #--------------------------------------------------------------------------
     
@@ -565,32 +550,23 @@ class GraphabProject:
             
             # get theproject name
             nameProject = self.Graphab.tabProject[indexProject].name
-            
-            # Get QGIS layer window
-            root = QgsProject.instance().layerTreeRoot()
-        
+
             # Try to find the Project group
-            projectGroup = root.findGroup(nameProject)
+            projectGroup = QgsProject.instance().layerTreeRoot().findGroup(nameProject)
             
             # get 'Graphs' group
             graphsGroup = projectGroup.children()[0]
-            csvGroup = projectGroup.findGroup("Tabular data")
 
             # get the project with the new graph
             project = self.Graphab.tabProject[indexProject]
-            
-            #get the path to the directory of the project and importants file
-            path_to_directory = os.path.dirname(projectPath)
-            path_to_patchesshp = os.path.join(path_to_directory, "patches.shp")
-            path_to_patchescsv = os.path.join(path_to_directory, "patches.csv")
 
             # try to find the new graph with its name and load it
             for graph in project.graphs:
                 if graph.name == graphName:
                     graphGroup = graphsGroup.addGroup(graph.name)
-                    self.setGraph(path_to_patchesshp, graphGroup, csvGroup, graph, indexProject)
-                    if os.path.isfile(path_to_patchescsv):
-                        self.reloadLayerCSV(projectPath)
+                    self.setGraph(projectPath, graphGroup, graph, indexProject)
+                    self.reloadPatchCSV(projectPath)
+                    self.reloadLinksetCSV(projectPath, graph.costLink.name)
 
     
     #--------------------------------------------------------------------------
@@ -616,7 +592,6 @@ class GraphabProject:
 
         # get 'Linksets' group
         linksetsGroup = projectGroup.children()[1]
-        csvGroup = projectGroup.findGroup("Tabular data")
 
         # get the project with the new linkset
         project = self.Graphab.tabProject[indexProject]
@@ -624,7 +599,9 @@ class GraphabProject:
         # try to find the new linkset with its name and load it
         for linkset in project.costLinks:
             if linkset.name == linksetName:
-                self.setLinkset(linksetName, linkset, linksetsGroup, csvGroup, visible=True)
+                self.setLinkset(linksetName, linkset, os.path.dirname(projectPath), linksetsGroup, visible=True)
+
+        self.reloadLinksetCSV(projectPath, linksetName)
     
     #--------------------------------------------------------------------------
     

@@ -65,7 +65,7 @@ class GraphabStyle:
                 _min = 0
             
             if maxScale == None or int(maxScale) <= 1:
-                maxScale = 25
+                maxScale = 15
                 
             if minScale == None or int(minScale) >= int(maxScale) or int(minScale) < 0:
                 minScale = 1

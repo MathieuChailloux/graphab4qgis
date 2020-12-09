@@ -97,7 +97,6 @@ class GraphabPlugin:
         #stockage of project file, path and layer that have to be relinked after csv update for each project
         self.tabProject = []
         self.tabFileNameProject = []
-        self.tabListPatches = []
         
         # csv prefix that is important to know because it's in imported fieldnames
         self.prefix = '_'
