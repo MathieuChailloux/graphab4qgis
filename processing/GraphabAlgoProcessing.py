@@ -85,9 +85,9 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         """
         
         fused_command = getGraphabCommand() + parameters
-        QgsMessageLog.logMessage(fused_command, 'Processing', Qgis.Info)
+        QgsMessageLog.logMessage(str(fused_command), 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:\n')
-        feedback.pushCommandInfo(fused_command + "\n\n")
+        feedback.pushCommandInfo(str(fused_command) + "\n\n")
         feedback.pushInfo('Graphab command output:\n')
 
         self.loglines = []
@@ -95,7 +95,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
         with subprocess.Popen(
                     fused_command,
-                    shell=True,
+                    #shell=True,
                     stdout=subprocess.PIPE,
                     stdin=subprocess.DEVNULL,
                     stderr=subprocess.STDOUT
@@ -113,9 +113,9 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     feedback.setProgress(p)
                 else:
                     feedback.pushConsoleInfo(line[0:-1])
-                #if feedback.isCanceled():
-                #    feedback.pushConsoleInfo("Try to cancel Graphab...")
-                #    proc.kill()
+                if feedback.isCanceled():
+                    feedback.pushConsoleInfo("Try to cancel Graphab...")
+                    proc.kill()
 
                 line = reader.readline()
 
@@ -125,8 +125,12 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                 raise IOError("Error during Graphab execution!\n" + ''.join(self.loglines))
                 feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
             else:
-                self.executionError = False
-                feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
+                if feedback.isCanceled():
+                    self.executionError = True
+                    feedback.pushInfo("GRAPHAB EXECUTION CANCELED\n\n\n")
+                else:
+                    self.executionError = False
+                    feedback.pushInfo("GRAPHAB EXECUTION FINISHED WITH SUCCESS!\n\n\n")
 
 
         QgsMessageLog.logMessage(''.join(self.loglines), 'Processing', Qgis.Info)
@@ -136,16 +140,19 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
 def getGraphabCommand():
     _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.6.jar'))
-    return '"' + getJavaCommand() + '" -Djava.awt.headless=true -jar "' + _inputJar + '" '
-    #return [getJavaCommand(), "-Djava.awt.headless=true", "-jar", _inputJar]
+    return [getJavaCommand(), "-Djava.awt.headless=true", "-jar", _inputJar]
 
 def getJavaCommand():
+    java = 'java'
+    if sys.platform == 'win32':
+        java = 'javaw.exe'
+
     java_path = os.getenv("JAVA_HOME")
     if java_path != None:
-        return os.path.join(java_path, 'bin', 'java')
+        return os.path.join(java_path, 'bin', java)
     else:
         if sys.platform == 'win32':
-            cmd = getJavaWin('java.exe')
+            cmd = getJavaWin(java)
             if cmd:
                 return cmd
             else:
@@ -153,10 +160,10 @@ def getJavaCommand():
                     java_path = "C:\\Program Files\\" + java_dir
                     if os.path.isdir(java_path):
                         for jdir in os.listdir(java_path):
-                            javaExec = os.path.join(java_path, jdir, "bin", "java.exe")
+                            javaExec = os.path.join(java_path, jdir, "bin", java)
                             if os.path.isfile(javaExec):
                                 return javaExec
-        return 'java'
+        return java
 
 def getJavaWin(program):
     import os

@@ -222,7 +222,7 @@ class GraphabProject:
     
     #--------------------------------------------------------------------------
     
-    def setGraph(self, projectPath, group, graph, indexProject = None):
+    def setGraph(self, projectPath, group, graph):
         """Load every file that compose a Graph and change symboly of them."""
 
         # Get the path and the name of the file to be sure the file can be load
@@ -265,11 +265,6 @@ class GraphabProject:
 
             # Change the symbology of the current Graph
             self.Graphab.GraphabStyle.prepareStyle(fieldname, layer, styleName, minScale, maxScale, defaultSize)
-
-            # if there is an index of the project that mean it's an add and the tab of patches is already stocked
-            if indexProject is not None:
-                # add the new layer with other layer already stocked
-                self.Graphab.tabListPatches[indexProject].append(layer)
 
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(True)
@@ -441,8 +436,10 @@ class GraphabProject:
         joinObject.setJoinFieldName('Id')
         joinObject.setTargetFieldName('Id')
         joinObject.setUsingMemoryCache(True)
-        if not isPatch:
-            joinObject.setJoinFieldNamesBlackList(['ID1', 'ID2'])
+        if isPatch:
+            joinObject.setJoinFieldNamesBlackList(['Area', 'Perim'])
+        else:
+            joinObject.setJoinFieldNamesBlackList(['ID1', 'ID2', 'Dist', 'DistM'])
         joinObject.setPrefix(self.Graphab.prefix)
         joinObject.setJoinLayer(csvLayer)
 
@@ -564,7 +561,7 @@ class GraphabProject:
             for graph in project.graphs:
                 if graph.name == graphName:
                     graphGroup = graphsGroup.addGroup(graph.name)
-                    self.setGraph(projectPath, graphGroup, graph, indexProject)
+                    self.setGraph(projectPath, graphGroup, graph)
                     self.reloadPatchCSV(projectPath)
                     self.reloadLinksetCSV(projectPath, graph.costLink.name)
 
@@ -625,12 +622,12 @@ class GraphabProject:
 
 
     def createTopoLinkset(self, projectFile, graph):
-        cmd = getGraphabCommand() + '--project "' + projectFile + '" --usegraph ' + graph.name + ' --topo'
-        return subprocess.call(cmd, shell=True) == 0
+        cmd = getGraphabCommand() + ['--project', projectFile, '--usegraph', graph.name, '--topo']
+        return subprocess.call(cmd) == 0
 
     def removeLinkset(self, projectFile, linksetName):
-        cmd = getGraphabCommand() + '--project "' + projectFile + '" --removelinkset ' + linksetName
-        ret = subprocess.call(cmd, shell=True)
+        cmd = getGraphabCommand() + ['--project', projectFile, '--removelinkset' + linksetName]
+        ret = subprocess.call(cmd)
         if ret == 0:
             self.upgradeLoadedProject(self.indexOfProject(projectFile))
             return True
@@ -638,8 +635,8 @@ class GraphabProject:
             return False
 
     def removeGraph(self, projectFile, graphName):
-        cmd = getGraphabCommand() + '--project "' + projectFile + '" --removegraph ' + graphName
-        ret = subprocess.call(cmd, shell=True)
+        cmd = getGraphabCommand() + ['--project', projectFile, '--removegraph' + graphName]
+        ret = subprocess.call(cmd)
         if ret == 0:
             self.upgradeLoadedProject(self.indexOfProject(projectFile))
             return True

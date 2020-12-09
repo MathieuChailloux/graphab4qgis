@@ -136,17 +136,17 @@ class CreateLinkset(GraphabAlgoProcessing):
             
         self.projectPath = os.path.normcase(r''+project)
             
-        commandToExec = ' --project "' + self.projectPath + '" --linkset distance=' + typeLinkset
+        commandToExec = ['--project', self.projectPath, '--linkset', 'distance=' + typeLinkset]
         
         if self.linksetName:
-            commandToExec = commandToExec + ' name=' + self.linksetName
+            commandToExec.append('name=' + self.linksetName)
             
         if typeLinkset == 'cost' and codeLinkset:
-            commandToExec = commandToExec + ' ' + codeLinkset
+            commandToExec.append(codeLinkset.split(' '))
             
         elif typeLinkset == 'cost' and externalCost:
             externalCost = os.path.normcase(r''+externalCost)
-            commandToExec = commandToExec + ' extcost="' + externalCost + '"'
+            commandToExec.append('extcost=' + externalCost)
         
         super().processAlgorithm(commandToExec, context, feedback)
         

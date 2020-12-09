@@ -166,10 +166,10 @@ class CreateProject(GraphabAlgoProcessing):
             pathRaster = os.path.normcase(_output.name)
         
         #create the command that will be execute
-        commandToExec = ' --create '+projectName+' "'+pathRaster+'" habitat='+landCodes+' dir="'+dirPath+'" minarea='+str(sizePatches)
+        commandToExec = ['--create', projectName, pathRaster, 'habitat='+landCodes, 'dir='+dirPath, 'minarea='+str(sizePatches)]
 
         if nodata != '':
-            commandToExec += ' nodata=' + nodata
+            commandToExec.append('nodata=' + nodata)
 
         #execute the command
         super().processAlgorithm(commandToExec, context, feedback)

@@ -118,7 +118,7 @@ class GraphabPlugin:
         self.CalculateMetricDialogLocal = CalculateMetricDialog(self.LMETRICS, 1, self)
         self.CorridorDialog = CorridorDialog(self)
 
-        ret = subprocess.run('"' + getJavaCommand() + '" -version', shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        ret = subprocess.run([getJavaCommand(), '-version'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if ret.returncode != 0:
             QgsMessageLog.logMessage("Java not found for Graphab plugin.\n" + getJavaCommand() + "\n", 'Extensions', Qgis.Warning)
             self.java = False

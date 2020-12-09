@@ -159,13 +159,13 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         
         project = os.path.normcase(r''+project)
             
-        commandToExec = ' --project "' + project + '" --usegraph ' + graphName  + ' --gmetric '  + metricsName
+        commandToExec = ['--project', project, '--usegraph', graphName, '--gmetric', metricsName]
         
         if metricsName != 'IIC':
             strDist = str(dValue)
             if distUnit == 0:
                 strDist = '{' + strDist + '}'
-            commandToExec = commandToExec + ' d=' + strDist + ' p=' + pValue
+            commandToExec += ['d=' + strDist, 'p=' + pValue]
 
         super().processAlgorithm(commandToExec, context, feedback)
         
@@ -175,7 +175,10 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
             metricFile = os.path.join(os.path.dirname(project), metricsName + ".txt")
             f = open(metricFile, "r")
             f.readline()
-            metricValue = float(f.readline().split("\t")[3])
+            if metricsName != 'IIC':
+                metricValue = float(f.readline().split("\t")[3])
+            else:
+                metricValue = float(f.readline().split("\t")[1])
             f.close()
             return {'OUTPUT': metricValue }
 

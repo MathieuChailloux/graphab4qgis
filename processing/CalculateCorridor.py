@@ -124,8 +124,8 @@ class CalculateCorridor(GraphabAlgoProcessing):
         if distUnit == 0:
             strDist = '{' + strDist + '}'
 
-        commandToExec = ' --project "' + self.projectPath + '"' + ' --uselinkset ' + self.linksetName + \
-                        ' --corridor maxcost=' + strDist + ' format=raster'
+        commandToExec = ['--project', self.projectPath, '--uselinkset', self.linksetName,
+                        '--corridor', 'maxcost=' + strDist, 'format=raster']
         
         super().processAlgorithm(commandToExec, context, feedback)
         

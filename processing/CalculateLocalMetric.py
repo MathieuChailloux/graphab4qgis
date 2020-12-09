@@ -152,8 +152,8 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         strDist = str(dValue)
         if distUnit == 0:
             strDist = '{' + strDist + '}'
-        commandToExec = ' --project "' + self.projectPath + '" --usegraph ' + self.graphName + ' --lmetric ' + self.metricsName + \
-                        ' d=' + strDist + ' p=' + pValue + ' beta=1'
+        commandToExec = ['--project', self.projectPath, '--usegraph', self.graphName, '--lmetric', self.metricsName,
+                        'd=' + strDist, 'p=' + pValue, 'beta=1']
         
         super().processAlgorithm(commandToExec, context, feedback)
         

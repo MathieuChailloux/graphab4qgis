@@ -135,18 +135,18 @@ class CreateGraph(GraphabAlgoProcessing):
         
         self.projectPath = os.path.normcase(r''+project)
         
-        commandToExec = ' --project "' + self.projectPath + '"' + ' --uselinkset ' + linksetName + ' --graph '
+        commandToExec = ['--project', self.projectPath, '--uselinkset', linksetName, '--graph']
 
         if self.graphName != '':
-            commandToExec = commandToExec + ' name=' + self.graphName
+            commandToExec.append('name=' + self.graphName)
         
         if distanceMax > 0:
             strDist = str(distanceMax)
             if distUnit == 0:
                 strDist = '{' + strDist + '}'
-            commandToExec = commandToExec + ' threshold=' + strDist
+            commandToExec.append('threshold=' + strDist)
         
-        commandToExec = commandToExec + ' --topo'
+        commandToExec.append('--topo')
         
         super().processAlgorithm(commandToExec, context, feedback)
         
