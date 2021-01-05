@@ -33,13 +33,14 @@ __revision__ = '$Format:%H$'
 
 import io
 import sys
-from builtins import Exception
+from builtins import Exception, IOError
 
-from PyQt5.QtCore import QCoreApplication
+from PyQt5.QtCore import QCoreApplication, QFile, QUrl, QIODevice, QEventLoop
+from PyQt5.QtNetwork import QNetworkRequest, QNetworkAccessManager
 from qgis.core import (
     QgsProcessingAlgorithm,
     QgsMessageLog,
-    Qgis
+    Qgis, QgsNetworkAccessManager, QgsFileDownloader
 )
 
 import subprocess
@@ -83,7 +84,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         of the execution and stock it to show it after the execution. Depending of the command
         this function get important values to make post execution like loading a new Linkset or Graph.
         """
-        
+
         fused_command = getGraphabCommand() + parameters
         QgsMessageLog.logMessage(str(fused_command), 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:\n')
@@ -95,7 +96,6 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
         with subprocess.Popen(
                     fused_command,
-                    #shell=True,
                     stdout=subprocess.PIPE,
                     stdin=subprocess.DEVNULL,
                     stderr=subprocess.STDOUT
@@ -123,7 +123,6 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                 # raise an exception
                 self.executionError = True
                 raise IOError("Error during Graphab execution!\n" + ''.join(self.loglines))
-                feedback.pushInfo("ERROR DURING GRAPHAB EXECUTION!\n\n\n")
             else:
                 if feedback.isCanceled():
                     self.executionError = True
@@ -139,8 +138,32 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
 
 def getGraphabCommand():
-    _inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ressourceGraphab', 'graphab-2.6.jar'))
-    return [getJavaCommand(), "-Djava.awt.headless=true", "-jar", _inputJar]
+    inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'graphab-2.6.jar'))
+    jarFile = QFile(inputJar)
+    if not jarFile.exists():
+        downloadGraphab(inputJar)
+        if not jarFile.exists():
+            raise IOError("Impossible to download Graphab software. Check log messages")
+
+    return [getJavaCommand(), "-Djava.awt.headless=true", "-jar", inputJar]
+
+def downloadGraphab(jarFile):
+    url = QUrl("http://thema.univ-fcomte.fr/productions/download.php?name=graphab&version=2.6&username=Graph4QGis&institution=Python")
+
+    def downloadFailed(error):
+        errorMessage = "Impossible to download Graphab software, check your internet connexion.\nDetails : ".join(error)
+        QgsMessageLog.logMessage(errorMessage, 'Processing', Qgis.Critical)
+
+    loop = QEventLoop()
+    downloader = QgsFileDownloader(url, jarFile, delayStart=True)
+
+    # connecting signals to functions
+    downloader.downloadExited.connect(loop.quit)
+    downloader.downloadError.connect(downloadFailed)
+
+    downloader.startDownload()
+    loop.exec_()
+
 
 def getJavaCommand():
     java = 'java'
