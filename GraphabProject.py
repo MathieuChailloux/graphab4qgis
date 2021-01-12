@@ -28,6 +28,7 @@ import subprocess
 import numpy as np
 import math
 
+from qgis import processing
 from qgis.PyQt.QtWidgets import QFileDialog, QMessageBox, QInputDialog
 from qgis.core import (
     QgsProject,
@@ -227,7 +228,9 @@ class GraphabProject:
 
         # Get the path and the name of the file to be sure the file can be load
         projectDir = os.path.dirname(projectPath);
-        path_to_patchesshp = os.path.join(projectDir, "patches.shp")
+        path_to_patchesshp = os.path.join(projectDir, "patches-topo.shp")
+        if not os.path.isfile(path_to_patchesshp):
+            self.createTopoPatches(projectDir)
         pathPatches = QFileInfo(path_to_patchesshp).filePath()
         
         # Load the file and add it to a specific group to have the same structure of a Graphab project
@@ -255,16 +258,9 @@ class GraphabProject:
             # Load voronoi file
             path_to_voronoi = os.path.join(projectDir, graph.name+"-voronoi.shp")
             self.setVoronoi(path_to_voronoi, group)
-            
-            # Set default Graph symbology parameters
-            fieldname = 'Capacity'
-            styleName = 'BleuDegrade'
-            minScale = None
-            maxScale = None
-            defaultSize = True
 
-            # Change the symbology of the current Graph
-            self.Graphab.GraphabStyle.prepareStyle(fieldname, layer, styleName, minScale, maxScale, defaultSize)
+            # Set default symbology of the current Graph
+            self.Graphab.GraphabStyle.prepareStyle('Capacity', layer, self.Graphab.stylesTabUnabled[1])
 
             # Don't set visible the layer such as the loading of a Graphab project
             QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(True)
@@ -449,12 +445,14 @@ class GraphabProject:
             for graph in project.graphs:
                 if graph.costLink.name == csvName.replace('-links.csv', ''):
                     shpNameTopo.append(graph.name + '-topo_links.shp')
+        if shpName == "patches.shp":
+            shpNameTopo.append("patches-topo.shp")
 
         for l in prjGroup.findLayers():
             layer = l.layer()
             if layer.source().endswith(shpName) or (shpName + '|') in layer.source():
                 layer.addJoin(joinObject)
-            # for graph topo linkset
+            # for graph topo layers
             for name in shpNameTopo:
                 if layer.source().endswith(name):
                     layer.addJoin(joinObject)
@@ -620,6 +618,10 @@ class GraphabProject:
         
         return 0
 
+    def createTopoPatches(self, projectDir):
+        processing.run("native:centroids", {'INPUT': os.path.join(projectDir, 'patches.shp'),
+                                         'ALL_PARTS': False,
+                                         'OUTPUT': os.path.join(projectDir, 'patches-topo.shp')})
 
     def createTopoLinkset(self, projectFile, graph):
         cmd = getGraphabCommand() + ['--project', projectFile, '--usegraph', graph.name, '--topo']

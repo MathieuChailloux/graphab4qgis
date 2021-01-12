@@ -190,7 +190,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
 
         # Change the symbology with the metric calculated
         self.Graphab.GraphabStyle.prepareStyle(fieldName, layerGraph.layer(),
-                                               self.Graphab.stylesTabUnabled[0], None, None, True)
+                                               self.Graphab.stylesTabUnabled[0])
 
         # Set visible on the QGIS layer window the edited Graph
         layerGraph.setItemVisibilityChecked(True)

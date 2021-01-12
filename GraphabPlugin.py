@@ -92,7 +92,7 @@ class GraphabPlugin:
 
         
         # all available styles for Graph circles
-        self.stylesTabUnabled = ["BleuDegrade","RougeDegrade","RougeUnique"]
+        self.stylesTabUnabled = ["Red","Blue"]
         
         #stockage of project file, path and layer that have to be relinked after csv update for each project
         self.tabProject = []

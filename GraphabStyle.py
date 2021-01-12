@@ -40,29 +40,28 @@ class GraphabStyle:
 
     #--------------------------------------------------------------------------
     
-    def prepareStyle(self, fieldname, layer, styleName, minScale, maxScale, defaultSizeCentroid):
+    def prepareStyle(self, fieldname, layer, styleName, minScale = None, maxScale = None, sizeCapacity = True):
         """Edit pre-created symbology files with parameters choose by the user to change the 
         symbology of a choosen Graph. The symbology file created is not saved because it use temporaly 
         files."""
-        
-        # get the field of a layer with his name
-        idx=layer.fields().indexFromName(fieldname)
-        
+
         # get path of style file
-        _input = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', styleName+'.qml')
-        
+        _input = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'styles', styleName + '.qml')
+
         #read input file
         with open(_input, "rt") as fin:
             #read file contents to string
             data = fin.read()
-            
+
+            # get the field of a layer with his name
+            idx = layer.fields().indexFromName(fieldname)
             # get min and max of the field wanted
-            _min = layer.minimumValue(idx)
-            _max = layer.maximumValue(idx)
+            min = layer.minimumValue(idx)
+            max = layer.maximumValue(idx)
             
             # avoid having a display problem because the min and max are identical
-            if _min >= _max:
-                _min = 0
+            if min >= max:
+                min = 0
             
             if maxScale == None or int(maxScale) <= 1:
                 maxScale = 15
@@ -72,29 +71,30 @@ class GraphabStyle:
                 
             #if the checkbox is checked : the size of centroid is based on the Capacity
             #else it's based on the current fieldname choose by the user
-            if defaultSizeCentroid:
-                defaultFieldname = 'Capacity'
+            if sizeCapacity:
+                sizeFieldname = 'Capacity'
             else:
-                defaultFieldname = fieldname
+                sizeFieldname = fieldname
                 
             # get the field of a layer with his name
-            idx=layer.fields().indexFromName(defaultFieldname)
+            idx=layer.fields().indexFromName(sizeFieldname)
             
             # get min and max of the field wanted
-            defaultValueMin = layer.minimumValue(idx)
-            defaultValueMax = layer.maximumValue(idx)
+            sizeValueMin = layer.minimumValue(idx)
+            sizeValueMax = layer.maximumValue(idx)
             
             # avoid having a display problem because the min and max are identical
-            if defaultValueMin >= defaultValueMax:
-                defaultValueMin = 0
+            if sizeValueMin >= sizeValueMax:
+                sizeValueMin = 0
             
             #replace all occurrences of the required string
-            data = data.replace('@MINIMUM1@', str(_min))
-            data = data.replace('@MAXIMUM1@', str(_max))
-            data = data.replace('@MINIMUM2@', str(defaultValueMin))
-            data = data.replace('@MAXIMUM2@', str(defaultValueMax))
+            for i in range(0,7):
+                data = data.replace('@VAL'+str(i)+'@', str(min+i*(max-min)/6))
+
+            data = data.replace('@MINIMUM2@', str(sizeValueMin))
+            data = data.replace('@MAXIMUM2@', str(sizeValueMax))
             data = data.replace('@FIELDNAME1@', fieldname)
-            data = data.replace('@FIELDNAME2@', defaultFieldname)
+            data = data.replace('@FIELDNAME2@', sizeFieldname)
             data = data.replace('@MINSCALE@', str(minScale))
             data = data.replace('@MAXSCALE@', str(maxScale))
             #close the input file
@@ -107,21 +107,17 @@ class GraphabStyle:
             _output.close()
             
             #load the syle file
-            self.loadStyle(layer, _output.name, True)
+            self.loadStyle(layer, _output.name)
             
             #remove temporary file
             os.remove(_output.name)
     
     #--------------------------------------------------------------------------
     
-    def loadStyle(self, layer, styleName, full_path = False):
+    def loadStyle(self, layer, styleFile):
         """Change the symbology of a layer with a pre-created symbology file"""
-        
-        # load a style which saved in the "styles" dir
-        if not full_path:
-            layer.loadNamedStyle(os.path.dirname(os.path.realpath(__file__))+'/styles/'+styleName+'.qml')
-        else:
-            layer.loadNamedStyle(os.path.realpath(styleName))
+
+        layer.loadNamedStyle(os.path.realpath(styleFile))
             
         # refresh
         layer.triggerRepaint()
