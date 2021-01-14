@@ -25,15 +25,13 @@
 
 import os # This is is needed in the pyqgis console also
 import subprocess
-import sys
 
 import processing
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction, QInputDialog, QMessageBox
+from qgis.PyQt.QtWidgets import QAction, QInputDialog, QMessageBox, QFileDialog
 
-from .processing.GraphabAlgoProcessing import getJavaCommand
 from .processing.GraphabProvider import GraphabProvider
 # Initialize Qt resources from file resources.py
 from .resources import *
@@ -63,6 +61,8 @@ class GraphabPlugin:
 
     graphabProvider = None
     java = True
+
+    projects = {}
 
     def __init__(self, iface):
         """Constructor.
@@ -94,22 +94,12 @@ class GraphabPlugin:
         # all available styles for Graph circles
         self.stylesTabUnabled = ["Red","Blue"]
         
-        #stockage of project file, path and layer that have to be relinked after csv update for each project
-        self.tabProject = []
-        self.tabFileNameProject = []
-        
         # csv prefix that is important to know because it's in imported fieldnames
         self.prefix = '_'
-        
-        # for an optional menu provider on right-click (unstable)
-        # self.ltv = None
-        # self.nbProject = 0
-        # self.validProject = False
 
         self.UNITS = [self.translate('py', 'Meter'), self.translate('py', 'Cost')]
 
         # All necessary objects
-        self.GraphabProject = GraphabProject(self)
         self.GraphabStyle = GraphabStyle(self)
         self.GraphSymbologyDialog = GraphSymbologyDialog(self)
         self.CreateGraphDialog = CreateGraphDialog(self)
@@ -118,12 +108,14 @@ class GraphabPlugin:
         self.CalculateMetricDialogLocal = CalculateMetricDialog(self.LMETRICS, 1, self)
         self.CorridorDialog = CorridorDialog(self)
 
-        ret = subprocess.run([getJavaCommand(), '-version'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.graphabProvider = GraphabProvider(self)
+        QgsApplication.processingRegistry().addProvider(self.graphabProvider)
+
+        javaExec = self.graphabProvider.getJavaCommand()
+        ret = subprocess.run([javaExec, '-version'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if ret.returncode != 0:
-            QgsMessageLog.logMessage("Java not found for Graphab plugin.\n" + getJavaCommand() + "\n", 'Extensions', Qgis.Warning)
+            QgsMessageLog.logMessage("Java not found for Graphab plugin.\n" + javaExec + "\n", 'Extensions', Qgis.Warning)
             self.java = False
-        else:
-            self.initProcessing()
 
 
     #--------------------------------------------------------------------------
@@ -205,14 +197,6 @@ class GraphabPlugin:
         self.actions.append(action)
 
         return action
-        
-    #--------------------------------------------------------------------------
-    
-    def initProcessing(self):
-        """Create the ThéMA provider menu and add it to the processing toolbox."""
-        
-        self.graphabProvider = GraphabProvider(self)
-        QgsApplication.processingRegistry().addProvider(self.graphabProvider)
 
     #--------------------------------------------------------------------------
 
@@ -228,7 +212,7 @@ class GraphabPlugin:
         self.add_action(
             ':/plugins/graphab-for-qgis/icons/icon_open_project.png',
             text=self.translate('py', u'Load a project'),
-            callback=self.GraphabProject.select_project_file,
+            callback=self.openProject,
             parent=self.iface.mainWindow())
 
 
@@ -298,6 +282,30 @@ class GraphabPlugin:
 
     # --------------------------------------------------------------------------
 
+    def openProject(self):
+        # open a window to select a project xlm of Graphab a
+        filename, _filter = QFileDialog.getOpenFileName(None, "Select Graphab project", "", '*.xml')
+
+        # when you close the window but you haven't select a file
+        if filename is None or filename == '':
+            return
+
+        self.loadProject(filename)
+
+
+    # --------------------------------------------------------------------------
+
+    def loadProject(self, filename):
+        filename = os.path.normcase(filename)
+        self.updateLoadedProject()
+        # if the file is already loaded the plugin stop
+        if filename in self.projects.keys():
+            return
+
+        self.projects[filename] = GraphabProject(self, filename)
+
+    # --------------------------------------------------------------------------
+
     def createNewProject(self):
         if not self.java:
             self.showJavaNotFound()
@@ -312,22 +320,16 @@ class GraphabPlugin:
             return
 
         linksetNames = []
-        for prj in self.tabProject:
-            for linkset in prj.costLinks:
-                linksetNames.append(prj.name + ' -> ' + linkset.name)
+        for prj in self.getProjects():
+            for linkset in prj.project.costLinks:
+                linksetNames.append(prj.project.name + ' -> ' + linkset.name)
 
         res, ok = QInputDialog().getItem(self.iface.mainWindow(), self.translate('py', "Remove linkset"),
                                          self.translate('py', "Select the linkset to remove :"), linksetNames, 0, False)
         if ok and res:
             project, linkset = res.split(' -> ')
-            prjFile = self.getProjectFile(project)
-            if self.GraphabProject.removeLinkset(prjFile, linkset):
-                linksetGroup = QgsProject.instance().layerTreeRoot().findGroup(project).children()[1]
-                for layer in linksetGroup.children():
-                    if layer.name() == linkset:
-                        linksetGroup.removeChildNode(layer)
-                        break
-            else:
+            prj = self.getProject(project)
+            if not prj.removeLinkset(linkset):
                 QMessageBox.warning(self.iface.mainWindow(), self.translate('py', "Remove linkset"), "Impossible to remove linkset " + linkset)
 
     # --------------------------------------------------------------------------
@@ -338,22 +340,16 @@ class GraphabPlugin:
             return
 
         graphNames = []
-        for prj in self.tabProject:
-            for graph in prj.graphs:
-                graphNames.append(prj.name + ' -> ' + graph.name)
+        for prj in self.getProjects():
+            for graph in prj.project.graphs:
+                graphNames.append(prj.project.name + ' -> ' + graph.name)
 
         res, ok = QInputDialog().getItem(self.iface.mainWindow(), self.translate('py', "Remove graph"),
                                          self.translate('py', "Select the graph to remove :"), graphNames, 0, False)
         if ok and res:
             project, graph = res.split(' -> ')
-            prjFile = self.getProjectFile(project)
-            if self.GraphabProject.removeGraph(prjFile, graph):
-                graphGroup = QgsProject.instance().layerTreeRoot().findGroup(project).children()[0]
-                for layer in graphGroup.children():
-                    if layer.name() == graph:
-                        graphGroup.removeChildNode(layer)
-                        break
-            else:
+            prj = self.getProject(project)
+            if not prj.removeGraph(graph):
                 QMessageBox.warning(self.iface.mainWindow(), self.translate('py', "Remove graph"), "Impossible to remove graph " + graph)
 
     # --------------------------------------------------------------------------
@@ -374,24 +370,35 @@ class GraphabPlugin:
 
     # --------------------------------------------------------------------------
 
-    def getProjectFile(self, projectName):
-        indPrj = [project.name for project in self.tabProject].index(projectName)
+    def getProject(self, projectName):
+        for project in self.projects.values():
+            if project.project.name == projectName:
+                return project
 
-        return self.tabFileNameProject[indPrj]
+        return None
 
-    # FUNCTIONS USE FOR THE RIGHT-CLICK MENU PROVIDER
-    # UNSTABLE
-    
-    # def addingMenu(self):
-        # if (self.nbProject == 0) or (self.ltv == None):
-            # replace the menu provider by a new menu with more options
-            # self.ltv = self.iface.layerTreeView()
-            # self.defaultMenuProvider = self.ltv.menuProvider()
-            # self.providerCustom = CustomMenuProvider(self.ltv, self)
-            # self.ltv.setMenuProvider(self.providerCustom)    
-    
-    # def getDefaultContextMenu(self):
-        # self.ltv = self.iface.layerTreeView()
-        # return self.defaultMenuProvider.createContextMenu(), self.ltv
+    # --------------------------------------------------------------------------
 
+    def updateLoadedProject(self):
+        projects = {}
+        root = QgsProject.instance().layerTreeRoot()
+        for group in root.findGroups():
+            if "GraphabProject" in group.customProperties():
+                prjFile = group.customProperty("GraphabProject")
+                if os.path.isfile(prjFile):
+                    if prjFile in self.projects.keys():
+                        projects[prjFile] = self.projects[prjFile]
+                    else:
+                        projects[prjFile] = GraphabProject(self, prjFile, group)
+                else:
+                    group.removeCustomProperty("GraphabProject")
+
+
+        self.projects = projects
+
+    # --------------------------------------------------------------------------
+
+    def getProjects(self):
+        self.updateLoadedProject()
+        return list(self.projects.values())
 

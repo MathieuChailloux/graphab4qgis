@@ -49,8 +49,8 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, Graphab):
-        super().__init__(Graphab)
+    def __init__(self, plugin):
+        super().__init__(plugin)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -93,7 +93,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
             QgsProcessingParameterEnum(
                 self.METRICSNAME,
                 self.translate('py', 'Local metric'),
-                self.Graphab.LMETRICS,
+                self.plugin.LMETRICS,
                 allowMultiple=False,
                 defaultValue=0
             )
@@ -104,7 +104,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
             QgsProcessingParameterEnum(
                 self.DISTUNIT,
                 self.translate('py', 'Distance unit'),
-                self.Graphab.UNITS,
+                self.plugin.UNITS,
                 allowMultiple=False,
                 defaultValue=0,
                 optional=False
@@ -127,7 +127,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterEnum(self.PPARAMETER,
                 self.translate('py', 'Probability'),
-                self.Graphab.PROBA_DIST,
+                self.plugin.PROBA_DIST,
                 allowMultiple=False,
                 defaultValue=0
             )
@@ -143,10 +143,10 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
         self.graphName = self.parameterAsString(parameters, self.GRAPHNAME, context)
-        self.metricsName = self.Graphab.LMETRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
+        self.metricsName = self.plugin.LMETRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
         dValue = self.parameterAsDouble(parameters, self.DPARAMETER, context)
         distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
-        pValue = self.Graphab.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
+        pValue = self.plugin.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
         
         self.projectPath = os.path.normcase(r''+project)
         strDist = str(dValue)
@@ -164,33 +164,30 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         can reload CSV file and show the new metric with its graph"""
         if self.executionError:
             return {}
-        indProj = self.Graphab.GraphabProject.indexOfProject(self.projectPath)
-        if indProj < 0:
+
+        project = self.plugin.projects[self.projectPath]
+        if project is None:
             return
-        project = self.Graphab.tabProject[indProj]
         # reload the project csv layers if the project is already loaded
-        self.Graphab.GraphabProject.reloadPatchCSV(self.projectPath)
+        project.reloadPatchCSV()
         if self.metricsName == 'BC':
             for graph in project.graphs:
                 if graph.name == self.graphName:
-                    self.Graphab.GraphabProject.reloadLinksetCSV(self.projectPath, graph.costLink.name)
+                    project.reloadLinksetCSV(graph.costLink.name)
 
         # Here we just want to get the layer to change its symbology
 
-        # Try to find the Project group
-        projectGroup = QgsProject.instance().layerTreeRoot().findGroup(project.name)
-
         # Try to find the Graph group
-        graphGroup = projectGroup.children()[0].findGroup(self.graphName)
+        graphGroup = project.projectGroup.children()[0].findGroup(self.graphName)
 
         # get patches of the specific graphGroup
         layerGraph = graphGroup.children()[0]
 
-        fieldName = self.Graphab.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
+        fieldName = self.plugin.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
 
         # Change the symbology with the metric calculated
-        self.Graphab.GraphabStyle.prepareStyle(fieldName, layerGraph.layer(),
-                                               self.Graphab.stylesTabUnabled[0])
+        self.plugin.GraphabStyle.prepareStyle(fieldName, layerGraph.layer(),
+                                               self.plugin.stylesTabUnabled[0])
 
         # Set visible on the QGIS layer window the edited Graph
         layerGraph.setItemVisibilityChecked(True)
@@ -219,4 +216,4 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         return self.translate('py', 'Calculate Local Metric')
 
     def createInstance(self):
-        return CalculateLocalMetric(self.Graphab)
+        return CalculateLocalMetric(self.plugin)

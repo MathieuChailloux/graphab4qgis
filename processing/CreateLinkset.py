@@ -46,8 +46,8 @@ class CreateLinkset(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, Graphab):
-        super().__init__(Graphab)
+    def __init__(self, plugin):
+        super().__init__(plugin)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -154,9 +154,10 @@ class CreateLinkset(GraphabAlgoProcessing):
     def postProcessAlgorithm(self, context, feedback):
         """After the execution of the processing, this function
         add and show the new Linkset in the map. """
-        if not self.executionError:
+        project = self.plugin.projects[self.projectPath]
+        if not (self.executionError or project is None):
             # if the project is already loaded add the Linkset that has been created
-            self.Graphab.GraphabProject.addLinksetProject(self.linksetName, self.projectPath)
+            project.addLinksetProject(self.linksetName)
 
         return {}
 
@@ -179,4 +180,4 @@ class CreateLinkset(GraphabAlgoProcessing):
 
 
     def createInstance(self):
-        return CreateLinkset(self.Graphab)
+        return CreateLinkset(self.plugin)

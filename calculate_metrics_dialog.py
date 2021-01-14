@@ -36,7 +36,7 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(
 
 
 class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, metricsNames, typeMetrics, Graphab):
+    def __init__(self, metricsNames, typeMetrics, plugin):
         """Constructor."""
         super(CalculateMetricDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
@@ -49,12 +49,12 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         self.metricsNames = metricsNames
         self.typeMetrics = typeMetrics
         
-        self.Graphab = Graphab
+        self.plugin = plugin
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
         self.metricComboBox.addItems(self.metricsNames)
         self.metricComboBox.currentIndexChanged.connect(self.updateDPParameters)
-        self.unitComboBox.addItems(Graphab.UNITS)
-        self.pComboBox.addItems(Graphab.PROBA_DIST)
+        self.unitComboBox.addItems(plugin.UNITS)
+        self.pComboBox.addItems(plugin.PROBA_DIST)
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -63,16 +63,16 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
     
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.Graphab.java:
-            self.Graphab.showJavaNotFound()
+        if not self.plugin.java:
+            self.plugin.showJavaNotFound()
             return
         # upgrade the list of loaded project
-        self.Graphab.GraphabProject.updateLoadedProject()
-        if len(self.Graphab.tabFileNameProject) == 0:
+        self.projects = self.plugin.getProjects()
+        if len(self.projects) == 0:
             return
 
         self.projectComboBox.clear()
-        self.projectComboBox.addItems([prj.name for prj in self.Graphab.tabProject])
+        self.projectComboBox.addItems([prj.project.name for prj in self.projects])
         self.adjustSize()
         self.show()
 
@@ -89,18 +89,18 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         """Open a window to select a project if there is no project selected yet and 
         initialize some items with project values"""
 
-        project = self.Graphab.tabProject[index]
+        project = self.projects[index]
 
         # populate the combobox with graphs and show it
         self.graphComboBox.clear()
-        self.graphComboBox.addItems([graph.name for graph in project.graphs])
+        self.graphComboBox.addItems([graph.name for graph in project.project.graphs])
 
     #--------------------------------------------------------------------------
     
     def calcMetric(self):
         """Get all parameters set by the user and send them to the processing to calculate metrics"""
         indProject = self.projectComboBox.currentIndex()
-        pathProject = self.Graphab.tabFileNameProject[indProject]
+        pathProject = self.projects[indProject].projectFile
 
         # get name of the selected graph
         graphName = self.graphComboBox.currentText()

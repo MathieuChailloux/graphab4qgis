@@ -35,7 +35,7 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'graph_symbology_dialog.ui'))
 
 class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, graphab):
+    def __init__(self, plugin):
         """Constructor."""
         super(GraphSymbologyDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
@@ -46,11 +46,10 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
         self.setupUi(self)
 
         # Link the window to the main object (Graphab) for shared variables
-        self.Graphab = graphab
+        self.plugin = plugin
         self.projectGroup = None
-
         # populate the combobox with existing style files names
-        self.colorComboBox.addItems(self.Graphab.stylesTabUnabled)
+        self.colorComboBox.addItems(self.plugin.stylesTabUnabled)
 
         self.graphComboBox.currentIndexChanged.connect(self.selectGraph)
         
@@ -62,37 +61,36 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
         the size depends of  the Capacity of circles or not."""
 
         # Verif if a Project has been deleted
-        self.Graphab.GraphabProject.updateLoadedProject()
+        projects = self.plugin.getProjects()
+        self.projectGroup = None
 
         # Get the current selected layer if it exist
-        nodeSelected = self.Graphab.iface.layerTreeView().currentNode()
-
-        # create a list with all graphs name
-        listGraphName = []
-        for project in self.Graphab.tabProject:
-            for graph in project.graphs:
-                listGraphName.append(graph.name)
-
-        # Verif if there is Graph availables and stop the function if not
-        if len(listGraphName) == 0:
-            QMessageBox.information(self.Graphab.iface.mainWindow(), "Graphab", "There is no graph in open projects")
-            return
-
+        nodeSelected = self.plugin.iface.layerTreeView().currentNode()
         graphGroup = None
-        if nodeSelected.name() in listGraphName:
-            self.projectGroup = nodeSelected.parent().parent()
-            graphGroup = nodeSelected
-        elif len(self.Graphab.tabProject) == 1:
-            self.projectGroup = QgsProject.instance().layerTreeRoot().findGroup(self.Graphab.tabProject[0].name)
-        elif nodeSelected.parent() == QgsProject.instance().layerTreeRoot() and nodeSelected.name() in [project.name for project in self.Graphab.tabProject]:
-            self.projectGroup = nodeSelected
-        else:
-            QMessageBox.information(self.Graphab.iface.mainWindow(), "Graphab", "Select a graph or a project before.")
-            return
+        for project in projects:
+            for graph in project.project.graphs:
+                if nodeSelected.name() == graph.name:
+                    graphGroup = nodeSelected
+                    self.projectGroup = project.projectGroup
+
+        if self.projectGroup is None:
+            if len(projects) == 1:
+                self.projectGroup = projects[0].projectGroup
+            elif "GraphabProject" in nodeSelected.customProperties():
+                self.projectGroup = self.plugin.projects[nodeSelected.customProperty("GraphabProject")].projectGroup
+            else:
+                QMessageBox.information(self.plugin.iface.mainWindow(), "Graphab", "Select a graph or a project before.")
+                return
 
         #populate the combobox with existing groups names
+        # Verif if there is Graph availables and stop the function if not
+        graphsName = [groupGraphLoop.name() for groupGraphLoop in self.projectGroup.children()[0].children()]
+        if len(graphsName) == 0:
+            QMessageBox.information(self.plugin.iface.mainWindow(), "Graphab",
+                                    "There is no graph in selected project")
+            return
         self.graphComboBox.clear()
-        self.graphComboBox.addItems([groupGraphLoop.name() for groupGraphLoop in self.projectGroup.children()[0].children()])
+        self.graphComboBox.addItems(graphsName)
         if graphGroup != None:
             try:
                 self.graphComboBox.setCurrentIndex(self.projectGroup.children()[0].children().index(graphGroup))
@@ -158,7 +156,7 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
         defaultSize = self.checkBox.isChecked()
 
         # Use paremeters to change the symbology of a specific Graph
-        self.Graphab.GraphabStyle.prepareStyle(fieldname, layerGraph.layer(), styleName, minScale, maxScale, defaultSize)
+        self.plugin.GraphabStyle.prepareStyle(fieldname, layerGraph.layer(), styleName, minScale, maxScale, defaultSize)
 
         # Set visible on the QGIS layer window the edited Graph
         layerGraph.setItemVisibilityChecked(True)

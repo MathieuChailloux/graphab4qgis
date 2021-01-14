@@ -46,8 +46,8 @@ class CalculateCorridor(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, Graphab):
-        super().__init__(Graphab)
+    def __init__(self, plugin):
+        super().__init__(plugin)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -88,7 +88,7 @@ class CalculateCorridor(GraphabAlgoProcessing):
             QgsProcessingParameterEnum(
                 self.DISTUNIT,
                 self.translate('py', 'Distance unit'),
-                self.Graphab.UNITS,
+                self.plugin.UNITS,
                 allowMultiple=False,
                 defaultValue=0,
                 optional=False
@@ -133,14 +133,14 @@ class CalculateCorridor(GraphabAlgoProcessing):
 
     def postProcessAlgorithm(self, context, feedback):
 
-        if self.executionError:
+        if self.executionError and not self.projectPath in self.plugin.projects.keys():
             return {}
 
-        projectGroup = self.Graphab.GraphabProject.getProjectGroup(self.projectPath)
+        projectGroup = self.plugin.projects[self.projectPath].projectGroup
         prjDir = QFileInfo(self.projectPath).dir()
         fileInfo = QFileInfo(prjDir, self.linksetName + '-corridor-' + self.loglines[-1].split(' : ')[1] + "-1.tif")
 
-        if projectGroup and fileInfo.exists():
+        if fileInfo.exists():
             # Load the file and add it to the project group
             layer = QgsRasterLayer(fileInfo.filePath(), fileInfo.baseName())
             QgsProject.instance().addMapLayer(layer, False)
@@ -167,4 +167,4 @@ class CalculateCorridor(GraphabAlgoProcessing):
         return self.translate('py', 'Create corridors')
 
     def createInstance(self):
-        return CalculateCorridor(self.Graphab)
+        return CalculateCorridor(self.plugin)

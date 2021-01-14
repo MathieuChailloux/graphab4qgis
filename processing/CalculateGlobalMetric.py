@@ -49,8 +49,8 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, Graphab):
-        super().__init__(Graphab)
+    def __init__(self, plugin):
+        super().__init__(plugin)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -94,7 +94,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
             QgsProcessingParameterEnum(
                 self.METRICSNAME,
                 self.translate('py', 'Global metric'),
-                self.Graphab.GMETRICS,
+                self.plugin.GMETRICS,
                 allowMultiple=False,
                 defaultValue=0
             )
@@ -105,7 +105,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
             QgsProcessingParameterEnum(
                 self.DISTUNIT,
                 self.translate('py', 'Distance unit'),
-                self.Graphab.UNITS,
+                self.plugin.UNITS,
                 allowMultiple=False,
                 defaultValue=0,
                 optional=False
@@ -128,7 +128,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         self.addParameter(
             QgsProcessingParameterEnum(self.PPARAMETER,
                 self.translate('py', 'Probability'),
-                self.Graphab.PROBA_DIST,
+                self.plugin.PROBA_DIST,
                 allowMultiple=False,
                 defaultValue=0
             )
@@ -152,10 +152,10 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
         graphName = self.parameterAsString(parameters, self.GRAPHNAME, context)
-        metricsName = self.Graphab.GMETRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
+        metricsName = self.plugin.GMETRICS[self.parameterAsInt(parameters, self.METRICSNAME, context)]
         dValue = self.parameterAsDouble(parameters, self.DPARAMETER, context)
         distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
-        pValue = self.Graphab.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
+        pValue = self.plugin.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
         
         project = os.path.normcase(r''+project)
             
@@ -200,4 +200,4 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         return self.translate('py', 'Calculate Global Metric')
 
     def createInstance(self):
-        return CalculateGlobalMetric(self.Graphab)
+        return CalculateGlobalMetric(self.plugin)
