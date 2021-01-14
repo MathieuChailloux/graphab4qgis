@@ -46,8 +46,8 @@ class CreateGraph(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self,Graphab):
-        super().__init__(Graphab)
+    def __init__(self,plugin):
+        super().__init__(plugin)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -99,7 +99,7 @@ class CreateGraph(GraphabAlgoProcessing):
             QgsProcessingParameterEnum(
                 self.DISTUNIT,
                 self.translate('py', 'Distance unit'),
-                self.Graphab.UNITS,
+                self.plugin.UNITS,
                 allowMultiple=False,
                 defaultValue=0,
                 optional=False
@@ -155,9 +155,10 @@ class CreateGraph(GraphabAlgoProcessing):
     def postProcessAlgorithm(self, context, feedback):
         """After the execution of the processing, this function
         add and show the new Graph in the map. """
-        if not self.executionError:
+        project = self.plugin.projects[self.projectPath]
+        if not (self.executionError or project is None):
             # if the project is already loaded add the Graph that has been created
-            self.Graphab.GraphabProject.addGraphProject(self.graphName, self.projectPath)
+            project.addGraphProject(self.graphName)
 
         return {}
 
@@ -180,4 +181,4 @@ class CreateGraph(GraphabAlgoProcessing):
         return self.translate('py', 'Create Graph')
 
     def createInstance(self):
-        return CreateGraph(self.Graphab)
+        return CreateGraph(self.plugin)

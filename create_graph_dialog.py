@@ -35,7 +35,7 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(
 
 
 class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, Graphab):
+    def __init__(self, plugin):
         """Constructor."""
         super(CreateGraphDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
@@ -46,9 +46,9 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         self.setupUi(self)
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
         self.pruningCheckBox.clicked.connect(self.showDist)
-        self.unitComboBox.addItems(Graphab.UNITS)
+        self.unitComboBox.addItems(plugin.UNITS)
 
-        self.Graphab = Graphab
+        self.plugin = plugin
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
         
@@ -56,17 +56,17 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
     
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.Graphab.java:
-            self.Graphab.showJavaNotFound()
+        if not self.plugin.java:
+            self.plugin.showJavaNotFound()
             return
 
         # upgrade the list of loaded project
-        self.Graphab.GraphabProject.updateLoadedProject()
-        if len(self.Graphab.tabProject) == 0:
+        self.projects = self.plugin.getProjects()
+        if len(self.projects) == 0:
             return
 
         self.projectComboBox.clear()
-        self.projectComboBox.addItems([prj.name for prj in self.Graphab.tabProject])
+        self.projectComboBox.addItems([prj.project.name for prj in self.projects])
         self.adjustSize()
         self.show()
 
@@ -81,12 +81,12 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
     def select_project(self, index):
         """Open a window to select a project if there is no project selected yet and 
         initialize some items with project values"""
-        project = self.Graphab.tabProject[index]
+        project = self.projects[index]
         
         # find a non-use graph name
         basicName = "newGraph"
         counter = 1
-        while (basicName+str(counter)) in [graph.name for graph in project.graphs]:
+        while (basicName+str(counter)) in [graph.name for graph in project.project.graphs]:
             counter += 1
 
         # set the default graph name found
@@ -94,7 +94,7 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         
         # populate the combo box with all available linkset
         self.linksetComboBox.clear()
-        self.linksetComboBox.addItems([linkset.name for linkset in project.costLinks])
+        self.linksetComboBox.addItems([linkset.name for linkset in project.project.costLinks])
 
     # --------------------------------------------------------------------------
 
@@ -108,7 +108,7 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         """Get all parameters set by the user and send them to the processing to create a Graph"""
         # get the name of the linkset selected
         indProject = self.projectComboBox.currentIndex()
-        pathProject = self.Graphab.tabFileNameProject[indProject]
+        pathProject = self.projects[indProject].projectFile
         linksetName = self.linksetComboBox.currentText()
 
         # get the graph name

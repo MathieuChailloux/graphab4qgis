@@ -34,9 +34,9 @@ import tempfile
 class GraphabStyle:
     """QGIS Plugin Implementation."""
 
-    def __init__(self, Graphab):
-        # Link the object to the main object (Graphab) for shared variables
-        self.Graphab = Graphab
+    def __init__(self, plugin):
+        # Link the object to the main object (GraphabPlugin) for shared variables
+        self.plugin = plugin
 
     #--------------------------------------------------------------------------
     
@@ -121,7 +121,7 @@ class GraphabStyle:
             
         # refresh
         layer.triggerRepaint()
-        self.Graphab.iface.layerTreeView().refreshLayerSymbology(layer.id())
+        self.plugin.iface.layerTreeView().refreshLayerSymbology(layer.id())
     
     #--------------------------------------------------------------------------
     
@@ -137,7 +137,7 @@ class GraphabStyle:
          
         # repaint the layer
         layer.triggerRepaint()
-        self.Graphab.iface.layerTreeView().refreshLayerSymbology(layer.id())
+        self.plugin.iface.layerTreeView().refreshLayerSymbology(layer.id())
     
     #--------------------------------------------------------------------------
     
@@ -153,4 +153,4 @@ class GraphabStyle:
          
         # repaint the layer
         layer.triggerRepaint()
-        self.Graphab.iface.layerTreeView().refreshLayerSymbology(layer.id())
+        self.plugin.iface.layerTreeView().refreshLayerSymbology(layer.id())

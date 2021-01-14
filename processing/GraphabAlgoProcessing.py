@@ -32,30 +32,27 @@ __copyright__ = '(C) 2020 by ThéMA'
 __revision__ = '$Format:%H$'
 
 import io
-import sys
-from builtins import Exception, IOError
+import subprocess
+from builtins import IOError
 
-from PyQt5.QtCore import QCoreApplication, QFile, QUrl, QIODevice, QEventLoop
-from PyQt5.QtNetwork import QNetworkRequest, QNetworkAccessManager
+from PyQt5.QtCore import QCoreApplication
 from qgis.core import (
     QgsProcessingAlgorithm,
     QgsMessageLog,
-    Qgis, QgsNetworkAccessManager, QgsFileDownloader
+    Qgis
 )
 
-import subprocess
-import os
 
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
     This Processing algorithms should extend the QgsProcessingAlgorithm
     class because it's the main file that execute command.
     """
-    def __init__(self, Graphab = None):
+    def __init__(self, plugin = None):
         super().__init__()
         
         self.executionError = False
-        self.Graphab = Graphab
+        self.plugin = plugin
         self.loglines = []
 
     def group(self):
@@ -85,7 +82,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         this function get important values to make post execution like loading a new Linkset or Graph.
         """
 
-        fused_command = getGraphabCommand() + parameters
+        fused_command = self.provider().getGraphabCommand() + parameters
         QgsMessageLog.logMessage(str(fused_command), 'Processing', Qgis.Info)
         feedback.pushInfo('Graphab command:\n')
         feedback.pushCommandInfo(str(fused_command) + "\n\n")
@@ -135,122 +132,3 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
         QgsMessageLog.logMessage(''.join(self.loglines), 'Processing', Qgis.Info)
         
         return {}
-
-
-def getGraphabCommand():
-    inputJar = os.path.normcase(r''+os.path.join(os.path.dirname(os.path.realpath(__file__)), 'graphab-2.6.jar'))
-    jarFile = QFile(inputJar)
-    if not jarFile.exists():
-        downloadGraphab(inputJar)
-        if not jarFile.exists():
-            raise IOError("Impossible to download Graphab software. Check log messages")
-
-    return [getJavaCommand(), "-Djava.awt.headless=true", "-jar", inputJar]
-
-def downloadGraphab(jarFile):
-    url = QUrl("http://thema.univ-fcomte.fr/productions/download.php?name=graphab&version=2.6&username=Graph4QGis&institution=Python")
-
-    def downloadFailed(error):
-        errorMessage = "Impossible to download Graphab software, check your internet connexion.\nDetails : ".join(error)
-        QgsMessageLog.logMessage(errorMessage, 'Processing', Qgis.Critical)
-
-    loop = QEventLoop()
-    downloader = QgsFileDownloader(url, jarFile, delayStart=True)
-
-    # connecting signals to functions
-    downloader.downloadExited.connect(loop.quit)
-    downloader.downloadError.connect(downloadFailed)
-
-    downloader.startDownload()
-    loop.exec_()
-
-
-def getJavaCommand():
-    java = 'java'
-    if sys.platform == 'win32':
-        java = 'javaw.exe'
-
-    java_path = os.getenv("JAVA_HOME")
-    if java_path != None:
-        return os.path.join(java_path, 'bin', java)
-    else:
-        if sys.platform == 'win32':
-            cmd = getJavaWin(java)
-            if cmd:
-                return cmd
-            else:
-                for java_dir in ["Java", "AdoptOpenJDK"]:
-                    java_path = "C:\\Program Files\\" + java_dir
-                    if os.path.isdir(java_path):
-                        for jdir in os.listdir(java_path):
-                            javaExec = os.path.join(java_path, jdir, "bin", java)
-                            if os.path.isfile(javaExec):
-                                return javaExec
-        return java
-
-def getJavaWin(program):
-    import os
-    def is_exe(fpath):
-        return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
-
-    for path in getJavaHomesWin():
-        path = path.strip('"')
-        exe_file = os.path.join(path, 'bin', program)
-        if is_exe(exe_file):
-            return exe_file
-
-    for path in getenv_system("PATH").split(os.pathsep):
-        path = path.strip('"')
-        exe_file = os.path.join(path, program)
-        if is_exe(exe_file):
-            return exe_file
-    return None
-
-# This function gets a system variable
-# it was necessary to use this instead of os.environ["PATH"] because QGIS overwrites the path variable
-# the win32 libraries appear not to be part of the standard python install, but they are included in the
-# python version that comes with QGIS
-def getenv_system(varname):
-    v = ''
-    try:
-        import win32api
-        import win32con
-    except:
-        return v
-
-    try:
-        rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment')
-        try:
-            v = str(win32api.RegQueryValueEx(rkey, varname)[0])
-            v = win32api.ExpandEnvironmentStrings(v)
-        except:
-            pass
-    finally:
-        win32api.RegCloseKey(rkey)
-    return v
-
-def getJavaHomesWin():
-
-    javahomes = []
-    try:
-        import win32api
-        import win32con
-    except:
-        return javahomes
-
-    try:
-        rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SOFTWARE\\JavaSoft\\Java Runtime Environment')
-        versions = win32api.RegEnumKeyEx(rkey)
-        for version in versions:
-            try:
-                vkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
-                                           'SOFTWARE\\JavaSoft\\Java Runtime Environment\\' + version[0])
-                javahomes.append(str(win32api.RegQueryValueEx(vkey, 'JavaHome')[0]))
-                win32api.RegCloseKey(vkey)
-            except:
-                pass
-        win32api.RegCloseKey(rkey)
-    except:
-        pass
-
-    return javahomes

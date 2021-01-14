@@ -49,8 +49,8 @@ class CreateProject(GraphabAlgoProcessing):
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
     
-    def __init__(self, Graphab):
-        super().__init__(Graphab)
+    def __init__(self, plugin):
+        super().__init__(plugin)
 
     # Constants used to refer to parameters and outputs. They will be
     # used when calling the algorithm from another algorithm, or when
@@ -185,7 +185,7 @@ class CreateProject(GraphabAlgoProcessing):
         add and show the new Graph in the map. """
         if not self.executionError:
             # if the project is already loaded add the Graph that has been created
-            self.Graphab.GraphabProject.loadProject(self.projectFile)
+            self.plugin.loadProject(self.projectFile)
 
         return {}
 
@@ -208,4 +208,4 @@ class CreateProject(GraphabAlgoProcessing):
 
 
     def createInstance(self):
-        return CreateProject(self.Graphab)
+        return CreateProject(self.plugin)
