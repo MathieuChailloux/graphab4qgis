@@ -63,10 +63,10 @@ class GraphabProvider(QgsProcessingProvider):
         return ProcessingConfig.getSetting('ACTIVATE_GRAPHAB')
 
     def getMaxMem(self):
-        return ProcessingConfig.getSetting('MEMORY_GRAPHAB')
+        return float(ProcessingConfig.getSetting('MEMORY_GRAPHAB'))
 
     def getNbProc(self):
-        return ProcessingConfig.getSetting('PROC_GRAPHAB')
+        return int(ProcessingConfig.getSetting('PROC_GRAPHAB'))
 
     def getJavaPath(self):
         return ProcessingConfig.getSetting('JAVA_GRAPHAB')
@@ -124,11 +124,11 @@ class GraphabProvider(QgsProcessingProvider):
                 raise IOError("Impossible to download Graphab software. Check log messages")
 
         command = [self.getJavaCommand(), "-Djava.awt.headless=true"]
-        if self.getMaxMem() != "0":
-            command.append("-Xmx" + self.getMaxMem() + "g")
+        if self.getMaxMem() > 0:
+            command.append("-Xmx" + str(self.getMaxMem()) + "g")
         command += ["-jar", inputJar]
-        if self.getNbProc() != "0":
-            command += ["-proc", self.getNbProc()]
+        if self.getNbProc() > 0:
+            command += ["-proc", str(self.getNbProc())]
         return command
 
     def downloadGraphab(self, jarFile):
