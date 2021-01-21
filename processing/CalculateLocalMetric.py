@@ -171,7 +171,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         # reload the project csv layers if the project is already loaded
         project.reloadPatchCSV()
         if self.metricsName == 'BC':
-            for graph in project.graphs:
+            for graph in project.project.graphs:
                 if graph.name == self.graphName:
                     project.reloadLinksetCSV(graph.costLink.name)
 

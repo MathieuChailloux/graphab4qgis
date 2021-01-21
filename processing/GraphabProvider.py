@@ -42,7 +42,7 @@ class GraphabProvider(QgsProcessingProvider):
         ProcessingConfig.addSetting(Setting(self.name(), 'ACTIVATE_GRAPHAB',
                                             self.plugin.translate('py', 'Activate'), True))
         ProcessingConfig.addSetting(Setting(self.name(), 'MEMORY_GRAPHAB',
-                                            self.plugin.translate('py', 'Max memory for Java in Gb'), 0.0))
+                                            self.plugin.translate('py', 'Max memory for Java in Gb'), 0))
         ProcessingConfig.addSetting(Setting(self.name(), 'PROC_GRAPHAB',
                                             self.plugin.translate('py', 'Processors/Cores used'), 0))
         ProcessingConfig.addSetting(Setting(self.name(), 'JAVA_GRAPHAB',
@@ -63,7 +63,7 @@ class GraphabProvider(QgsProcessingProvider):
         return ProcessingConfig.getSetting('ACTIVATE_GRAPHAB')
 
     def getMaxMem(self):
-        return float(ProcessingConfig.getSetting('MEMORY_GRAPHAB'))
+        return int(ProcessingConfig.getSetting('MEMORY_GRAPHAB'))
 
     def getNbProc(self):
         return int(ProcessingConfig.getSetting('PROC_GRAPHAB'))
