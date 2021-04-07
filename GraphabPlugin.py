@@ -50,6 +50,9 @@ from .create_linkset_dialog import CreateLinksetDialog
 from .calculate_metrics_dialog import CalculateMetricDialog
 from .corridor_dialog import CorridorDialog
 
+# Import os raster project
+from .OsRaster.OsRaster import OsRaster
+
 
 class GraphabPlugin:
     """QGIS Plugin Implementation."""
@@ -107,6 +110,9 @@ class GraphabPlugin:
         self.CalculateMetricDialogGlobal = CalculateMetricDialog(self.GMETRICS, 0, self)
         self.CalculateMetricDialogLocal = CalculateMetricDialog(self.LMETRICS, 1, self)
         self.CorridorDialog = CorridorDialog(self)
+
+        # Initialization of OsRaster
+        self.OsRaster = OsRaster(self)
 
         self.graphabProvider = GraphabProvider(self)
         QgsApplication.processingRegistry().addProvider(self.graphabProvider)
@@ -271,6 +277,13 @@ class GraphabPlugin:
             ':/plugins/graphab-for-qgis/icons/icon_symbo.png',
             text=self.translate('py', u'Display metric'),
             callback=self.GraphSymbologyDialog.showDialog,
+            parent=self.iface.mainWindow())
+
+        # OsRaster button for rasterize vector and/or merge rasters file
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_rasterize.png',
+            text=self.translate('py', u'Rasterize'),
+            callback=self.OsRaster.showDialog,
             parent=self.iface.mainWindow())
 
     # --------------------------------------------------------------------------

@@ -11,5 +11,6 @@
         <file>icons/icon_mlocal.png</file>
         <file>icons/icon_mglobal.png</file>
         <file>icons/icon_corridor.png</file>
+        <file>icons/icon_rasterize.png</file>
     </qresource>
 </RCC>
