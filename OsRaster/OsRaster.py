@@ -58,7 +58,6 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # Initialization of windows that allow you to add raster and vector files
         self.RasterDialog = RasterDialog(self)
-        self.VectorDialog = VectorDialog(self)
 
         self.plugin = plugin
 
@@ -84,6 +83,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     def addRaster(self):
         # creation of an OsRaster_option_raster_window and initilization
         returnValue = self.RasterDialog.showDialog()
+        print(returnValue)
 
         # waiting for a result like None or multiple data
             #  if not None : get the rasterTableWidget and add a new ligne with differents wanted elements
@@ -93,7 +93,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
     def addVector(self):
         # creation of an OsRaster_option_vector_window and initilization
+        self.VectorDialog = VectorDialog(self)
         returnValue = self.VectorDialog.showDialog()
+        print(returnValue)
 
         # waiting for a result like None or multiple data
             # get the vectorTableWidget and add a new ligne with differents wanted elements

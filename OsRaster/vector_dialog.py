@@ -30,9 +30,14 @@ import os
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
+from qgis.core import QgsVectorLayer
+
+from PyQt5.QtCore import QFileInfo
+
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'OsRaster_option_vector_window.ui'))
+
 
 class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
     def __init__(self, plugin):
@@ -45,10 +50,25 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
 
+        # initialize specifications about how window elements are in the beginning
+
         # initialize connections between actions on window elements and functions
+        self.fileQgsFileWidget.fileChanged.connect(self.select_vector)
+        self.typeButtonGroup.buttonToggled.connect(self.showSelectedValueTypeInput)
+        self.bufferCheckBox.toggled.connect(self.showBufferInput)
 
-
+        # initialize globals variables
         self.plugin = plugin
+
+        self.vectorLayer = None
+        self.fileInfo = None
+
+        self.valueType = 'Field'
+        self.burnInValue = None
+
+        self.allTouch = False
+
+        self.bufferValue = None
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -59,7 +79,126 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         """Initialize basic window and waiting for any action of the user"""
 
         result = self.exec_()
-        # See if OK was pressed
-        if result:
-            # get all parameters set
+        # See if OK was pressed and wanted parameters are set
+        if result and self.vectorLayer is not None and self.fileInfo is not None:
+
+            if self.fieldRadioButton.isChecked():
+                self.valueType = 'Field'
+                self.burnInValue = self.fieldComboBox.currentField()
+
+                if self.burnInValue == '':
+                    return None
+            else:
+                self.valueType = 'Fixed'
+                self.burnInValue = self.valueLineEdit.text()
+
+                if not self.isFloat(self.burnInValue):
+                    self.burnInValue = 0
+                else:
+                    self.burnInValue = float(self.burnInValue)
+
+            self.allTouch = self.allTouchCheckBox.isChecked()
+
+            if self.bufferCheckBox.isChecked():
+                self.bufferValue = self.bufferLineEdit.text()
+
+                if not self.isFloat(self.bufferValue):
+                    self.bufferValue = 0
+                else:
+                    self.bufferValue = float(self.bufferValue)
+            else:
+                self.bufferValue = None
+
+            # Return every parameters needed
+            return {"vectorLayer": self.vectorLayer,
+                    "fileInfo": self.fileInfo,
+                    "valueType": self.valueType,
+                    "burnInValue": self.burnInValue,
+                    "allTouch": self.allTouch,
+                    "bufferValue": self.bufferValue}
+
+        return None
+
+    # --------------------------------------------------------------------------
+
+    def select_vector(self):
+        """Get the path of a file from the QgsFileWidget and try to load it if it exists"""
+
+        # Get a list of all paths selected by the user with the QgsFileWidget object
+        filePathTab = self.fileQgsFileWidget.splitFilePaths(self.fileQgsFileWidget.filePath())
+
+        # If there is no paths selected we stop the process
+        if len(filePathTab) < 1:
+            self.resetNoFile()
+            return
+
+        # Else we get the first path of the list
+        filePathStr = filePathTab[0]
+
+        # If there is no existing file with the current path we stop the process
+        if not os.path.exists(filePathStr) or not os.path.isfile(filePathStr):
+            self.resetNoFile()
+            return
+
+        # Else we get his name, filepath and suffix
+        fileInfo = QFileInfo(filePathStr)
+        filePath = fileInfo.filePath()
+        baseName = fileInfo.baseName()
+        suffix = fileInfo.completeSuffix()
+
+        # If that's not the suffix of a vector file we stop the process
+        if suffix != "shp":
+            self.resetNoFile()
+            return
+
+        # Load the file as a vector layer and stock it in a global variable
+        vectorLayer = QgsVectorLayer(filePath, baseName)
+
+        self.vectorLayer = vectorLayer
+        self.fileInfo = fileInfo
+        self.addAllFieldsName(vectorLayer)
+        self.disableAllWindowGroupElements(False)
+
+    # --------------------------------------------------------------------------
+
+    def showSelectedValueTypeInput(self):
+        self.fieldComboBox.setEnabled(self.fieldRadioButton.isChecked())
+        self.valueLineEdit.setEnabled(self.valueRadioButton.isChecked())
+
+    def showBufferInput(self):
+        self.bufferLineEdit.setEnabled(self.bufferCheckBox.isChecked())
+
+    # --------------------------------------------------------------------------
+
+    def addAllFieldsName(self, vector=None):
+        if vector is None:
+            self.fieldComboBox.clear()
+            self.fieldComboBox.setEnabled(False)
+        else:
+            self.fieldComboBox.setLayer(vector)
+            if len(vector.fields()) > 0:
+                self.fieldComboBox.setField(vector.fields().names()[0])
+            self.fieldComboBox.setEnabled(self.fieldRadioButton.isChecked())
+
+    # --------------------------------------------------------------------------
+
+    def disableAllWindowGroupElements(self, bool=True):
+        self.valueGroupBox.setEnabled(not bool)
+        self.optionsGroupBox.setEnabled(not bool)
+
+    # --------------------------------------------------------------------------
+
+    def resetNoFile(self):
+        self.disableAllWindowGroupElements()
+        self.addAllFieldsName()
+        self.vectorLayer = None
+        self.fileInfo = None
+
+    # --------------------------------------------------------------------------
+
+    def isFloat(self, string):
+        try:
+            float(string)
             return True
+        except ValueError:
+            return False

@@ -69,10 +69,16 @@
     <bool>false</bool>
    </property>
    <property name="fullUrl">
-    <bool>false</bool>
+    <bool>true</bool>
+   </property>
+   <property name="dialogTitle">
+    <string>Select a vector file</string>
    </property>
    <property name="filter">
-    <string/>
+    <string>*.shp</string>
+   </property>
+   <property name="options">
+    <set>QFileDialog::ReadOnly</set>
    </property>
   </widget>
   <widget class="QLabel" name="fileLabel">
@@ -89,6 +95,9 @@
    </property>
   </widget>
   <widget class="QGroupBox" name="valueGroupBox">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="geometry">
     <rect>
      <x>10</x>
@@ -104,7 +113,7 @@
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>10</y>
+      <y>20</y>
       <width>381</width>
       <height>21</height>
      </rect>
@@ -130,6 +139,9 @@
     </property>
    </widget>
    <widget class="QLabel" name="fieldLabel">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>10</x>
@@ -143,6 +155,9 @@
     </property>
    </widget>
    <widget class="QLabel" name="valueLabel">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>190</x>
@@ -159,7 +174,7 @@
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>30</y>
+      <y>40</y>
       <width>171</width>
       <height>21</height>
      </rect>
@@ -178,7 +193,7 @@
     <property name="geometry">
      <rect>
       <x>180</x>
-      <y>30</y>
+      <y>40</y>
       <width>191</width>
       <height>21</height>
      </rect>
@@ -191,6 +206,9 @@
     </attribute>
    </widget>
    <widget class="QgsFieldComboBox" name="fieldComboBox">
+    <property name="enabled">
+     <bool>false</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>10</x>
@@ -199,12 +217,18 @@
       <height>21</height>
      </rect>
     </property>
+    <property name="currentIndex">
+     <number>-1</number>
+    </property>
     <property name="maxVisibleItems">
      <number>10</number>
     </property>
    </widget>
   </widget>
   <widget class="QGroupBox" name="optionsGroupBox">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="geometry">
     <rect>
      <x>10</x>
