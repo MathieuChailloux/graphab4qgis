@@ -92,7 +92,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.valueType = 'Fixed'
                 self.burnInValue = self.valueLineEdit.text()
 
-                if not self.isFloat(self.burnInValue):
+                if not self.isFloat(self.burnInValue) or float(self.burnInValue) < 0:
                     self.burnInValue = 0
                 else:
                     self.burnInValue = float(self.burnInValue)
@@ -102,7 +102,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             if self.bufferCheckBox.isChecked():
                 self.bufferValue = self.bufferLineEdit.text()
 
-                if not self.isFloat(self.bufferValue):
+                if not self.isFloat(self.bufferValue) or float(self.bufferValue) < 0:
                     self.bufferValue = 0
                 else:
                     self.bufferValue = float(self.bufferValue)

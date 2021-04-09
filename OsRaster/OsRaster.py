@@ -56,9 +56,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.addVectorPushButton.clicked.connect(self.addVector)
         self.addVectorPushButton.clicked.connect(self.removeVector)
 
-        # Initialization of windows that allow you to add raster and vector files
-        self.RasterDialog = RasterDialog(self)
-
+        # initialize globals variables
         self.plugin = plugin
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
@@ -82,6 +80,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
     def addRaster(self):
         # creation of an OsRaster_option_raster_window and initilization
+        self.RasterDialog = RasterDialog(self)
         returnValue = self.RasterDialog.showDialog()
         print(returnValue)
 

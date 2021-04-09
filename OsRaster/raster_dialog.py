@@ -30,6 +30,12 @@ import os
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
+from qgis.core import QgsRasterLayer
+
+from PyQt5.QtCore import QFileInfo, Qt
+
+from PyQt5.QtWidgets import QTableWidgetItem
+
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'OsRaster_option_raster_window.ui'))
@@ -45,10 +51,18 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
 
+        # initialize specifications about how window elements are in the beginning
+
         # initialize connections between actions on window elements and functions
+        self.fileQgsFileWidget.fileChanged.connect(self.select_raster)
 
-
+        # initialize globals variables
         self.plugin = plugin
+
+        self.rasterLayer = None
+        self.fileInfo = None
+
+        self.encoding = None
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -59,7 +73,142 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         """Initialize basic window and waiting for any action of the user"""
 
         result = self.exec_()
-        # See if OK was pressed
-        if result:
-            # get all parameters set
+
+        # See if OK was pressed and wanted parameters are set
+        if result and self.rasterLayer is not None and self.fileInfo is not None:
+
+            sameEncoding = True
+            self.encoding = {}
+
+            # Create a dict of encoding with the qTableWidget
+            for row in range(self.encodingTableWidget.rowCount()):
+                # Get items from the current row from the first and second column
+                _oldCode = self.encodingTableWidget.item(row, 0)
+                _newCode = self.encodingTableWidget.item(row, 1)
+                # If they exist get the text in it, compare them and add them to a dict
+                if _oldCode and _newCode:
+                    oldCode = self.encodingTableWidget.item(row, 0).text()
+                    newCode = self.encodingTableWidget.item(row, 1).text()
+
+                    if not self.isInteger(oldCode) or not self.isInteger(newCode):
+                        return None
+
+                    oldCode = int(oldCode)
+                    newCode = int(newCode)
+
+                    if oldCode != newCode:
+                        sameEncoding = False
+
+                    self.encoding[oldCode] = newCode
+
+                else:
+                    return None
+
+            # Return every parameters needed
+            # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
+            if not sameEncoding:
+                return {"rasterLayer": self.rasterLayer,
+                        "fileInfo": self.fileInfo,
+                        "encoding": self.encoding}
+            else:
+                return {"rasterLayer": self.rasterLayer,
+                        "fileInfo": self.fileInfo,
+                        "encoding": None}
+
+        return None
+
+    # --------------------------------------------------------------------------
+
+    def select_raster(self):
+        """Get the path of a file from the QgsFileWidget and try to load it if it exists"""
+
+        # Get a list of all paths selected by the user with the QgsFileWidget object
+        filePathTab = self.fileQgsFileWidget.splitFilePaths(self.fileQgsFileWidget.filePath())
+
+        # If there is no paths selected we stop the process
+        if len(filePathTab) < 1:
+            self.resetNoFile()
+            return
+
+        # Else we get the first path of the list
+        filePathStr = filePathTab[0]
+
+        # If there is no existing file with the current path we stop the process
+        if not os.path.exists(filePathStr) or not os.path.isfile(filePathStr):
+            self.resetNoFile()
+            return
+
+        # Else we get his name, filepath and suffix
+        fileInfo = QFileInfo(filePathStr)
+        filePath = fileInfo.filePath()
+        baseName = fileInfo.baseName()
+        suffix = fileInfo.completeSuffix()
+
+        # If that's not the suffix of a raster file we stop the process
+        if suffix != "tif":
+            self.resetNoFile()
+            return
+
+        # Load the file as a raster layer and stock it in a global variable
+        rasterLayer = QgsRasterLayer(filePath, baseName)
+
+        self.rasterLayer = rasterLayer
+        self.fileInfo = fileInfo
+        self.populateEncodingTab(rasterLayer)
+        self.encodingTableWidget.setEnabled(True)
+        self.encodingLabel.setEnabled(True)
+
+    # --------------------------------------------------------------------------
+
+    def populateEncodingTab(self, raster=None):
+        """Initialize the encode tab with the selected raster, if raster is None it clear the tab"""
+
+        self.initEncodingTab()
+
+        if raster is None:
+            return
+
+        # Get all unique values from the raster layer to init the table of encoding
+        rows = raster.height()
+        cols = raster.width()
+        dpr = raster.dataProvider()
+
+        bl = dpr.block(1, dpr.extent(), cols, rows)  # 1: band no
+
+        unique_values = list(set([int(bl.value(r, c)) for r in range(rows) for c in range(cols)]))
+
+        # Add a number of row depending of the number of unique values
+        self.encodingTableWidget.setRowCount(len(unique_values))
+
+        # Fill lines
+        counter = 0
+        for code in unique_values:
+            item = QTableWidgetItem(str(code))
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+            self.encodingTableWidget.setItem(counter, 0, item)
+            self.encodingTableWidget.setItem(counter, 1, QTableWidgetItem(str(code)))
+            counter += 1
+
+    def initEncodingTab(self):
+        # set default value of encoding table
+        self.encodingTableWidget.clear()
+        self.encodingTableWidget.setColumnCount(2)
+        self.encodingTableWidget.setHorizontalHeaderLabels(["Code", "Value"])
+
+    # --------------------------------------------------------------------------
+
+    def resetNoFile(self):
+        self.encodingTableWidget.setEnabled(False)
+        self.encodingLabel.setEnabled(False)
+        self.populateEncodingTab()
+        self.rasterLayer = None
+        self.fileInfo = None
+
+    # --------------------------------------------------------------------------
+
+    def isInteger(self, string):
+        try:
+            int(string)
             return True
+        except ValueError:
+            return False

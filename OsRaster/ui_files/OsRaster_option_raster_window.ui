@@ -63,8 +63,23 @@
      <height>27</height>
     </rect>
    </property>
+   <property name="fullUrl">
+    <bool>true</bool>
+   </property>
+   <property name="dialogTitle">
+    <string>Select a raster file</string>
+   </property>
+   <property name="filter">
+    <string>*.tif</string>
+   </property>
+   <property name="options">
+    <set>QFileDialog::ReadOnly</set>
+   </property>
   </widget>
-  <widget class="QLabel" name="encodageLabel">
+  <widget class="QLabel" name="encodingLabel">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="geometry">
     <rect>
      <x>10</x>
@@ -74,18 +89,30 @@
     </rect>
    </property>
    <property name="text">
-    <string>Encodage of values :</string>
+    <string>Encoding of values :</string>
    </property>
   </widget>
-  <widget class="QTableWidget" name="encodageTableWidget">
+  <widget class="QTableWidget" name="encodingTableWidget">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="geometry">
     <rect>
-     <x>10</x>
+     <x>80</x>
      <y>90</y>
-     <width>241</width>
+     <width>251</width>
      <height>241</height>
     </rect>
    </property>
+   <attribute name="horizontalHeaderVisible">
+    <bool>true</bool>
+   </attribute>
+   <attribute name="horizontalHeaderDefaultSectionSize">
+    <number>124</number>
+   </attribute>
+   <attribute name="verticalHeaderVisible">
+    <bool>false</bool>
+   </attribute>
    <column>
     <property name="text">
      <string>Code</string>
