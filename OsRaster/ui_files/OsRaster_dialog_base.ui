@@ -161,13 +161,16 @@
          <enum>Qt::ScrollBarAsNeeded</enum>
         </property>
         <property name="sizeAdjustPolicy">
-         <enum>QAbstractScrollArea::AdjustIgnored</enum>
+         <enum>QAbstractScrollArea::AdjustToContents</enum>
         </property>
         <property name="editTriggers">
-         <set>QAbstractItemView::DoubleClicked|QAbstractItemView::SelectedClicked</set>
+         <set>QAbstractItemView::NoEditTriggers</set>
         </property>
         <property name="alternatingRowColors">
          <bool>false</bool>
+        </property>
+        <property name="selectionMode">
+         <enum>QAbstractItemView::SingleSelection</enum>
         </property>
         <property name="selectionBehavior">
          <enum>QAbstractItemView::SelectRows</enum>
@@ -187,6 +190,9 @@
         <attribute name="horizontalHeaderStretchLastSection">
          <bool>false</bool>
         </attribute>
+        <attribute name="verticalHeaderVisible">
+         <bool>false</bool>
+        </attribute>
         <column>
          <property name="text">
           <string>Name</string>
@@ -195,6 +201,16 @@
         <column>
          <property name="text">
           <string>File</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Type burn-in</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Burn-in value</string>
          </property>
         </column>
         <column>
@@ -227,13 +243,16 @@
          <enum>Qt::ScrollBarAsNeeded</enum>
         </property>
         <property name="sizeAdjustPolicy">
-         <enum>QAbstractScrollArea::AdjustIgnored</enum>
+         <enum>QAbstractScrollArea::AdjustToContents</enum>
         </property>
         <property name="editTriggers">
-         <set>QAbstractItemView::DoubleClicked|QAbstractItemView::SelectedClicked</set>
+         <set>QAbstractItemView::NoEditTriggers</set>
         </property>
         <property name="alternatingRowColors">
          <bool>false</bool>
+        </property>
+        <property name="selectionMode">
+         <enum>QAbstractItemView::SingleSelection</enum>
         </property>
         <property name="selectionBehavior">
          <enum>QAbstractItemView::SelectRows</enum>
@@ -245,7 +264,7 @@
          <number>0</number>
         </property>
         <property name="columnCount">
-         <number>2</number>
+         <number>3</number>
         </property>
         <attribute name="horizontalHeaderVisible">
          <bool>true</bool>
@@ -255,6 +274,9 @@
         </attribute>
         <attribute name="horizontalHeaderDefaultSectionSize">
          <number>100</number>
+        </attribute>
+        <attribute name="verticalHeaderVisible">
+         <bool>false</bool>
         </attribute>
         <attribute name="verticalHeaderHighlightSections">
          <bool>false</bool>
@@ -267,6 +289,11 @@
         <column>
          <property name="text">
           <string>File</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>New encoding</string>
          </property>
         </column>
        </widget>
