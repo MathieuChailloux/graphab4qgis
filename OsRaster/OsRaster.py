@@ -56,7 +56,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.removeRasterPushButton.clicked.connect(self.removeRaster)
 
         self.addVectorPushButton.clicked.connect(self.addVector)
-        self.addVectorPushButton.clicked.connect(self.removeVector)
+        self.removeVectorPushButton.clicked.connect(self.removeVector)
 
         # initialize globals variables
         self.plugin = plugin
@@ -155,14 +155,23 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def removeRaster(self):
-        # verification of a selected element in rasterTableWidget
-            # delete if exist
-        return
+        # get all selected lines from rasterTableWidget
+        row = self.rasterTableWidget.currentRow()
+
+        # if at least one line selected : remove it from the qTable and the rasterTab
+        if row >= 0:
+            self.rasterTableWidget.removeRow(row)
+            self.rasterTab.pop(row)
 
     def removeVector(self):
-        # verification of a selected element in vectorTableWidget
-            # delete if exist
-        return
+        # get all selected lines from vectorTableWidget
+        row = self.vectorTableWidget.currentRow()
+        print(row)
+
+        # if at least one line selected : remove it from the qTable and the vectorTab
+        if row >= 0:
+            self.vectorTableWidget.removeRow(row)
+            self.vectorTab.pop(row)
 
     # --------------------------------------------------------------------------
 
