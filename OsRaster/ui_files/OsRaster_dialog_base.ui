@@ -329,7 +329,7 @@
          <enum>Qt::DownArrow</enum>
         </property>
        </widget>
-       <widget class="QToolButton" name="vectorUptoolButton">
+       <widget class="QToolButton" name="vectorUpToolButton">
         <property name="geometry">
          <rect>
           <x>380</x>

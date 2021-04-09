@@ -54,9 +54,13 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # initialize connections between actions on window elements and functions
         self.addRasterPushButton.clicked.connect(self.addRaster)
         self.removeRasterPushButton.clicked.connect(self.removeRaster)
+        self.rasterUpToolButton.clicked.connect(self.moveUpRaster)
+        self.rasterDownToolButton.clicked.connect(self.moveDownRaster)
 
         self.addVectorPushButton.clicked.connect(self.addVector)
         self.removeVectorPushButton.clicked.connect(self.removeVector)
+        self.vectorUpToolButton.clicked.connect(self.moveUpVector)
+        self.vectorDownToolButton.clicked.connect(self.moveDownVector)
 
         # initialize globals variables
         self.plugin = plugin
@@ -166,12 +170,65 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     def removeVector(self):
         # get all selected lines from vectorTableWidget
         row = self.vectorTableWidget.currentRow()
-        print(row)
 
         # if at least one line selected : remove it from the qTable and the vectorTab
         if row >= 0:
             self.vectorTableWidget.removeRow(row)
             self.vectorTab.pop(row)
+
+    # --------------------------------------------------------------------------
+
+    def moveDownRaster(self):
+        row = self.rasterTableWidget.currentRow()
+        column = self.rasterTableWidget.currentColumn()
+        if self.rasterTableWidget.rowCount() - 1 > row >= 0:
+            self.rasterTableWidget.insertRow(row + 2)
+            for i in range(self.rasterTableWidget.columnCount()):
+                self.rasterTableWidget.setItem(row + 2, i, self.rasterTableWidget.takeItem(row, i))
+                self.rasterTableWidget.setCurrentCell(row + 2, column)
+            self.rasterTableWidget.removeRow(row)
+
+            # update rasterTab index
+            self.rasterTab.insert(row + 1,  self.rasterTab.pop(row))
+
+    def moveUpRaster(self):
+        row = self.rasterTableWidget.currentRow()
+        column = self.rasterTableWidget.currentColumn()
+        if row > 0:
+            self.rasterTableWidget.insertRow(row - 1)
+            for i in range(self.rasterTableWidget.columnCount()):
+                self.rasterTableWidget.setItem(row - 1, i, self.rasterTableWidget.takeItem(row + 1, i))
+                self.rasterTableWidget.setCurrentCell(row - 1, column)
+            self.rasterTableWidget.removeRow(row + 1)
+
+            # update rasterTab index
+            self.rasterTab.insert(row - 1, self.rasterTab.pop(row))
+
+    def moveDownVector(self):
+        row = self.vectorTableWidget.currentRow()
+        column = self.vectorTableWidget.currentColumn()
+        if self.vectorTableWidget.rowCount() - 1 > row >= 0:
+            self.vectorTableWidget.insertRow(row + 2)
+            for i in range(self.vectorTableWidget.columnCount()):
+                self.vectorTableWidget.setItem(row + 2, i, self.vectorTableWidget.takeItem(row, i))
+                self.vectorTableWidget.setCurrentCell(row + 2, column)
+            self.vectorTableWidget.removeRow(row)
+
+            # update rasterTab index
+            self.vectorTab.insert(row + 1,  self.vectorTab.pop(row))
+
+    def moveUpVector(self):
+        row = self.vectorTableWidget.currentRow()
+        column = self.vectorTableWidget.currentColumn()
+        if row > 0:
+            self.vectorTableWidget.insertRow(row - 1)
+            for i in range(self.vectorTableWidget.columnCount()):
+                self.vectorTableWidget.setItem(row - 1, i, self.vectorTableWidget.takeItem(row + 1, i))
+                self.vectorTableWidget.setCurrentCell(row - 1, column)
+            self.vectorTableWidget.removeRow(row + 1)
+
+            # update rasterTab index
+            self.vectorTab.insert(row - 1, self.vectorTab.pop(row))
 
     # --------------------------------------------------------------------------
 
