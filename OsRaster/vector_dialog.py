@@ -30,7 +30,7 @@ import os
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from qgis.core import QgsVectorLayer
+from qgis.core import QgsVectorLayer, QgsFieldProxyModel
 
 from PyQt5.QtCore import QFileInfo
 
@@ -51,6 +51,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.setupUi(self)
 
         # initialize specifications about how window elements are in the beginning
+        self.fieldComboBox.setFilters(QgsFieldProxyModel.Int | QgsFieldProxyModel.LongLong)
 
         # initialize connections between actions on window elements and functions
         self.fileQgsFileWidget.fileChanged.connect(self.select_vector)
@@ -75,10 +76,32 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def showDialog(self):
+    def showDialog(self, vector=None):
         """Initialize basic window and waiting for any action of the user"""
 
+        # if we edit a file already loaded we disable the widget that able you to select a new file
+        if vector is not None:
+            self.fileQgsFileWidget.setEnabled(False)
+            self.fileLabel.setEnabled(False)
+
+            fileInfo = vector["fileInfo"]
+            filePath = fileInfo.filePath()
+            baseName = fileInfo.baseName()
+
+            self.fileQgsFileWidget.setFilePath(filePath)
+
+            # Load the file as a vector layer and stock it in a global variable
+            vectorLayer = QgsVectorLayer(filePath, baseName)
+
+            self.vectorLayer = vectorLayer
+            self.fileInfo = fileInfo
+            self.addAllFieldsName(vectorLayer)
+            self.disableAllWindowGroupElements(False)
+
+            self.initInputDialogFromVector(vector)
+
         result = self.exec_()
+
         # See if OK was pressed and wanted parameters are set
         if result and self.vectorLayer is not None and self.fileInfo is not None:
 
@@ -95,7 +118,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 if not self.isFloat(self.burnInValue) or float(self.burnInValue) < 0:
                     self.burnInValue = 0
                 else:
-                    self.burnInValue = float(self.burnInValue)
+                    # transform the value in integer
+                    self.burnInValue = int(float(self.burnInValue))
 
             self.allTouch = self.allTouchCheckBox.isChecked()
 
@@ -118,6 +142,23 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     "bufferValue": self.bufferValue}
 
         return None
+
+    def initInputDialogFromVector(self, vector):
+        if vector["valueType"] == 'Field':
+            self.fieldComboBox.setField(vector["burnInValue"])
+            self.fieldRadioButton.setChecked(True)
+        else:
+            self.valueLineEdit.setText(str(vector["burnInValue"]))
+            self.valueRadioButton.setChecked(True)
+
+        self.showSelectedValueTypeInput()
+
+        self.allTouchCheckBox.setChecked(vector["allTouch"])
+
+        if vector["bufferValue"] is not None:
+            self.bufferCheckBox.setChecked(True)
+            self.bufferLineEdit.setText(str(vector["bufferValue"]))
+            self.showBufferInput()
 
     # --------------------------------------------------------------------------
 
@@ -176,9 +217,18 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             self.fieldComboBox.setEnabled(False)
         else:
             self.fieldComboBox.setLayer(vector)
-            if len(vector.fields()) > 0:
-                self.fieldComboBox.setField(vector.fields().names()[0])
-            self.fieldComboBox.setEnabled(self.fieldRadioButton.isChecked())
+
+            wantedTypes = [2, 4]  # 2: Integer, 4: Integer64
+            allAvailableFields = [field for field in vector.fields() if field.type() in wantedTypes]
+
+            if len(allAvailableFields) > 0:
+                self.fieldComboBox.setField(allAvailableFields[0].name())
+                self.fieldComboBox.setEnabled(self.fieldRadioButton.isChecked())
+            else:
+                self.valueRadioButton.setChecked(True)
+                self.fieldRadioButton.setEnabled(False)
+                self.fieldComboBox.setEnabled(False)
+                self.fieldLabel.setEnabled(False)
 
     # --------------------------------------------------------------------------
 

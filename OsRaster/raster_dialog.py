@@ -40,6 +40,7 @@ from PyQt5.QtWidgets import QTableWidgetItem
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui_files', 'OsRaster_option_raster_window.ui'))
 
+
 class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
     def __init__(self, plugin):
         """Constructor."""
@@ -69,8 +70,28 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def showDialog(self):
+    def showDialog(self, raster=None):
         """Initialize basic window and waiting for any action of the user"""
+
+        if raster is not None:
+            self.fileQgsFileWidget.setEnabled(False)
+            self.fileLabel.setEnabled(False)
+
+            fileInfo = raster["fileInfo"]
+            filePath = fileInfo.filePath()
+            baseName = fileInfo.baseName()
+
+            # Load the file as a raster layer and stock it in a global variable
+            rasterLayer = QgsRasterLayer(filePath, baseName)
+
+            self.rasterLayer = rasterLayer
+            self.fileInfo = fileInfo
+            if raster["encoding"] is None:
+                self.populateEncodingTabFromRaster(rasterLayer)
+            else:
+                self.populateEncodingTabFromDictionary(raster["encoding"])
+            self.encodingTableWidget.setEnabled(True)
+            self.encodingLabel.setEnabled(True)
 
         result = self.exec_()
 
@@ -154,13 +175,30 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.rasterLayer = rasterLayer
         self.fileInfo = fileInfo
-        self.populateEncodingTab(rasterLayer)
+        self.populateEncodingTabFromRaster(rasterLayer)
         self.encodingTableWidget.setEnabled(True)
         self.encodingLabel.setEnabled(True)
 
     # --------------------------------------------------------------------------
 
-    def populateEncodingTab(self, raster=None):
+    def populateEncodingTabFromDictionary(self, encoding):
+        """Initialize the encode tab with an encoding dictionary"""
+
+        self.initEncodingTab()
+
+        # Add a number of row depending of the number of keys from the dictionary
+        self.encodingTableWidget.setRowCount(len(encoding.keys()))
+
+        # Fill lines
+        counter = 0
+        for (key, value) in encoding.items():
+            item = QTableWidgetItem(str(key))
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+            self.encodingTableWidget.setItem(counter, 0, item)
+            self.encodingTableWidget.setItem(counter, 1, QTableWidgetItem(str(value)))
+            counter += 1
+
+    def populateEncodingTabFromRaster(self, raster=None):
         """Initialize the encode tab with the selected raster, if raster is None it clear the tab"""
 
         self.initEncodingTab()
@@ -200,7 +238,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
     def resetNoFile(self):
         self.encodingTableWidget.setEnabled(False)
         self.encodingLabel.setEnabled(False)
-        self.populateEncodingTab()
+        self.populateEncodingTabFromRaster()
         self.rasterLayer = None
         self.fileInfo = None
 

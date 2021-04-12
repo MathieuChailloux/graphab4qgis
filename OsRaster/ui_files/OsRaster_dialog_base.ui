@@ -118,7 +118,7 @@
         <widget class="QPushButton" name="removeRasterPushButton">
          <property name="geometry">
           <rect>
-           <x>120</x>
+           <x>210</x>
            <y>0</y>
            <width>131</width>
            <height>23</height>
@@ -131,7 +131,7 @@
         <widget class="QPushButton" name="removeVectorPushButton">
          <property name="geometry">
           <rect>
-           <x>480</x>
+           <x>570</x>
            <y>0</y>
            <width>131</width>
            <height>23</height>
@@ -139,6 +139,32 @@
          </property>
          <property name="text">
           <string>Remove selected vector</string>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="editRasterPushButton">
+         <property name="geometry">
+          <rect>
+           <x>120</x>
+           <y>0</y>
+           <width>85</width>
+           <height>23</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Edit raster</string>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="editVectorPushButton">
+         <property name="geometry">
+          <rect>
+           <x>480</x>
+           <y>0</y>
+           <width>85</width>
+           <height>23</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Edit vector</string>
          </property>
         </widget>
        </widget>
@@ -495,6 +521,21 @@
        <y>30</y>
        <width>371</width>
        <height>131</height>
+      </rect>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QWidget" name="logTab">
+    <attribute name="title">
+     <string>Log</string>
+    </attribute>
+    <widget class="QTextEdit" name="logTextEdit">
+     <property name="geometry">
+      <rect>
+       <x>0</x>
+       <y>0</y>
+       <width>741</width>
+       <height>471</height>
       </rect>
      </property>
     </widget>

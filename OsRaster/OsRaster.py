@@ -53,11 +53,13 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # initialize connections between actions on window elements and functions
         self.addRasterPushButton.clicked.connect(self.addRaster)
+        self.editRasterPushButton.clicked.connect(self.editRaster)
         self.removeRasterPushButton.clicked.connect(self.removeRaster)
         self.rasterUpToolButton.clicked.connect(self.moveUpRaster)
         self.rasterDownToolButton.clicked.connect(self.moveDownRaster)
 
         self.addVectorPushButton.clicked.connect(self.addVector)
+        self.editVectorPushButton.clicked.connect(self.editVector)
         self.removeVectorPushButton.clicked.connect(self.removeVector)
         self.vectorUpToolButton.clicked.connect(self.moveUpVector)
         self.vectorDownToolButton.clicked.connect(self.moveDownVector)
@@ -93,28 +95,14 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # waiting for a result like None or multiple data
         returnRaster = self.RasterDialog.showDialog()
-        self.rasterTab.append(returnRaster)
 
         # if not None : get the rasterTableWidget and add a new row with different wanted elements
         if returnRaster is not None:
+            self.rasterTab.append(returnRaster)
             indexRaster = self.rasterTableWidget.rowCount()
-            self.rasterTableWidget.setRowCount(indexRaster+1)
+            self.rasterTableWidget.setRowCount(indexRaster + 1)
 
-            infoRaster = returnRaster["fileInfo"]
-            pathRaster = infoRaster.filePath()
-            nameRaster = infoRaster.baseName()
-
-            newEncodingRaster = returnRaster["encoding"] is not None
-
-            itemName = QTableWidgetItem(nameRaster)
-            itemPath = QTableWidgetItem(pathRaster)
-            itemNewEncoding = QTableWidgetItem(str(newEncodingRaster))
-
-            self.rasterTableWidget.setItem(indexRaster, 0, itemName)
-            self.rasterTableWidget.setItem(indexRaster, 1, itemPath)
-            self.rasterTableWidget.setItem(indexRaster, 2, itemNewEncoding)
-
-            self.rasterTableWidget.resizeColumnsToContents()
+            self.setRowRaster(returnRaster, indexRaster)
 
     def addVector(self):
         # creation of an OsRaster_option_vector_window and initialization
@@ -122,39 +110,95 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # waiting for a result like None or multiple data
         returnVector = self.VectorDialog.showDialog()
-        self.vectorTab.append(returnVector)
 
         # get the vectorTableWidget and add a new row with different wanted elements
         if returnVector is not None:
+            self.vectorTab.append(returnVector)
             indexVector = self.vectorTableWidget.rowCount()
             self.vectorTableWidget.setRowCount(indexVector + 1)
 
-            infoVector = returnVector["fileInfo"]
-            pathVector = infoVector.filePath()
-            nameVector = infoVector.baseName()
+            self.setRowVector(returnVector, indexVector)
 
-            valueTypeVector = returnVector["valueType"]
-            valueBurnInVector = returnVector["burnInValue"]
-            allTouchVector = returnVector["allTouch"]
-            bufferValueVector = returnVector["bufferValue"]
-            if bufferValueVector is None:
-                bufferValueVector = False
+    # --------------------------------------------------------------------------
 
-            itemName = QTableWidgetItem(nameVector)
-            itemPath = QTableWidgetItem(pathVector)
-            itemValueType = QTableWidgetItem(valueTypeVector)
-            itemValueBurnIn = QTableWidgetItem(str(valueBurnInVector))
-            itemAllTouch = QTableWidgetItem(str(allTouchVector))
-            itemBufferValue = QTableWidgetItem(str(bufferValueVector))
+    def editRaster(self):
+        # get all selected lines from rasterTableWidget
+        row = self.rasterTableWidget.currentRow()
 
-            self.vectorTableWidget.setItem(indexVector, 0, itemName)
-            self.vectorTableWidget.setItem(indexVector, 1, itemPath)
-            self.vectorTableWidget.setItem(indexVector, 2, itemValueType)
-            self.vectorTableWidget.setItem(indexVector, 3, itemValueBurnIn)
-            self.vectorTableWidget.setItem(indexVector, 4, itemAllTouch)
-            self.vectorTableWidget.setItem(indexVector, 5, itemBufferValue)
+        # if at least one line selected : open a window with the file info to edit the row
+        if row >= 0:
+            # creation of an OsRaster_option_raster_window and initialization
+            self.RasterDialog = RasterDialog(self)
 
-            self.vectorTableWidget.resizeColumnsToContents()
+            # waiting for a result like None or multiple data
+            returnRaster = self.RasterDialog.showDialog(self.rasterTab[row])
+
+            if returnRaster is not None:
+                self.rasterTab[row] = returnRaster
+                self.setRowRaster(returnRaster, row)
+
+    def editVector(self):
+        # get all selected lines from vectorTableWidget
+        row = self.vectorTableWidget.currentRow()
+
+        # if at least one line selected : open a window with the file info to edit the row
+        if row >= 0:
+            # creation of an OsRaster_option_vector_window and initialization
+            self.VectorDialog = VectorDialog(self)
+
+            # waiting for a result like None or multiple data
+            returnVector = self.VectorDialog.showDialog(self.vectorTab[row])
+
+            if returnVector is not None:
+                self.vectorTab[row] = returnVector
+                self.setRowVector(returnVector, row)
+
+    # --------------------------------------------------------------------------
+
+    def setRowRaster(self, returnRaster, indexRaster):
+        infoRaster = returnRaster["fileInfo"]
+        pathRaster = infoRaster.filePath()
+        nameRaster = infoRaster.baseName()
+
+        newEncodingRaster = returnRaster["encoding"] is not None
+
+        itemName = QTableWidgetItem(nameRaster)
+        itemPath = QTableWidgetItem(pathRaster)
+        itemNewEncoding = QTableWidgetItem(str(newEncodingRaster))
+
+        self.rasterTableWidget.setItem(indexRaster, 0, itemName)
+        self.rasterTableWidget.setItem(indexRaster, 1, itemPath)
+        self.rasterTableWidget.setItem(indexRaster, 2, itemNewEncoding)
+
+        self.rasterTableWidget.resizeColumnsToContents()
+
+    def setRowVector(self, returnVector, indexVector):
+        infoVector = returnVector["fileInfo"]
+        pathVector = infoVector.filePath()
+        nameVector = infoVector.baseName()
+
+        valueTypeVector = returnVector["valueType"]
+        valueBurnInVector = returnVector["burnInValue"]
+        allTouchVector = returnVector["allTouch"]
+        bufferValueVector = returnVector["bufferValue"]
+        if bufferValueVector is None:
+            bufferValueVector = False
+
+        itemName = QTableWidgetItem(nameVector)
+        itemPath = QTableWidgetItem(pathVector)
+        itemValueType = QTableWidgetItem(valueTypeVector)
+        itemValueBurnIn = QTableWidgetItem(str(valueBurnInVector))
+        itemAllTouch = QTableWidgetItem(str(allTouchVector))
+        itemBufferValue = QTableWidgetItem(str(bufferValueVector))
+
+        self.vectorTableWidget.setItem(indexVector, 0, itemName)
+        self.vectorTableWidget.setItem(indexVector, 1, itemPath)
+        self.vectorTableWidget.setItem(indexVector, 2, itemValueType)
+        self.vectorTableWidget.setItem(indexVector, 3, itemValueBurnIn)
+        self.vectorTableWidget.setItem(indexVector, 4, itemAllTouch)
+        self.vectorTableWidget.setItem(indexVector, 5, itemBufferValue)
+
+        self.vectorTableWidget.resizeColumnsToContents()
 
     # --------------------------------------------------------------------------
 
