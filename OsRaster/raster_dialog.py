@@ -79,17 +79,16 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
             fileInfo = raster["fileInfo"]
             filePath = fileInfo.filePath()
-            baseName = fileInfo.baseName()
 
-            # Load the file as a raster layer and stock it in a global variable
-            rasterLayer = QgsRasterLayer(filePath, baseName)
+            self.fileQgsFileWidget.setFilePath(filePath)
+
+            # Load the raster layer file and stock it in a global variable
+            rasterLayer = raster["rasterLayer"]
 
             self.rasterLayer = rasterLayer
             self.fileInfo = fileInfo
-            if raster["encoding"] is None:
-                self.populateEncodingTabFromRaster(rasterLayer)
-            else:
-                self.populateEncodingTabFromDictionary(raster["encoding"])
+
+            self.populateEncodingTabFromDictionary(raster["encoding"])
             self.encodingTableWidget.setEnabled(True)
             self.encodingLabel.setEnabled(True)
 
@@ -127,14 +126,10 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
             # Return every parameters needed
             # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
-            if not sameEncoding:
-                return {"rasterLayer": self.rasterLayer,
-                        "fileInfo": self.fileInfo,
-                        "encoding": self.encoding}
-            else:
-                return {"rasterLayer": self.rasterLayer,
-                        "fileInfo": self.fileInfo,
-                        "encoding": None}
+            return {"rasterLayer": self.rasterLayer,
+                    "fileInfo": self.fileInfo,
+                    "encoding": self.encoding,
+                    "sameEncoding": not sameEncoding}
 
         return None
 

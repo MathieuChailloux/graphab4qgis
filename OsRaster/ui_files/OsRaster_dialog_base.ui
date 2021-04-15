@@ -391,40 +391,9 @@
      </item>
     </layout>
    </widget>
-   <widget class="QWidget" name="orderTab">
-    <property name="minimumSize">
-     <size>
-      <width>0</width>
-      <height>0</height>
-     </size>
-    </property>
-    <attribute name="title">
-     <string>2 - Order</string>
-    </attribute>
-    <widget class="QTableWidget" name="orderTableWidget">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>30</y>
-       <width>711</width>
-       <height>441</height>
-      </rect>
-     </property>
-     <column>
-      <property name="text">
-       <string>Name</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Value</string>
-      </property>
-     </column>
-    </widget>
-   </widget>
    <widget class="QWidget" name="outputTab">
     <attribute name="title">
-     <string>3 - Output</string>
+     <string>2 - Output</string>
     </attribute>
     <widget class="QLabel" name="resolutionLabel">
      <property name="geometry">
@@ -452,24 +421,11 @@
       <string>10.00000</string>
      </property>
     </widget>
-    <widget class="QLabel" name="sizeLabel">
-     <property name="geometry">
-      <rect>
-       <x>350</x>
-       <y>10</y>
-       <width>321</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Output extent (xmin, xmax, ymin, ymax) :</string>
-     </property>
-    </widget>
     <widget class="QLabel" name="nodataLabel">
      <property name="geometry">
       <rect>
-       <x>10</x>
-       <y>100</y>
+       <x>410</x>
+       <y>30</y>
        <width>321</width>
        <height>21</height>
       </rect>
@@ -481,8 +437,8 @@
     <widget class="QLineEdit" name="nodataLineEdit">
      <property name="geometry">
       <rect>
-       <x>10</x>
-       <y>120</y>
+       <x>410</x>
+       <y>50</y>
        <width>321</width>
        <height>20</height>
       </rect>
@@ -514,14 +470,233 @@
       <string>Select an output file :</string>
      </property>
     </widget>
-    <widget class="QgsExtentGroupBox" name="sizeExtentGroupBox">
+    <widget class="QGroupBox" name="extentGroupBox">
      <property name="geometry">
       <rect>
-       <x>350</x>
-       <y>30</y>
-       <width>371</width>
-       <height>131</height>
+       <x>10</x>
+       <y>90</y>
+       <width>721</width>
+       <height>171</height>
       </rect>
+     </property>
+     <property name="title">
+      <string>Output extent (xmin,xmax, ymin, y max)</string>
+     </property>
+     <widget class="QLabel" name="westExtentLabel">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>60</y>
+        <width>31</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>West</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="northExtentLabel">
+      <property name="geometry">
+       <rect>
+        <x>230</x>
+        <y>20</y>
+        <width>31</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>North</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="southExtentLabel">
+      <property name="geometry">
+       <rect>
+        <x>230</x>
+        <y>100</y>
+        <width>31</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>South</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="eastExtentLabel">
+      <property name="geometry">
+       <rect>
+        <x>460</x>
+        <y>60</y>
+        <width>31</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>East</string>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="westExtentLineEdit">
+      <property name="geometry">
+       <rect>
+        <x>40</x>
+        <y>60</y>
+        <width>221</width>
+        <height>21</height>
+       </rect>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="southExtentLineEdit">
+      <property name="geometry">
+       <rect>
+        <x>260</x>
+        <y>100</y>
+        <width>231</width>
+        <height>21</height>
+       </rect>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="northExtentLineEdit">
+      <property name="geometry">
+       <rect>
+        <x>260</x>
+        <y>20</y>
+        <width>231</width>
+        <height>21</height>
+       </rect>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="eastExtentLineEdit">
+      <property name="geometry">
+       <rect>
+        <x>490</x>
+        <y>60</y>
+        <width>221</width>
+        <height>21</height>
+       </rect>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="extentComboBox">
+      <property name="geometry">
+       <rect>
+        <x>230</x>
+        <y>140</y>
+        <width>261</width>
+        <height>22</height>
+       </rect>
+      </property>
+      <item>
+       <property name="text">
+        <string>Calculate from Layer</string>
+       </property>
+      </item>
+     </widget>
+    </widget>
+   </widget>
+   <widget class="QWidget" name="orderTab">
+    <property name="minimumSize">
+     <size>
+      <width>0</width>
+      <height>0</height>
+     </size>
+    </property>
+    <attribute name="title">
+     <string>3 - Order</string>
+    </attribute>
+    <widget class="QTableWidget" name="orderTableWidget">
+     <property name="geometry">
+      <rect>
+       <x>40</x>
+       <y>30</y>
+       <width>681</width>
+       <height>441</height>
+      </rect>
+     </property>
+     <property name="sizeAdjustPolicy">
+      <enum>QAbstractScrollArea::AdjustToContents</enum>
+     </property>
+     <property name="editTriggers">
+      <set>QAbstractItemView::NoEditTriggers</set>
+     </property>
+     <property name="tabKeyNavigation">
+      <bool>true</bool>
+     </property>
+     <property name="showDropIndicator" stdset="0">
+      <bool>false</bool>
+     </property>
+     <property name="dragEnabled">
+      <bool>false</bool>
+     </property>
+     <property name="dragDropOverwriteMode">
+      <bool>false</bool>
+     </property>
+     <property name="dragDropMode">
+      <enum>QAbstractItemView::NoDragDrop</enum>
+     </property>
+     <property name="defaultDropAction">
+      <enum>Qt::IgnoreAction</enum>
+     </property>
+     <property name="selectionMode">
+      <enum>QAbstractItemView::MultiSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
+     </property>
+     <attribute name="verticalHeaderVisible">
+      <bool>false</bool>
+     </attribute>
+     <column>
+      <property name="text">
+       <string>Name</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Value</string>
+      </property>
+     </column>
+    </widget>
+    <widget class="QToolButton" name="orderUpToolButton">
+     <property name="geometry">
+      <rect>
+       <x>4</x>
+       <y>200</y>
+       <width>31</width>
+       <height>20</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>...</string>
+     </property>
+     <property name="arrowType">
+      <enum>Qt::UpArrow</enum>
+     </property>
+    </widget>
+    <widget class="QToolButton" name="orderDownToolButton">
+     <property name="geometry">
+      <rect>
+       <x>4</x>
+       <y>220</y>
+       <width>31</width>
+       <height>20</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>...</string>
+     </property>
+     <property name="arrowType">
+      <enum>Qt::DownArrow</enum>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="orderClearPushButton">
+     <property name="geometry">
+      <rect>
+       <x>40</x>
+       <y>0</y>
+       <width>101</width>
+       <height>25</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Clear selection</string>
      </property>
     </widget>
    </widget>
@@ -608,18 +783,6 @@
   </widget>
  </widget>
  <customwidgets>
-  <customwidget>
-   <class>QgsCollapsibleGroupBox</class>
-   <extends>QGroupBox</extends>
-   <header>qgscollapsiblegroupbox.h</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>QgsExtentGroupBox</class>
-   <extends>QgsCollapsibleGroupBox</extends>
-   <header>qgsextentgroupbox.h</header>
-   <container>1</container>
-  </customwidget>
   <customwidget>
    <class>QgsFileWidget</class>
    <extends>QWidget</extends>

@@ -86,12 +86,11 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
             fileInfo = vector["fileInfo"]
             filePath = fileInfo.filePath()
-            baseName = fileInfo.baseName()
 
             self.fileQgsFileWidget.setFilePath(filePath)
 
-            # Load the file as a vector layer and stock it in a global variable
-            vectorLayer = QgsVectorLayer(filePath, baseName)
+            # Load the vector layer file and stock it in a global variable
+            vectorLayer = vector["vectorLayer"]
 
             self.vectorLayer = vectorLayer
             self.fileInfo = fileInfo
