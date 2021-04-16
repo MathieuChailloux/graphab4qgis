@@ -61,6 +61,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # initialize globals variables
         self.plugin = plugin
 
+        self.fileVector = None
+
         self.vectorLayer = None
         self.fileInfo = None
 
@@ -84,16 +86,19 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             self.fileQgsFileWidget.setEnabled(False)
             self.fileLabel.setEnabled(False)
 
-            fileInfo = vector["fileInfo"]
+            fileInfo = QFileInfo(vector["file"])
             filePath = fileInfo.filePath()
+            baseName = fileInfo.baseName()
 
             self.fileQgsFileWidget.setFilePath(filePath)
 
             # Load the vector layer file and stock it in a global variable
-            vectorLayer = vector["vectorLayer"]
+            vectorLayer = QgsVectorLayer(filePath, baseName)
 
             self.vectorLayer = vectorLayer
             self.fileInfo = fileInfo
+            self.fileVector = filePath
+
             self.addAllFieldsName(vectorLayer)
             self.disableAllWindowGroupElements(False)
 
@@ -102,7 +107,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         result = self.exec_()
 
         # See if OK was pressed and wanted parameters are set
-        if result and self.vectorLayer is not None and self.fileInfo is not None:
+        if result and self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None:
 
             if self.fieldRadioButton.isChecked():
                 self.valueType = 'Field'
@@ -133,8 +138,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.bufferValue = None
 
             # Return every parameters needed
-            return {"vectorLayer": self.vectorLayer,
-                    "fileInfo": self.fileInfo,
+            return {"file": self.fileVector,
                     "valueType": self.valueType,
                     "burnInValue": self.burnInValue,
                     "allTouch": self.allTouch,
@@ -196,6 +200,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.vectorLayer = vectorLayer
         self.fileInfo = fileInfo
+        self.fileVector = filePath
+
         self.addAllFieldsName(vectorLayer)
         self.disableAllWindowGroupElements(False)
 
@@ -242,6 +248,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.addAllFieldsName()
         self.vectorLayer = None
         self.fileInfo = None
+        self.fileVector = None
 
     # --------------------------------------------------------------------------
 
