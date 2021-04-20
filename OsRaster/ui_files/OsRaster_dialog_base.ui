@@ -468,6 +468,18 @@
        <height>27</height>
       </rect>
      </property>
+     <property name="fullUrl">
+      <bool>true</bool>
+     </property>
+     <property name="dialogTitle">
+      <string>Select an output file</string>
+     </property>
+     <property name="filter">
+      <string>*.tif</string>
+     </property>
+     <property name="storageMode">
+      <enum>QgsFileWidget::SaveFile</enum>
+     </property>
     </widget>
     <widget class="QLabel" name="outputLabel">
      <property name="geometry">

@@ -131,7 +131,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.bufferValue = self.bufferLineEdit.text()
 
                 if not self.isFloat(self.bufferValue) or float(self.bufferValue) < 0:
-                    self.bufferValue = 0
+                    self.bufferValue = None
                 else:
                     self.bufferValue = float(self.bufferValue)
             else:
@@ -229,6 +229,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             if len(allAvailableFields) > 0:
                 self.fieldComboBox.setField(allAvailableFields[0].name())
                 self.fieldComboBox.setEnabled(self.fieldRadioButton.isChecked())
+                self.fieldRadioButton.setEnabled(True)
             else:
                 self.valueRadioButton.setChecked(True)
                 self.fieldRadioButton.setEnabled(False)
