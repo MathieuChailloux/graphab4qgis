@@ -29,6 +29,7 @@ import os
 import json
 import processing
 import tempfile
+import shutil
 import gdal
 
 from qgis.PyQt import uic
@@ -38,7 +39,7 @@ from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox
 
 from PyQt5.QtCore import QFileInfo
 
-from qgis.core import QgsVectorLayer, QgsRasterLayer, QgsRectangle, QgsProcessing
+from qgis.core import QgsVectorLayer, QgsRasterLayer, QgsRectangle, QgsProcessing, QgsProject
 
 # Import of windows that allow you to add a vector or raster file with options
 from .raster_dialog import RasterDialog
@@ -103,65 +104,18 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.rasterTab = []
         self.vectorTab = []
 
-        self.exVectorTab = []
-
-        self.orderTab = []
         self.orderTabPopulated = []
 
         self.extentTab = []
 
         self.needOrderUpdate = False
-        self.needExtentUpdate = False
+        self.needOutputUpdate = False
 
-        self.rasterTabTemp = []
+        self.tempDir = None
+        self.deleteTempDirectory = True
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
-
-        # self.orderTableWidget.installEventFilter(self)
-
-    # --------------------------------------------------------------------------
-
-    """def eventFilter(self, o, e):
-        if self.mTabWidget.currentIndex() == 2 and o.objectName() == "orderTableWidget":
-            print(e.type())
-            # drop
-            if e.type() == 71:
-                self.dropEventOrderTable(e)
-                self.targetRow = None
-                e.accept()
-                return True
-
-            # drag
-            if e.type() == 68:
-                e.accept()
-                return True
-        return False
-
-    def dropEventOrderTable(self, event):
-        rows = set([mi.row() for mi in self.orderTableWidget.selectedIndexes()])
-        targetRow = self.orderTableWidget.indexAt(event.pos()).row()
-        print(event.pos())
-        rows.discard(targetRow)
-        rows = sorted(rows)
-        if not rows:
-            return
-        if targetRow == -1:
-            targetRow = self.orderTableWidget.rowCount()
-        for _ in range(len(rows)):
-            self.orderTableWidget.insertRow(targetRow)
-        rowMapping = dict()  # Src row to target row.
-        for idx, row in enumerate(rows):
-            if row < targetRow:
-                rowMapping[row] = targetRow + idx
-            else:
-                rowMapping[row + len(rows)] = targetRow + idx
-        colCount = self.orderTableWidget.columnCount()
-        for srcRow, tgtRow in sorted(rowMapping.items()):
-            for col in range(0, colCount):
-                self.orderTableWidget.setItem(tgtRow, col, self.orderTableWidget.takeItem(srcRow, col))
-        for row in reversed(sorted(rowMapping.keys())):
-            self.orderTableWidget.removeRow(row)"""
 
     # --------------------------------------------------------------------------
 
@@ -171,11 +125,22 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.plugin.showJavaNotFound()
             return
 
+        self.tempDir = tempfile.mkdtemp(prefix='raster')
+        self.deleteTempDirectory = True
+
         result = self.exec_()
         # See if OK was pressed
         if result:
             # get all parameters set
             return
+
+        if self.deleteTempDirectory:
+            try:
+                shutil.rmtree(self.tempDir)
+            except OSError as e:
+                print("Error: %s - %s." % (e.filename, e.strerror))
+        else:
+            print("A temporary directory have been created and won't be deleted because you export a save.\nFile : %s\nYou have to delete ir manually when you finish." % self.tempDir)
 
     # --------------------------------------------------------------------------
 
@@ -193,8 +158,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.rasterTableWidget.setRowCount(indexRaster + 1)
 
             self.setRowRaster(returnRaster, indexRaster)
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
 
     def addVector(self):
         # creation of an OsRaster_option_vector_window and initialization
@@ -210,8 +174,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.vectorTableWidget.setRowCount(indexVector + 1)
 
             self.setRowVector(returnVector, indexVector)
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
 
     # --------------------------------------------------------------------------
 
@@ -230,8 +193,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             if returnRaster is not None:
                 self.rasterTab[row] = returnRaster
                 self.setRowRaster(returnRaster, row)
-                self.needOrderUpdate = True
-                self.needExtentUpdate = True
+                self.outputUpdateNeeded()
 
     def editVector(self):
         # get all selected lines from vectorTableWidget
@@ -248,18 +210,13 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             if returnVector is not None:
                 self.vectorTab[row] = returnVector
                 self.setRowVector(returnVector, row)
-                self.needOrderUpdate = True
-                self.needExtentUpdate = True
+                self.outputUpdateNeeded()
 
     # --------------------------------------------------------------------------
 
     def setRowRaster(self, returnRaster, indexRaster):
-        infoRaster = QFileInfo(returnRaster["file"])
-        pathRaster = infoRaster.filePath()
-        nameRaster = infoRaster.baseName()
-
-        itemName = QTableWidgetItem(nameRaster)
-        itemPath = QTableWidgetItem(pathRaster)
+        itemName = QTableWidgetItem(returnRaster["name"])
+        itemPath = QTableWidgetItem(returnRaster["file"])
         itemNewEncoding = QTableWidgetItem(str(returnRaster["sameEncoding"]))
 
         self.rasterTableWidget.setItem(indexRaster, 0, itemName)
@@ -269,22 +226,15 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.rasterTableWidget.resizeColumnsToContents()
 
     def setRowVector(self, returnVector, indexVector):
-        infoVector = QFileInfo(returnVector["file"])
-        pathVector = infoVector.filePath()
-        nameVector = infoVector.baseName()
-
-        valueTypeVector = returnVector["valueType"]
-        valueBurnInVector = returnVector["burnInValue"]
-        allTouchVector = returnVector["allTouch"]
         bufferValueVector = returnVector["bufferValue"]
         if bufferValueVector is None:
             bufferValueVector = False
 
-        itemName = QTableWidgetItem(nameVector)
-        itemPath = QTableWidgetItem(pathVector)
-        itemValueType = QTableWidgetItem(valueTypeVector)
-        itemValueBurnIn = QTableWidgetItem(str(valueBurnInVector))
-        itemAllTouch = QTableWidgetItem(str(allTouchVector))
+        itemName = QTableWidgetItem(returnVector["name"])
+        itemPath = QTableWidgetItem(returnVector["file"])
+        itemValueType = QTableWidgetItem(returnVector["valueType"])
+        itemValueBurnIn = QTableWidgetItem(str(returnVector["burnInValue"]))
+        itemAllTouch = QTableWidgetItem(str(returnVector["allTouch"]))
         itemBufferValue = QTableWidgetItem(str(bufferValueVector))
 
         self.vectorTableWidget.setItem(indexVector, 0, itemName)
@@ -306,8 +256,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if row >= 0:
             self.rasterTableWidget.removeRow(row)
             self.rasterTab.pop(row)
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
 
     def removeVector(self):
         # get all selected lines from vectorTableWidget
@@ -317,8 +266,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if row >= 0:
             self.vectorTableWidget.removeRow(row)
             self.vectorTab.pop(row)
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
 
     # --------------------------------------------------------------------------
 
@@ -326,13 +274,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if type == 'raster':
             tableWidget = self.rasterTableWidget
             tab = self.rasterTab
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
         elif type == 'vector':
             tableWidget = self.vectorTableWidget
             tab = self.vectorTab
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
         elif type == 'order':
             tableWidget = self.orderTableWidget
             tab = self.orderTabPopulated
@@ -356,13 +302,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if type == 'raster':
             tableWidget = self.rasterTableWidget
             tab = self.rasterTab
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
         elif type == 'vector':
             tableWidget = self.vectorTableWidget
             tab = self.vectorTab
-            self.needOrderUpdate = True
-            self.needExtentUpdate = True
+            self.outputUpdateNeeded()
         elif type == 'order':
             tableWidget = self.orderTableWidget
             tab = self.orderTabPopulated
@@ -387,7 +331,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     def findAction(self):
         indexTab = self.mTabWidget.currentIndex()
 
-        if indexTab == 1 and self.needExtentUpdate:
+        if indexTab == 1 and self.needOutputUpdate:
             self.populateExtentComboBox()
         elif indexTab == 2 and self.needOrderUpdate:
             self.populateOrderTable()
@@ -395,18 +339,18 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def populateExtentComboBox(self):
-        self.needExtentUpdate = False
+        self.needOutputUpdate = False
         self.initExtentComboBox()
 
         nameExtentTab = []
         self.extentTab = self.vectorTab + self.rasterTab
 
         for element in self.extentTab:
-            nameExtentTab.append(str(QFileInfo(element["file"]).baseName()))
+            nameExtentTab.append(str(element["name"]))
 
         self.extentComboBox.addItems(nameExtentTab)
 
-        self.needOrderUpdate = True
+        self.orderUpdateNeeded()
 
     def initExtentComboBox(self):
         self.extentComboBox.clear()
@@ -416,27 +360,27 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         index = self.extentComboBox.currentIndex()
         if index < 1:
             self.northExtentLineEdit.setText(str(0))
-            self.southExtentLineEdit.setText(str(0))
             self.eastExtentLineEdit.setText(str(0))
+            self.southExtentLineEdit.setText(str(0))
             self.westExtentLineEdit.setText(str(0))
         else:
-            fileInfo = QFileInfo(self.extentTab[index - 1]["file"])
-            filePath = fileInfo.filePath()
-            baseName = fileInfo.baseName()
+            element = self.extentTab[index - 1]
+            filePath = element["file"]
+            baseName = element["name"]
 
-            if "encoding" in self.extentTab[index - 1]:
+            if "encoding" in element:
                 layer = QgsRasterLayer(filePath, baseName)
             else:
                 layer = QgsVectorLayer(filePath, baseName)
 
             ext = layer.extent()
 
-            self.northExtentLineEdit.setText(str(ext.xMinimum()))
-            self.southExtentLineEdit.setText(str(ext.xMaximum()))
+            self.northExtentLineEdit.setText(str(ext.xMaximum()))
             self.eastExtentLineEdit.setText(str(ext.yMinimum()))
+            self.southExtentLineEdit.setText(str(ext.xMinimum()))
             self.westExtentLineEdit.setText(str(ext.yMaximum()))
 
-        self.needOrderUpdate = True
+        self.orderUpdateNeeded()
 
     # --------------------------------------------------------------------------
 
@@ -464,49 +408,45 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         if self.mTabWidget.currentIndex() == 2:
             # Rasterization of vector layer
-            self.rasterizeAllVector()
+            exVectorTab = self.rasterizeAllVector()
 
-            self.getEncodingFromExVector()
+            exVectorTab = self.getEncodingFromExVector(exVectorTab)
 
             # Merge exVectorTab with rasterTab
-            self.orderTab = self.exVectorTab + self.rasterTab
+            orderTab = exVectorTab + self.rasterTab
 
             # Add a number of row depending of the size of orderTab * each different codes
             sizeOrder = 0
-            for element in self.orderTab:
+            for element in orderTab:
                 sizeOrder += len(set(element["encoding"].values()))
             self.orderTableWidget.setRowCount(sizeOrder)
 
             # Fill lines
             counter = 0
-            for element in self.orderTab:
-                fileInfo = QFileInfo(element["file"])
+            for element in orderTab:
+                if not element["sameEncoding"]:
+                    element["file"] = QFileInfo(self.replaceRasterCodeWithEncoding(element["file"], element["encoding"])).filePath()
+
+                name = element["name"]
 
                 for code in set(element["encoding"].values()):
-                    if "name" in element.keys():
-                        name = element["name"]
-                    else:
-                        name = fileInfo.baseName()
-
                     self.orderTableWidget.setItem(counter, 0, QTableWidgetItem(str(name)))
                     self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(code)))
-                    self.orderTabPopulated.append({"name": name, "code": code, "file": fileInfo.filePath()})
+                    self.orderTabPopulated.append({"name": name, "code": code, "file": element["file"]})
                     counter += 1
 
         self.orderTableWidget.resizeColumnsToContents()
 
     def rasterizeAllVector(self):
-        self.exVectorTab = []
+        exVectorTab = []
         resolution = self.resolutionLineEdit.text()
         if not self.isFloat(resolution):
             # write alerte or something to set a correct resolution in the output tab
-            QMessageBox.information(None, "ERROR - resolution", "Enter a correct resolution value.")
-            self.mTabWidget.setCurrentIndex(1)
-            self.needOrderUpdate = True
+            self.openErrorWindow(1, "ERROR - resolution", "Enter a correct resolution value.")
             return
 
         for vector in self.vectorTab:
-            file = QFileInfo(vector["file"]).filePath()
+            file = vector["file"]
 
             # adding buffer if the user want buffer
             if vector["bufferValue"] is not None:
@@ -522,16 +462,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             params = {'INPUT': file}
 
             if vector["valueType"] == 'Field':
-                indexField = 0
-                for field in QgsVectorLayer(vector["file"]).fields():
-                    if field.name() == vector["burnInValue"]:
-                        break
-                    indexField += 1
-                params['FIELD'] = indexField
+                params['FIELD'] = vector["burnInValue"]
             else:
                 params['BURN'] = float(vector["burnInValue"])
 
-            params['UNITS'] = 0  # 1 give float and error
+            params['UNITS'] = 1
 
             params['WIDTH'] = float(resolution)
             params['HEIGHT'] = float(resolution)
@@ -549,27 +484,37 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
             if not self.isFloat(north) or not self.isFloat(south) or not self.isFloat(east) or not self.isFloat(west):
                 # alert enter correct extent
-                QMessageBox.information(None, "ERROR - extent", "Enter a correct extent values.")
-                self.mTabWidget.setCurrentIndex(1)
-                self.needOrderUpdate = True
+                self.openErrorWindow(1, "ERROR - extent", "Enter a correct extent values.")
                 return
 
-            params['EXTENT'] = QgsRectangle(float(north), float(south), float(east), float(west))
+            if float(north) == 0 and float(south) == 0 and float(east) == 0 and float(west) == 0:
+                # alert extent (0,0,0,0) is incorrect
+                self.openErrorWindow(1, "ERROR - extent", "The extent value can't be (0,0,0,0).")
+                return
+
+            params['EXTENT'] = QgsRectangle(float(north), float(east), float(south), float(west))
 
             params['DATA_TYPE'] = 5
 
             params['OUTPUT'] = QgsProcessing.TEMPORARY_OUTPUT
 
-            self.exVectorTab.append({"vector": vector,
-                                     "raster": processing.run("thema:rasterize", params)['OUTPUT']
-                                     })
+            exVectorTab.append({"name": vector["name"],
+                                "file": processing.run("thema:rasterize", params)['OUTPUT'],
+                                "encoding": None,
+                                "sameEncoding": None})
 
-    def getEncodingFromExVector(self):
-        rasterTempTab = []
-        for raster in self.exVectorTab:
+        return exVectorTab
+
+    def openErrorWindow(self, index, title, message):
+        QMessageBox.information(None, title, message)
+        self.mTabWidget.setCurrentIndex(index)
+        self.orderUpdateNeeded()
+
+    def getEncodingFromExVector(self, exVectorTab):
+        for raster in exVectorTab:
             encoding = {}
             # Get all unique values from the raster layer to init the table of encoding
-            layer = QgsRasterLayer(raster["raster"])
+            layer = QgsRasterLayer(raster["file"])
             rows = layer.height()
             cols = layer.width()
             dpr = layer.dataProvider()
@@ -581,30 +526,10 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             for code in unique_values:
                 encoding[code] = code
 
-            rasterTempTab.append({
-                "name": QFileInfo(raster["vector"]["file"]).baseName(),
-                "file": raster["raster"],
-                "encoding": encoding,
-                "sameEncoding": True
-            })
+            raster["encoding"] = encoding
+            raster["sameEncoding"] = True
 
-        self.exVectorTab = rasterTempTab
-
-    """def addBufferVectorFile(self):
-        for vector in self.vectorTab:
-            if vector["bufferValue"] is not None:
-                fileInfo = QFileInfo(vector["file"])
-                baseName = fileInfo.baseName()
-                filePath = fileInfo.filePath()
-
-                layer = QgsVectorLayer(filePath, baseName)
-
-                provider = layer.dataProvider()
-                feats = provider.getFeatures()
-
-                for feat in feats:
-                    buff = feat.geometry().buffer(5, 2)
-                    layer.dataProvider().changeGeometryValues({feat.id(): buff})"""
+        return exVectorTab
 
     # --------------------------------------------------------------------------
 
@@ -624,25 +549,37 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         outds = driver.CreateCopy(fn, ds, strict=0)
         outds.GetRasterBand(1).WriteArray(data)
 
-    def substractRasterFromData(self, fn, code, nodata=0):
-        fd, fnout = tempfile.mkstemp(suffix='.tiff', prefix='raster')
+    def substractRasterFromData(self, fn, codes, nodata=0):
+        fd, fnout = tempfile.mkstemp(suffix='.tif', prefix='raster', dir=self.tempDir)
+        os.close(fd)
 
         dat1 = self.getRasterBand(fn)
         dat2 = self.getRasterBand(fn)
 
-        con1 = (dat1 == code)
-        dat1[con1] = nodata
+        for code in codes:
+            con1 = (dat1 == code)
+            dat1[con1] = nodata
 
         datout = dat2 - dat1
 
         # save to the new raster
         self.createRasterFromCopy(fnout, self.openRaster(fn), datout)
-        os.close(fd)
         return fnout
 
-    def removeAllTempFile(self):
-        while len(self.rasterTabTemp > 0):
-            os.remove(self.rasterTabTemp.pop())
+    def replaceRasterCodeWithEncoding(self, fn, encoding):
+        fd, fnout = tempfile.mkstemp(suffix='.tif', prefix='raster', dir=self.tempDir)
+        os.close(fd)
+
+        datout = self.getRasterBand(fn)
+
+        for (key, value) in encoding.items():
+            if int(key) != int(value):
+                con = (datout == int(key))
+                datout[con] = int(value)
+
+        # save to the new raster
+        self.createRasterFromCopy(fnout, self.openRaster(fn), datout)
+        return fnout
 
     # --------------------------------------------------------------------------
 
@@ -713,16 +650,16 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.vectorTableWidget.setRowCount(indexVector + 1)
             self.setRowVector(vector, indexVector)
 
-        self.needExtentUpdate = data["needExtentUpdate"]
-        if not self.needExtentUpdate:
+        self.needOutputUpdate = data["needOutputUpdate"]
+        if not self.needOutputUpdate:
             self.populateExtentComboBox()
             self.resolutionLineEdit.setText(data["resolution"])
             self.nodataLineEdit.setText(data["nodata"])
+            self.extentComboBox.setCurrentIndex(data["indexExtent"])
             self.northExtentLineEdit.setText(data["north"])
             self.southExtentLineEdit.setText(data["south"])
             self.eastExtentLineEdit.setText(data["east"])
             self.westExtentLineEdit.setText(data["west"])
-            self.extentComboBox.setCurrentIndex(data["indexExtent"])
 
         self.needOrderUpdate = data["needOrderUpdate"]
         if not self.needOrderUpdate:
@@ -735,11 +672,12 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 counter += 1
 
     def getJSONData(self):
+        self.deleteTempDirectory = False
         allData = {"rasterTab": self.rasterTab,
                    "vectorTab": self.vectorTab,
                    "needOrderUpdate": self.needOrderUpdate,
                    "orderTabPopulated": self.orderTabPopulated,
-                   "needExtentUpdate": self.needExtentUpdate,
+                   "needOutputUpdate": self.needOutputUpdate,
                    "resolution": self.resolutionLineEdit.text(),
                    "nodata": self.nodataLineEdit.text(),
                    "north": self.northExtentLineEdit.text(),
@@ -752,13 +690,58 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def mergeRasters(self):
+    def generateDifferentRaster(self):
+        currentRasterTab = []
+        currentGroup = []
+        last = None
 
-        return
+        for raster in self.orderTabPopulated:
+            if last is None:
+                last = raster["file"]
+                currentGroup.append(raster["code"])
+                continue
+
+            if last == raster["file"]:
+                currentGroup.append(raster["code"])
+                continue
+
+            currentRasterTab.append(self.substractRasterFromData(last, currentGroup))
+            currentGroup.clear()
+
+            last = raster["file"]
+            currentGroup.append(raster["code"])
+
+        currentRasterTab.append(self.substractRasterFromData(last, currentGroup))
+
+        return currentRasterTab
+
+    def mergeRasters(self):
+        if self.needOutputUpdate or self.needOrderUpdate:
+            return
+
+        rastersTab = self.generateDifferentRaster()
+        rastersTab.reverse()
+
+        if len(rastersTab) > 0:
+            params = {'INPUT': rastersTab,
+                      'DATA_TYPE': 5,
+                      'OUTPUT': QgsProcessing.TEMPORARY_OUTPUT}
+
+            nodata = self.nodataLineEdit.text()
+            if self.isFloat(nodata):
+                params['NODATA_INPUT'] = float(nodata)
+
+            raster = processing.run("gdal:merge", params)['OUTPUT']
+            vlayer = QgsRasterLayer(raster)
+            QgsProject.instance().addMapLayer(vlayer)
 
     # --------------------------------------------------------------------------
 
     def orderUpdateNeeded(self):
+        self.needOrderUpdate = True
+
+    def outputUpdateNeeded(self):
+        self.needOutputUpdate = True
         self.needOrderUpdate = True
 
     # --------------------------------------------------------------------------

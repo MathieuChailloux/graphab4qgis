@@ -64,6 +64,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileVector = None
 
         self.vectorLayer = None
+        self.fileName = None
         self.fileInfo = None
 
         self.valueType = 'Field'
@@ -97,6 +98,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
             self.vectorLayer = vectorLayer
             self.fileInfo = fileInfo
+            self.fileName = baseName
             self.fileVector = filePath
 
             self.addAllFieldsName(vectorLayer)
@@ -107,7 +109,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         result = self.exec_()
 
         # See if OK was pressed and wanted parameters are set
-        if result and self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None:
+        if result and self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None and self.fileName is not None:
 
             if self.fieldRadioButton.isChecked():
                 self.valueType = 'Field'
@@ -138,7 +140,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.bufferValue = None
 
             # Return every parameters needed
-            return {"file": self.fileVector,
+            return {"name": self.fileName,
+                    "file": self.fileVector,
                     "valueType": self.valueType,
                     "burnInValue": self.burnInValue,
                     "allTouch": self.allTouch,
@@ -200,6 +203,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.vectorLayer = vectorLayer
         self.fileInfo = fileInfo
+        self.fileName = baseName
         self.fileVector = filePath
 
         self.addAllFieldsName(vectorLayer)
@@ -249,6 +253,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.addAllFieldsName()
         self.vectorLayer = None
         self.fileInfo = None
+        self.fileName = None
         self.fileVector = None
 
     # --------------------------------------------------------------------------

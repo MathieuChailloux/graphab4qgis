@@ -63,6 +63,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileRaster = None
 
         self.rasterLayer = None
+        self.fileName = None
         self.fileInfo = None
 
         self.encoding = None
@@ -90,6 +91,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
             self.rasterLayer = rasterLayer
             self.fileInfo = fileInfo
+            self.fileName = baseName
             self.fileRaster = filePath
 
             self.populateEncodingTabFromDictionary(raster["encoding"])
@@ -99,7 +101,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         result = self.exec_()
 
         # See if OK was pressed and wanted parameters are set
-        if result and self.rasterLayer is not None and self.fileInfo is not None and self.fileRaster is not None:
+        if result and self.rasterLayer is not None and self.fileInfo is not None and self.fileRaster is not None and self.fileName is not None:
 
             sameEncoding = True
             self.encoding = {}
@@ -130,7 +132,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
             # Return every parameters needed
             # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
-            return {"file": self.fileRaster,
+            return {"name": self.fileName,
+                    "file": self.fileRaster,
                     "encoding": self.encoding,
                     "sameEncoding": not sameEncoding}
 
@@ -173,6 +176,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.rasterLayer = rasterLayer
         self.fileInfo = fileInfo
+        self.fileName = baseName
         self.fileRaster = filePath
 
         self.populateEncodingTabFromRaster(rasterLayer)
@@ -235,6 +239,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.populateEncodingTabFromRaster()
         self.rasterLayer = None
         self.fileInfo = None
+        self.fileName = None
         self.fileRaster = None
 
     # --------------------------------------------------------------------------
