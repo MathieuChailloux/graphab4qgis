@@ -26,6 +26,8 @@
 """
 
 import os
+import gdal
+import numpy
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
@@ -179,7 +181,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileName = baseName
         self.fileRaster = filePath
 
-        self.populateEncodingTabFromRaster(rasterLayer)
+        self.populateEncodingTabFromRaster(filePath)
         self.encodingTableWidget.setEnabled(True)
         self.encodingLabel.setEnabled(True)
 
@@ -211,13 +213,13 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             return
 
         # Get all unique values from the raster layer to init the table of encoding
-        rows = raster.height()
-        cols = raster.width()
-        dpr = raster.dataProvider()
-
-        bl = dpr.block(1, dpr.extent(), cols, rows)  # 1: band no
-
-        unique_values = list(set([int(bl.value(r, c)) for r in range(rows) for c in range(cols)]))
+        arr, nodata = self.getRasterBandWithNoDataValue(raster)
+        unique_values = list(set(numpy.array(arr.flatten(), 'int')))
+        if nodata is not None:
+            try:
+                unique_values.remove(int(nodata))
+            except ValueError as e:
+                pass
 
         # Add a number of row depending of the number of unique values
         self.encodingTableWidget.setRowCount(len(unique_values))
@@ -241,6 +243,21 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileInfo = None
         self.fileName = None
         self.fileRaster = None
+
+    # --------------------------------------------------------------------------
+
+    def openRaster(self, fn, access=0):
+        ds = gdal.Open(fn, access)
+        if ds is None:
+            print("Error opening raster dataset")
+        return ds
+
+    def getRasterBandWithNoDataValue(self, fn, band=1, access=0):
+        ds = self.openRaster(fn, access)
+        bd = ds.GetRasterBand(band)
+        bandRaster = bd.ReadAsArray()
+        nodata = bd.GetNoDataValue()
+        return bandRaster, nodata
 
     # --------------------------------------------------------------------------
 

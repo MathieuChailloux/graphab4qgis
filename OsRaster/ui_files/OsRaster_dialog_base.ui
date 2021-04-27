@@ -567,6 +567,9 @@
         <height>21</height>
        </rect>
       </property>
+      <property name="text">
+       <string>0</string>
+      </property>
      </widget>
      <widget class="QLineEdit" name="southExtentLineEdit">
       <property name="geometry">
@@ -576,6 +579,9 @@
         <width>231</width>
         <height>21</height>
        </rect>
+      </property>
+      <property name="text">
+       <string>0</string>
       </property>
      </widget>
      <widget class="QLineEdit" name="northExtentLineEdit">
@@ -587,6 +593,9 @@
         <height>21</height>
        </rect>
       </property>
+      <property name="text">
+       <string>0</string>
+      </property>
      </widget>
      <widget class="QLineEdit" name="eastExtentLineEdit">
       <property name="geometry">
@@ -596,6 +605,9 @@
         <width>221</width>
         <height>21</height>
        </rect>
+      </property>
+      <property name="text">
+       <string>0</string>
       </property>
      </widget>
      <widget class="QComboBox" name="extentComboBox">
@@ -613,6 +625,32 @@
        </property>
       </item>
      </widget>
+    </widget>
+    <widget class="QLabel" name="pixelLabel">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>270</y>
+       <width>91</width>
+       <height>21</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>Number of pixels :</string>
+     </property>
+    </widget>
+    <widget class="QLabel" name="numberLabel">
+     <property name="geometry">
+      <rect>
+       <x>100</x>
+       <y>270</y>
+       <width>271</width>
+       <height>21</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>No Data</string>
+     </property>
     </widget>
    </widget>
    <widget class="QWidget" name="orderTab">
@@ -659,7 +697,7 @@
       <enum>Qt::IgnoreAction</enum>
      </property>
      <property name="selectionMode">
-      <enum>QAbstractItemView::MultiSelection</enum>
+      <enum>QAbstractItemView::ExtendedSelection</enum>
      </property>
      <property name="selectionBehavior">
       <enum>QAbstractItemView::SelectRows</enum>
@@ -710,17 +748,39 @@
       <enum>Qt::DownArrow</enum>
      </property>
     </widget>
-    <widget class="QPushButton" name="orderClearPushButton">
+    <widget class="QToolButton" name="orderFirstToolButton">
      <property name="geometry">
       <rect>
-       <x>40</x>
-       <y>0</y>
-       <width>101</width>
-       <height>25</height>
+       <x>4</x>
+       <y>159</y>
+       <width>31</width>
+       <height>41</height>
       </rect>
      </property>
      <property name="text">
-      <string>Clear selection</string>
+      <string>first</string>
+     </property>
+     <property name="toolButtonStyle">
+      <enum>Qt::ToolButtonIconOnly</enum>
+     </property>
+     <property name="autoRaise">
+      <bool>false</bool>
+     </property>
+     <property name="arrowType">
+      <enum>Qt::NoArrow</enum>
+     </property>
+    </widget>
+    <widget class="QToolButton" name="orderLastToolButton">
+     <property name="geometry">
+      <rect>
+       <x>4</x>
+       <y>240</y>
+       <width>31</width>
+       <height>41</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string>last</string>
      </property>
     </widget>
    </widget>
@@ -745,7 +805,7 @@
     <rect>
      <x>20</x>
      <y>590</y>
-     <width>551</width>
+     <width>531</width>
      <height>23</height>
     </rect>
    </property>
