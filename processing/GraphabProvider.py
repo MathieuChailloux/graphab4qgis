@@ -26,6 +26,9 @@ from .CreateProject import CreateProject
 from .CalculateLocalMetric import CalculateLocalMetric
 from .CalculateGlobalMetric import CalculateGlobalMetric
 
+# For rasterize with OsRaster
+from .OsRaster.Rasterize import Rasterize
+
 
 class GraphabProvider(QgsProcessingProvider):
 
@@ -111,7 +114,7 @@ class GraphabProvider(QgsProcessingProvider):
         """
         for alg in [CreateProject(self.plugin), CreateLinkset(self.plugin), CreateGraph(self.plugin),
                     CalculateGlobalMetric(self.plugin), CalculateLocalMetric(self.plugin),
-                    CalculateCorridor(self.plugin)]:
+                    CalculateCorridor(self.plugin), Rasterize()]:
             self.addAlgorithm(alg)
 
 

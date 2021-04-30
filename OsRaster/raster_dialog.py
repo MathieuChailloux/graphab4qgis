@@ -137,7 +137,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             return {"name": self.fileName,
                     "file": self.fileRaster,
                     "encoding": self.encoding,
-                    "sameEncoding": not sameEncoding}
+                    "sameEncoding": sameEncoding}
 
         return None
 
@@ -214,12 +214,11 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # Get all unique values from the raster layer to init the table of encoding
         arr, nodata = self.getRasterBandWithNoDataValue(raster)
-        unique_values = list(set(numpy.array(arr.flatten(), 'int')))
+        unique_values = numpy.unique(numpy.array(arr.flatten(), 'int'))
+
         if nodata is not None:
-            try:
-                unique_values.remove(int(nodata))
-            except ValueError as e:
-                pass
+            indices = numpy.where(unique_values == int(nodata))
+            unique_values = numpy.delete(unique_values, indices)
 
         # Add a number of row depending of the number of unique values
         self.encodingTableWidget.setRowCount(len(unique_values))
