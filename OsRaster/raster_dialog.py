@@ -26,17 +26,16 @@
 """
 
 import os
-import gdal
-import numpy
+import processing
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from qgis.core import QgsRasterLayer
+from qgis.core import QgsRasterLayer, QgsProcessing
 
 from PyQt5.QtCore import QFileInfo, Qt
 
-from PyQt5.QtWidgets import QTableWidgetItem
+from PyQt5.QtWidgets import QTableWidgetItem, QMessageBox
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
@@ -44,7 +43,7 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(
 
 
 class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, plugin):
+    def __init__(self, feedback, maxCode):
         """Constructor."""
         super(RasterDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
@@ -60,7 +59,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileQgsFileWidget.fileChanged.connect(self.select_raster)
 
         # initialize globals variables
-        self.plugin = plugin
+        self.feedback = feedback
+        self.maxUniquesCodePossible = maxCode
 
         self.fileRaster = None
 
@@ -212,13 +212,11 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         if raster is None:
             return
 
-        # Get all unique values from the raster layer to init the table of encoding
-        arr, nodata = self.getRasterBandWithNoDataValue(raster)
-        unique_values = numpy.unique(numpy.array(arr.flatten(), 'int'))
-
-        if nodata is not None:
-            indices = numpy.where(unique_values == int(nodata))
-            unique_values = numpy.delete(unique_values, indices)
+        unique_values = self.getUniquesValuesFromRaster(raster)
+        if len(unique_values) > self.maxUniquesCodePossible:
+            QMessageBox.information(None, "ERROR : Raster unique codes", "This raster has been ignored because there is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible)
+            self.resetNoFile()
+            return
 
         # Add a number of row depending of the number of unique values
         self.encodingTableWidget.setRowCount(len(unique_values))
@@ -226,11 +224,29 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         # Fill lines
         counter = 0
         for code in unique_values:
-            item = QTableWidgetItem(str(code))
+            intCode = int(float(code))
+            item = QTableWidgetItem(str(intCode))
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.encodingTableWidget.setItem(counter, 0, item)
-            self.encodingTableWidget.setItem(counter, 1, QTableWidgetItem(str(code)))
+            self.encodingTableWidget.setItem(counter, 1, QTableWidgetItem(str(intCode)))
             counter += 1
+
+    def getUniquesValuesFromRaster(self, raster):
+        params = {
+            "INPUT": raster,
+            "BAND": 1,
+            "OUTPUT_TABLE": QgsProcessing.TEMPORARY_OUTPUT
+        }
+        vectorLayer = processing.run("native:rasterlayeruniquevaluesreport", params, feedback=self.feedback)["OUTPUT_TABLE"]
+
+        params = {
+            "INPUT": vectorLayer,
+            "FIELDS": 'value',
+            "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
+        }
+        stringValues = processing.run("qgis:listuniquevalues", params, feedback=self.feedback)["UNIQUE_VALUES"]
+        tabValues = stringValues.split(';')
+        return sorted(tabValues, key=lambda x: int(float(x)))
 
     # --------------------------------------------------------------------------
 
@@ -242,21 +258,6 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileInfo = None
         self.fileName = None
         self.fileRaster = None
-
-    # --------------------------------------------------------------------------
-
-    def openRaster(self, fn, access=0):
-        ds = gdal.Open(fn, access)
-        if ds is None:
-            print("Error opening raster dataset")
-        return ds
-
-    def getRasterBandWithNoDataValue(self, fn, band=1, access=0):
-        ds = self.openRaster(fn, access)
-        bd = ds.GetRasterBand(band)
-        bandRaster = bd.ReadAsArray()
-        nodata = bd.GetNoDataValue()
-        return bandRaster, nodata
 
     # --------------------------------------------------------------------------
 

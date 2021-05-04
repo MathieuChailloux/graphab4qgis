@@ -26,12 +26,14 @@
 """
 
 import os
+import processing
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from qgis.core import QgsVectorLayer, QgsFieldProxyModel
+from qgis.core import QgsVectorLayer, QgsFieldProxyModel, QgsProcessing
 
+from PyQt5.QtWidgets import QMessageBox
 from PyQt5.QtCore import QFileInfo
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
@@ -40,7 +42,7 @@ FORM_CLASS, _ = uic.loadUiType(os.path.join(
 
 
 class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
-    def __init__(self, plugin):
+    def __init__(self, feedback, maxCode):
         """Constructor."""
         super(VectorDialog, self).__init__(None)
         # Set up the user interface from Designer through FORM_CLASS.
@@ -59,7 +61,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.bufferCheckBox.toggled.connect(self.showBufferInput)
 
         # initialize globals variables
-        self.plugin = plugin
+        self.feedback = feedback
+        self.maxUniquesCodePossible = maxCode
 
         self.fileVector = None
 
@@ -69,6 +72,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.valueType = 'Field'
         self.burnInValue = None
+        self.encoding = None
 
         self.allTouch = False
 
@@ -117,6 +121,13 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
                 if self.burnInValue == '':
                     return None
+
+                self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue)
+                if len(self.encoding.items()) > self.maxUniquesCodePossible:
+                    QMessageBox.information(None, "ERROR : Raster unique codes",
+                                            "This vector has been ignored because there is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible)
+                    return None
+
             else:
                 self.valueType = 'Fixed'
                 self.burnInValue = self.valueLineEdit.text()
@@ -126,6 +137,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 else:
                     # transform the value in integer
                     self.burnInValue = int(float(self.burnInValue))
+
+                self.encoding = {self.burnInValue: self.burnInValue}
 
             self.allTouch = self.allTouchCheckBox.isChecked()
 
@@ -145,7 +158,9 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     "valueType": self.valueType,
                     "burnInValue": self.burnInValue,
                     "allTouch": self.allTouch,
-                    "bufferValue": self.bufferValue}
+                    "bufferValue": self.bufferValue,
+                    "encoding": self.encoding,
+                    "sameEncoding": True}
 
         return None
 
@@ -255,6 +270,22 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.fileInfo = None
         self.fileName = None
         self.fileVector = None
+
+    # --------------------------------------------------------------------------
+
+    def getEncodingFromVector(self, file, field):
+        params = {
+            "INPUT": file,
+            "FIELDS": field,
+            "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
+        }
+
+        stringValues = processing.run("qgis:listuniquevalues", params, feedback=self.feedback)["UNIQUE_VALUES"]
+        tabValues = stringValues.split(';')
+
+        encoding = {int(code): int(code) for code in tabValues}
+
+        return encoding
 
     # --------------------------------------------------------------------------
 

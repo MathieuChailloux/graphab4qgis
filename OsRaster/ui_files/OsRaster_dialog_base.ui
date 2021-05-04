@@ -826,7 +826,7 @@
     <string>Start</string>
    </property>
   </widget>
-  <widget class="QPushButton" name="stopPushButton">
+  <widget class="QPushButton" name="closePushButton">
    <property name="geometry">
     <rect>
      <x>670</x>
@@ -836,7 +836,7 @@
     </rect>
    </property>
    <property name="text">
-    <string>Stop</string>
+    <string>Close</string>
    </property>
   </widget>
   <widget class="QPushButton" name="importPushButton">
