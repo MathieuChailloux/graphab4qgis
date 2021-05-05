@@ -78,6 +78,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.bufferValue = None
 
+        self.alreadyVector = False
+
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
 
@@ -88,6 +90,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # if we edit a file already loaded we disable the widget that able you to select a new file
         if vector is not None:
+            self.alreadyVector = True
             self.fileQgsFileWidget.setEnabled(False)
             self.fileLabel.setEnabled(False)
 
@@ -120,20 +123,34 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.burnInValue = self.fieldComboBox.currentField()
 
                 if self.burnInValue == '':
+                    QMessageBox.information(
+                        None,
+                        "ERROR : Vector field value",
+                        "This vector has been ignored because the field value set wasn't valid."
+                    )
                     return None
 
                 self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue)
                 if len(self.encoding.items()) > self.maxUniquesCodePossible:
-                    QMessageBox.information(None, "ERROR : Raster unique codes",
-                                            "This vector has been ignored because there is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible)
+                    QMessageBox.information(
+                        None,
+                        "ERROR : Vector unique codes",
+                        "This vector has been ignored because there were too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible
+                    )
                     return None
 
             else:
                 self.valueType = 'Fixed'
                 self.burnInValue = self.valueLineEdit.text()
 
-                if not self.isFloat(self.burnInValue) or float(self.burnInValue) < 0:
-                    self.burnInValue = 0
+                if not self.isFloat(self.burnInValue):
+                    QMessageBox.information(
+                        None,
+                        "ERROR : Vector burn-in value",
+                        "This vector has been ignored because the burn-in value set wasn't valid."
+                    )
+                    return None
+
                 else:
                     # transform the value in integer
                     self.burnInValue = int(float(self.burnInValue))
@@ -145,7 +162,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             if self.bufferCheckBox.isChecked():
                 self.bufferValue = self.bufferLineEdit.text()
 
-                if not self.isFloat(self.bufferValue) or float(self.bufferValue) < 0:
+                if not self.isFloat(self.bufferValue) or float(self.bufferValue) <= 0:
                     self.bufferValue = None
                 else:
                     self.bufferValue = float(self.bufferValue)
@@ -185,6 +202,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def select_vector(self):
         """Get the path of a file from the QgsFileWidget and try to load it if it exists"""
+        if self.alreadyVector:
+            return
 
         # Get a list of all paths selected by the user with the QgsFileWidget object
         filePathTab = self.fileQgsFileWidget.splitFilePaths(self.fileQgsFileWidget.filePath())

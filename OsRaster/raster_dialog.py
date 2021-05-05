@@ -70,6 +70,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.encoding = None
 
+        self.alreadyRaster = False
+
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
 
@@ -79,6 +81,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         """Initialize basic window and waiting for any action of the user"""
 
         if raster is not None:
+            self.alreadyRaster = True
             self.fileQgsFileWidget.setEnabled(False)
             self.fileLabel.setEnabled(False)
 
@@ -119,6 +122,11 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                     newCode = self.encodingTableWidget.item(row, 1).text()
 
                     if not self.isInteger(oldCode) or not self.isInteger(newCode):
+                        QMessageBox.information(
+                            None,
+                            "ERROR : Raster encoding value",
+                            "This raster has been ignored because a code value set wasn't valid."
+                        )
                         return None
 
                     oldCode = int(oldCode)
@@ -130,6 +138,11 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                     self.encoding[oldCode] = newCode
 
                 else:
+                    QMessageBox.information(
+                        None,
+                        "ERROR : Raster encoding value",
+                        "This raster has been ignored because a code value set wasn't valid."
+                    )
                     return None
 
             # Return every parameters needed
@@ -145,6 +158,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def select_raster(self):
         """Get the path of a file from the QgsFileWidget and try to load it if it exists"""
+        if self.alreadyRaster:
+            return
 
         # Get a list of all paths selected by the user with the QgsFileWidget object
         filePathTab = self.fileQgsFileWidget.splitFilePaths(self.fileQgsFileWidget.filePath())
