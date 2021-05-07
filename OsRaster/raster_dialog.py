@@ -103,54 +103,86 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             self.encodingTableWidget.setEnabled(True)
             self.encodingLabel.setEnabled(True)
 
-        result = self.exec_()
+        #result = self.exec_()
 
-        # See if OK was pressed and wanted parameters are set
-        if result and self.rasterLayer is not None and self.fileInfo is not None and self.fileRaster is not None and self.fileName is not None:
+        while self.exec_():
+            # See if OK was pressed and wanted parameters are set
+            if self.rasterLayer is not None and self.fileInfo is not None and self.fileRaster is not None and self.fileName is not None:
 
-            sameEncoding = True
-            self.encoding = {}
+                nodata = False
+                sameEncoding = True
+                self.encoding = {}
 
-            # Create a dict of encoding with the qTableWidget
-            for row in range(self.encodingTableWidget.rowCount()):
-                # Get items from the current row from the first and second column
-                _oldCode = self.encodingTableWidget.item(row, 0)
-                _newCode = self.encodingTableWidget.item(row, 1)
-                # If they exist get the text in it, compare them and add them to a dict
-                if _oldCode and _newCode:
-                    oldCode = self.encodingTableWidget.item(row, 0).text()
-                    newCode = self.encodingTableWidget.item(row, 1).text()
+                # Create a dict of encoding with the qTableWidget
+                for row in range(self.encodingTableWidget.rowCount()):
+                    # Get items from the current row from the first and second column
+                    _oldCode = self.encodingTableWidget.item(row, 0)
+                    _newCode = self.encodingTableWidget.item(row, 1)
+                    # If they exist get the text in it, compare them and add them to a dict
+                    if _oldCode and _newCode:
+                        oldCode = self.encodingTableWidget.item(row, 0).text()
+                        newCode = self.encodingTableWidget.item(row, 1).text()
 
-                    if not self.isInteger(oldCode) or not self.isInteger(newCode):
+                        if newCode == '':
+                            nodata = True
+                            sameEncoding = False
+                            newCode = 'nodata'
+
+                        else:
+                            if not self.isInteger(oldCode) or not self.isInteger(newCode):
+                                QMessageBox.information(
+                                    None,
+                                    "ERROR : Raster encoding value",
+                                    "A code value set isn't valid."
+                                )
+                                break
+
+                            oldCode = int(oldCode)
+                            newCode = int(newCode)
+
+                            if oldCode != newCode:
+                                sameEncoding = False
+
+                        self.encoding[oldCode] = newCode
+
+                    else:
                         QMessageBox.information(
                             None,
                             "ERROR : Raster encoding value",
-                            "This raster has been ignored because a code value set wasn't valid."
+                            "A code value set isn't valid."
                         )
-                        return None
-
-                    oldCode = int(oldCode)
-                    newCode = int(newCode)
-
-                    if oldCode != newCode:
-                        sameEncoding = False
-
-                    self.encoding[oldCode] = newCode
+                        break
 
                 else:
-                    QMessageBox.information(
-                        None,
-                        "ERROR : Raster encoding value",
-                        "This raster has been ignored because a code value set wasn't valid."
-                    )
-                    return None
 
-            # Return every parameters needed
-            # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
-            return {"name": self.fileName,
-                    "file": self.fileRaster,
-                    "encoding": self.encoding,
-                    "sameEncoding": sameEncoding}
+                    size = len(set(self.encoding.values()))
+                    if nodata:
+                        size -= 1
+
+                    if size == 0:
+                        QMessageBox.information(
+                            None,
+                            "ERROR : Raster encoding size",
+                            "A raster can't have 0 values."
+                        )
+                        continue
+
+                    # Return every parameters needed
+                    # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
+                    return {"name": self.fileName,
+                            "file": self.fileRaster,
+                            "encoding": self.encoding,
+                            "sameEncoding": sameEncoding,
+                            "nodata": nodata,
+                            "size": size}
+
+            else:
+                QMessageBox.information(
+                    None,
+                    "ERROR : Raster file value",
+                    "There is no file is set."
+                )
+                continue
 
         return None
 
@@ -213,6 +245,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         # Fill lines
         counter = 0
         for (key, value) in encoding.items():
+            if value == 'nodata':
+                value = ''
             item = QTableWidgetItem(str(key))
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.encodingTableWidget.setItem(counter, 0, item)
@@ -229,7 +263,11 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         unique_values = self.getUniquesValuesFromRaster(raster)
         if len(unique_values) > self.maxUniquesCodePossible:
-            QMessageBox.information(None, "ERROR : Raster unique codes", "This raster has been ignored because there is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible)
+            QMessageBox.information(
+                None,
+                "ERROR : Raster unique codes",
+                "This raster has been ignored because there is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible
+            )
             self.resetNoFile()
             return
 

@@ -113,71 +113,90 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
             self.initInputDialogFromVector(vector)
 
-        result = self.exec_()
+        #result = self.exec_()
 
-        # See if OK was pressed and wanted parameters are set
-        if result and self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None and self.fileName is not None:
+        while self.exec_():
+            # See if OK was pressed and wanted parameters are set
+            if self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None and self.fileName is not None:
 
-            if self.fieldRadioButton.isChecked():
-                self.valueType = 'Field'
-                self.burnInValue = self.fieldComboBox.currentField()
+                if self.fieldRadioButton.isChecked():
+                    self.valueType = 'Field'
+                    self.burnInValue = self.fieldComboBox.currentField()
 
-                if self.burnInValue == '':
-                    QMessageBox.information(
-                        None,
-                        "ERROR : Vector field value",
-                        "This vector has been ignored because the field value set wasn't valid."
-                    )
-                    return None
+                    if self.burnInValue == '':
+                        QMessageBox.information(
+                            None,
+                            "ERROR : Vector field value",
+                            "The field value set isn't valid."
+                        )
+                        continue
 
-                self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue)
-                if len(self.encoding.items()) > self.maxUniquesCodePossible:
-                    QMessageBox.information(
-                        None,
-                        "ERROR : Vector unique codes",
-                        "This vector has been ignored because there were too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible
-                    )
-                    return None
-
-            else:
-                self.valueType = 'Fixed'
-                self.burnInValue = self.valueLineEdit.text()
-
-                if not self.isFloat(self.burnInValue):
-                    QMessageBox.information(
-                        None,
-                        "ERROR : Vector burn-in value",
-                        "This vector has been ignored because the burn-in value set wasn't valid."
-                    )
-                    return None
+                    self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue)
+                    if len(self.encoding.items()) > self.maxUniquesCodePossible:
+                        QMessageBox.information(
+                            None,
+                            "ERROR : Vector unique codes",
+                            "There is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible
+                        )
+                        continue
 
                 else:
-                    # transform the value in integer
-                    self.burnInValue = int(float(self.burnInValue))
+                    self.valueType = 'Fixed'
+                    self.burnInValue = self.valueLineEdit.text()
 
-                self.encoding = {self.burnInValue: self.burnInValue}
+                    if not self.isFloat(self.burnInValue):
+                        QMessageBox.information(
+                            None,
+                            "ERROR : Vector burn-in value",
+                            "The burn-in value set isn't valid."
+                        )
+                        continue
 
-            self.allTouch = self.allTouchCheckBox.isChecked()
+                    else:
+                        # transform the value in integer
+                        self.burnInValue = int(float(self.burnInValue))
 
-            if self.bufferCheckBox.isChecked():
-                self.bufferValue = self.bufferLineEdit.text()
+                    self.encoding = {self.burnInValue: self.burnInValue}
 
-                if not self.isFloat(self.bufferValue) or float(self.bufferValue) <= 0:
+                self.allTouch = self.allTouchCheckBox.isChecked()
+
+                if self.bufferCheckBox.isChecked():
+                    self.bufferValue = self.bufferLineEdit.text()
+
+                    if not self.isFloat(self.bufferValue) or float(self.bufferValue) <= 0:
+                        self.bufferValue = None
+                    else:
+                        self.bufferValue = float(self.bufferValue)
+                else:
                     self.bufferValue = None
-                else:
-                    self.bufferValue = float(self.bufferValue)
-            else:
-                self.bufferValue = None
 
-            # Return every parameters needed
-            return {"name": self.fileName,
-                    "file": self.fileVector,
-                    "valueType": self.valueType,
-                    "burnInValue": self.burnInValue,
-                    "allTouch": self.allTouch,
-                    "bufferValue": self.bufferValue,
-                    "encoding": self.encoding,
-                    "sameEncoding": True}
+                size = len(set(self.encoding.values()))
+                if size == 0:
+                    QMessageBox.information(
+                        None,
+                        "ERROR : Vector encoding size",
+                        "A vector can't have 0 values."
+                    )
+                    continue
+
+                # Return every parameters needed
+                return {"name": self.fileName,
+                        "file": self.fileVector,
+                        "valueType": self.valueType,
+                        "burnInValue": self.burnInValue,
+                        "allTouch": self.allTouch,
+                        "bufferValue": self.bufferValue,
+                        "encoding": self.encoding,
+                        "sameEncoding": True,
+                        "nodata": False,
+                        "size": size}
+
+            QMessageBox.information(
+                None,
+                "ERROR : Vector file value",
+                "There is no file is set."
+            )
+            continue
 
         return None
 

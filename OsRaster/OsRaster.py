@@ -132,6 +132,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # Use for ignore raster with to much code values
         self.maxUniquesCodePossible = 1000
 
+        # Default nodata value
+        self.nodataDefault = -9999
+
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
 
@@ -520,9 +523,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             # Add a number of row depending of the size of orderTab * each different codes
             sizeOrder = 0
             for element in orderTab:
-                size = len(set(element["encoding"].values()))
-                element["size"] = size
-                sizeOrder += size
+                sizeOrder += element["size"]
             self.orderTableWidget.setRowCount(sizeOrder)
 
             # Fill lines
@@ -530,11 +531,24 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             for element in orderTab:
                 name = element["name"]
 
-                for code in sorted(set(element["encoding"].values())):
+                encoding = set(element["encoding"].values())
+
+                if element["nodata"]:
+                    newEncoding = []
+                    for code in encoding:
+                        if code != 'nodata':
+                            newEncoding.append(code)
+                    encoding = newEncoding
+
+                for code in sorted(encoding):
                     self.orderTableWidget.setItem(counter, 0, QTableWidgetItem(str(name)))
                     self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(code)))
-                    self.orderTabPopulated.append(
-                        {"name": name, "code": code, "file": element["file"], "size": element["size"]})
+                    self.orderTabPopulated.append({
+                        "name": name,
+                        "code": code,
+                        "file": element["file"],
+                        "size": element["size"]
+                    })
                     counter += 1
 
         self.orderTableWidget.resizeColumnsToContents()
@@ -614,7 +628,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.logTextEdit.insertPlainText('\n->SUBSTACTING CODE RASTER\n')
         nodata = self.nodataLineEdit.text()
         if not self.isFloat(nodata):
-            nodata = -9999
+            nodata = self.nodataDefault
 
         params = {
             "INPUT_RASTER": file,
@@ -640,7 +654,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         newRasterTab = {}
         nodata = self.nodataLineEdit.text()
         if not self.isFloat(nodata):
-            nodata = -9999
+            nodata = self.nodataDefault
 
         for raster in self.rasterTab:
             to = raster["file"]
@@ -657,7 +671,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 }
                 replaceTab = []
                 for (key, value) in raster["encoding"].items():
-                    if int(key) != int(value):
+                    if value == 'nodata':
+                        replaceTab.extend([int(key), int(key), int(float(nodata))])
+                    elif int(key) != int(value):
                         replaceTab.extend([int(key), int(key), int(value)])
 
                 params["TABLE"] = replaceTab
@@ -873,12 +889,13 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         rasterToNewRaster = self.replaceRasterCodeWithEncoding()
 
-        """for (old, new_) in rasterToNewRaster.items():
-            layer = QgsRasterLayer(new)
+        for (old, new_) in rasterToNewRaster.items():
+            layer = QgsRasterLayer(new_)
             crsSource = layer.crs().authid()
             if crsSource != crs:
                 self.logTextEdit.insertPlainText('\n->REPROJECTION RASTER\n')
-                new_ = self.reprojectRastorWithCRS(layer, crsSource, crs)"""
+                new_ = self.reprojectRastorWithCRS(layer, crsSource, crs)
+                rasterToNewRaster[old] = new_
 
         mergeRasterIndexTab = {**vectorToExVectorTab, **rasterToNewRaster}
 
