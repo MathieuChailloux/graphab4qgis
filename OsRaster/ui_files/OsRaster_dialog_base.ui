@@ -83,10 +83,10 @@
        <widget class="QFrame" name="BoutonsFrame">
         <property name="geometry">
          <rect>
-          <x>9</x>
-          <y>9</y>
-          <width>706</width>
-          <height>25</height>
+          <x>14</x>
+          <y>3</y>
+          <width>701</width>
+          <height>31</height>
          </rect>
         </property>
         <property name="minimumSize">
@@ -101,82 +101,201 @@
         <property name="frameShadow">
          <enum>QFrame::Raised</enum>
         </property>
-        <widget class="QPushButton" name="addVectorPushButton">
+        <widget class="QToolButton" name="addVectorToolButton">
          <property name="geometry">
           <rect>
-           <x>400</x>
+           <x>610</x>
            <y>0</y>
-           <width>75</width>
-           <height>23</height>
+           <width>31</width>
+           <height>31</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Add vector</string>
+         </property>
+         <property name="text">
+          <string>Add</string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="addRasterToolButton">
+         <property name="geometry">
+          <rect>
+           <x>250</x>
+           <y>0</y>
+           <width>31</width>
+           <height>31</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Add raster</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="removeRasterToolButton">
+         <property name="geometry">
+          <rect>
+           <x>310</x>
+           <y>0</y>
+           <width>31</width>
+           <height>31</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Remove raster</string>
+         </property>
+         <property name="text">
+          <string>Remove</string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="removeVectorToolButton">
+         <property name="geometry">
+          <rect>
+           <x>670</x>
+           <y>0</y>
+           <width>31</width>
+           <height>31</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Remove vector</string>
+         </property>
+         <property name="text">
+          <string>Remove</string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="editRasterToolButton">
+         <property name="geometry">
+          <rect>
+           <x>280</x>
+           <y>0</y>
+           <width>31</width>
+           <height>31</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Edit raster</string>
+         </property>
+         <property name="text">
+          <string>Edit</string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="editVectorToolButton">
+         <property name="geometry">
+          <rect>
+           <x>640</x>
+           <y>0</y>
+           <width>31</width>
+           <height>31</height>
           </rect>
          </property>
          <property name="text">
-          <string>Add vector</string>
+          <string/>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</iconset>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
          </property>
         </widget>
-        <widget class="QPushButton" name="addRasterPushButton">
+        <widget class="QLabel" name="rasterLabel">
          <property name="geometry">
           <rect>
            <x>40</x>
-           <y>0</y>
-           <width>75</width>
-           <height>23</height>
+           <y>10</y>
+           <width>41</width>
+           <height>21</height>
           </rect>
          </property>
          <property name="text">
-          <string>Add raster</string>
+          <string>Rasters</string>
          </property>
         </widget>
-        <widget class="QPushButton" name="removeRasterPushButton">
+        <widget class="QLabel" name="vectorLabel">
          <property name="geometry">
           <rect>
-           <x>210</x>
-           <y>0</y>
-           <width>131</width>
-           <height>23</height>
+           <x>400</x>
+           <y>10</y>
+           <width>41</width>
+           <height>21</height>
           </rect>
          </property>
          <property name="text">
-          <string>Remove selected raster</string>
-         </property>
-        </widget>
-        <widget class="QPushButton" name="removeVectorPushButton">
-         <property name="geometry">
-          <rect>
-           <x>570</x>
-           <y>0</y>
-           <width>131</width>
-           <height>23</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string>Remove selected vector</string>
-         </property>
-        </widget>
-        <widget class="QPushButton" name="editRasterPushButton">
-         <property name="geometry">
-          <rect>
-           <x>120</x>
-           <y>0</y>
-           <width>85</width>
-           <height>23</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string>Edit raster</string>
-         </property>
-        </widget>
-        <widget class="QPushButton" name="editVectorPushButton">
-         <property name="geometry">
-          <rect>
-           <x>480</x>
-           <y>0</y>
-           <width>85</width>
-           <height>23</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string>Edit vector</string>
+          <string>Vectors</string>
          </property>
         </widget>
        </widget>
@@ -345,10 +464,17 @@
          </rect>
         </property>
         <property name="text">
-         <string>...</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
         <property name="arrowType">
-         <enum>Qt::UpArrow</enum>
+         <enum>Qt::NoArrow</enum>
         </property>
        </widget>
        <widget class="QToolButton" name="rasterDownToolButton">
@@ -361,10 +487,17 @@
          </rect>
         </property>
         <property name="text">
-         <string>...</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
         <property name="arrowType">
-         <enum>Qt::DownArrow</enum>
+         <enum>Qt::NoArrow</enum>
         </property>
        </widget>
        <widget class="QToolButton" name="vectorUpToolButton">
@@ -377,10 +510,17 @@
          </rect>
         </property>
         <property name="text">
-         <string>...</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
         <property name="arrowType">
-         <enum>Qt::UpArrow</enum>
+         <enum>Qt::NoArrow</enum>
         </property>
        </widget>
        <widget class="QToolButton" name="vectorDownToolButton">
@@ -393,10 +533,17 @@
          </rect>
         </property>
         <property name="text">
-         <string>...</string>
+         <string/>
+        </property>
+        <property name="icon">
+         <iconset>
+          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
         <property name="arrowType">
-         <enum>Qt::DownArrow</enum>
+         <enum>Qt::NoArrow</enum>
         </property>
        </widget>
       </widget>
@@ -426,7 +573,7 @@
       <enum>QAbstractScrollArea::AdjustToContents</enum>
      </property>
      <property name="editTriggers">
-      <set>QAbstractItemView::NoEditTriggers</set>
+      <set>QAbstractItemView::DoubleClicked</set>
      </property>
      <property name="tabKeyNavigation">
       <bool>true</bool>
@@ -476,10 +623,17 @@
       </rect>
      </property>
      <property name="text">
-      <string>...</string>
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+     </property>
+     <property name="autoRaise">
+      <bool>true</bool>
      </property>
      <property name="arrowType">
-      <enum>Qt::UpArrow</enum>
+      <enum>Qt::NoArrow</enum>
      </property>
     </widget>
     <widget class="QToolButton" name="orderDownToolButton">
@@ -492,10 +646,17 @@
       </rect>
      </property>
      <property name="text">
-      <string>...</string>
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+     </property>
+     <property name="autoRaise">
+      <bool>true</bool>
      </property>
      <property name="arrowType">
-      <enum>Qt::DownArrow</enum>
+      <enum>Qt::NoArrow</enum>
      </property>
     </widget>
     <widget class="QToolButton" name="orderFirstToolButton">
@@ -508,13 +669,17 @@
       </rect>
      </property>
      <property name="text">
-      <string>first</string>
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</iconset>
      </property>
      <property name="toolButtonStyle">
       <enum>Qt::ToolButtonIconOnly</enum>
      </property>
      <property name="autoRaise">
-      <bool>false</bool>
+      <bool>true</bool>
      </property>
      <property name="arrowType">
       <enum>Qt::NoArrow</enum>
@@ -530,7 +695,14 @@
       </rect>
      </property>
      <property name="text">
-      <string>last</string>
+      <string/>
+     </property>
+     <property name="icon">
+      <iconset>
+       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</iconset>
+     </property>
+     <property name="autoRaise">
+      <bool>true</bool>
      </property>
     </widget>
    </widget>
@@ -862,30 +1034,62 @@
     <string>Close</string>
    </property>
   </widget>
-  <widget class="QPushButton" name="importPushButton">
+  <widget class="QToolButton" name="importToolButton">
    <property name="geometry">
     <rect>
-     <x>30</x>
+     <x>20</x>
      <y>20</y>
-     <width>75</width>
-     <height>23</height>
+     <width>41</width>
+     <height>31</height>
     </rect>
+   </property>
+   <property name="toolTip">
+    <string>Import save</string>
    </property>
    <property name="text">
     <string>Import</string>
    </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</iconset>
+   </property>
+   <property name="iconSize">
+    <size>
+     <width>25</width>
+     <height>25</height>
+    </size>
+   </property>
+   <property name="autoRaise">
+    <bool>true</bool>
+   </property>
   </widget>
-  <widget class="QPushButton" name="exportPushButton">
+  <widget class="QToolButton" name="exportToolButton">
    <property name="geometry">
     <rect>
-     <x>120</x>
+     <x>60</x>
      <y>20</y>
-     <width>75</width>
-     <height>23</height>
+     <width>41</width>
+     <height>31</height>
     </rect>
+   </property>
+   <property name="toolTip">
+    <string>Export save</string>
    </property>
    <property name="text">
     <string>Export</string>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</iconset>
+   </property>
+   <property name="iconSize">
+    <size>
+     <width>25</width>
+     <height>25</height>
+    </size>
+   </property>
+   <property name="autoRaise">
+    <bool>true</bool>
    </property>
   </widget>
  </widget>

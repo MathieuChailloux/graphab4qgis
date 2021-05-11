@@ -34,7 +34,7 @@ from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
 from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox
-from PyQt5.QtCore import QFileInfo
+from PyQt5.QtCore import QFileInfo, Qt
 from PyQt5.QtGui import QTextCursor
 
 from qgis.core import (
@@ -76,15 +76,15 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # initialize connections between actions on window elements and functions
         self.mTabWidget.currentChanged.connect(self.findAction)
 
-        self.addRasterPushButton.clicked.connect(self.addRaster)
-        self.editRasterPushButton.clicked.connect(self.editRaster)
-        self.removeRasterPushButton.clicked.connect(self.removeRaster)
+        self.addRasterToolButton.clicked.connect(self.addRaster)
+        self.editRasterToolButton.clicked.connect(self.editRaster)
+        self.removeRasterToolButton.clicked.connect(self.removeRaster)
         self.rasterUpToolButton.clicked.connect(lambda: self.moveUp('raster'))
         self.rasterDownToolButton.clicked.connect(lambda: self.moveDown('raster'))
 
-        self.addVectorPushButton.clicked.connect(self.addVector)
-        self.editVectorPushButton.clicked.connect(self.editVector)
-        self.removeVectorPushButton.clicked.connect(self.removeVector)
+        self.addVectorToolButton.clicked.connect(self.addVector)
+        self.editVectorToolButton.clicked.connect(self.editVector)
+        self.removeVectorToolButton.clicked.connect(self.removeVector)
         self.vectorUpToolButton.clicked.connect(lambda: self.moveUp('vector'))
         self.vectorDownToolButton.clicked.connect(lambda: self.moveDown('vector'))
 
@@ -95,10 +95,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.orderFirstToolButton.clicked.connect(lambda: self.moveMultipleOrder('first'))
         self.orderLastToolButton.clicked.connect(lambda: self.moveMultipleOrder('last'))
 
-        self.orderTableWidget.__class__.dropEvent = self.testdropfunc
+        self.orderTableWidget.__class__.dropEvent = self.rowDropped
+        self.orderTableWidget.cellChanged.connect(self.updateOrderTab)
 
-        self.exportPushButton.clicked.connect(self.fileSaveJSON)
-        self.importPushButton.clicked.connect(self.fileImportJSON)
+        self.exportToolButton.clicked.connect(self.fileSaveJSON)
+        self.importToolButton.clicked.connect(self.fileImportJSON)
 
         self.startPushButton.clicked.connect(self.mergeRasters)
         self.closePushButton.clicked.connect(self.reject)
@@ -123,6 +124,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         self.needOrderUpdate = False
         self.needOutputUpdate = False
+
+        self.orderTabIsUpdated = False
 
         # Use for log message from gdal processing
         self.feedback = MyFeedBack()
@@ -165,6 +168,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def addRaster(self):
+        self.logTextEdit.insertPlainText('\n->NEW RASTER\n')
         # creation of an OsRaster_option_raster_window and initialization
         self.RasterDialog = RasterDialog(self.feedback, self.maxUniquesCodePossible)
 
@@ -182,6 +186,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 self.updateNeeded()
 
     def addVector(self):
+        self.logTextEdit.insertPlainText('\n->NEW VECTOR\n')
         # creation of an OsRaster_option_vector_window and initialization
         self.VectorDialog = VectorDialog(self.feedback, self.maxUniquesCodePossible)
 
@@ -481,6 +486,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def moveMultipleOrder(self, type):
+        self.orderTabIsUpdated = False
         allSelectedRow = self.orderTableWidget.selectionModel().selectedRows()
         allSelectedRow = [uniqueRow.row() for uniqueRow in allSelectedRow]
         allSelectedRow.sort()
@@ -510,9 +516,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 index += 1
 
         self.orderTableWidget.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
+        self.orderTabIsUpdated = True
 
     def populateOrderTable(self):
         self.needOrderUpdate = False
+        self.orderTabIsUpdated = False
         self.orderTableWidget.setRowCount(0)
         self.orderTabPopulated = []
 
@@ -541,7 +549,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     encoding = newEncoding
 
                 for code in sorted(encoding):
-                    self.orderTableWidget.setItem(counter, 0, QTableWidgetItem(str(name)))
+                    item = QTableWidgetItem(str(name))
+                    item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
+                    self.orderTableWidget.setItem(counter, 0, item)
                     self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(code)))
                     self.orderTabPopulated.append({
                         "name": name,
@@ -552,6 +562,91 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     counter += 1
 
         self.orderTableWidget.resizeColumnsToContents()
+        self.orderTabIsUpdated = True
+
+    def updateEncoding(self, file, oldCode, newCode):
+        if newCode == 'nodata':
+            reply = QMessageBox.question(
+                None,
+                "QUESTION - No data row",
+                "Are you sure to set %d to no data ? This will remove the row from this table." % oldCode,
+                QMessageBox.Yes,
+                QMessageBox.No
+            )
+
+            if reply == QMessageBox.No:
+                return -1
+
+        sameEncoding = True
+        req = 0
+        allFileTab = self.vectorTab + self.rasterTab
+        for element in allFileTab:
+            if element["file"] == file:
+                if newCode != 'nodata' and newCode in element["encoding"].values():
+                    reply = QMessageBox.question(
+                        None,
+                        "QUESTION - Existing row",
+                        "Are you sure to set %d to %d ? This will remove the row from this table because the value already exists." % (oldCode, newCode),
+                        QMessageBox.Yes,
+                        QMessageBox.No
+                    )
+
+                    if reply == QMessageBox.Yes:
+                        req = 1
+                    else:
+                        return -1
+
+                if "valueType" in element and element["valueType"] == 'Fixed':
+                    if newCode == 'nodata':
+                        QMessageBox.information(
+                            None,
+                            "ERROR - No data value",
+                            "Fixed vector value can't be a nodata value."
+                        )
+                        return -1
+                    element["burnInValue"] = newCode
+
+                for (key, value) in element["encoding"].items():
+                    if value == oldCode:
+                        value = newCode
+                        element["encoding"][key] = value
+
+                    if key != value:
+                        sameEncoding = False
+
+                element["sameEncoding"] = sameEncoding
+                return req
+        return -1
+
+    def updateOrderTab(self, row, column):
+        if self.orderTabIsUpdated:
+            self.orderTabIsUpdated = False
+            item = self.orderTableWidget.item(row, column)
+            newCode = item.text()
+            oldCode = self.orderTabPopulated[row]["code"]
+            if newCode == '':
+                req = self.updateEncoding(self.orderTabPopulated[row]["file"], oldCode, 'nodata')
+                if req == 0:
+                    self.orderTableWidget.removeRow(row)
+                    self.orderTabPopulated.pop(row)
+                else:
+                    item.setText(str(oldCode))
+
+            elif self.isInteger(newCode):
+                newCode = int(newCode)
+                req = self.updateEncoding(self.orderTabPopulated[row]["file"], oldCode, newCode)
+                if req == 0:
+                    self.orderTabPopulated[row]["code"] = int(newCode)
+                elif req == 1:
+                    self.orderTableWidget.removeRow(row)
+                    self.orderTabPopulated.pop(row)
+                else:
+                    item.setText(str(oldCode))
+
+            else:
+                item.setText(str(oldCode))
+
+            self.orderTabIsUpdated = True
 
     def rasterizeAllVector(self, crs):
         exVectorTab = {}
@@ -650,18 +745,25 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         return newRaster
 
-    def replaceRasterCodeWithEncoding(self):
+    def replaceRasterCodeWithEncoding(self, vectorToExVectorTab):
+        self.logTextEdit.insertPlainText('\n->SEARCHING CODE TO REPLACE ON RASTER\n')
         newRasterTab = {}
         nodata = self.nodataLineEdit.text()
         if not self.isFloat(nodata):
             nodata = self.nodataDefault
 
-        for raster in self.rasterTab:
-            to = raster["file"]
-            if not raster["sameEncoding"]:
-                self.logTextEdit.insertPlainText('\n->REPLACING CODE RASTER\n')
+        allElementTab = self.vectorTab + self.rasterTab
+        for element in allElementTab:
+            file = element["file"]
+            if file in vectorToExVectorTab:
+                to = vectorToExVectorTab[file]
+            else:
+                to = file
+
+            if not element["sameEncoding"]:
+                self.logTextEdit.insertPlainText('\n->REPLACING CODE RASTER : %s\n' % element["name"])
                 params = {
-                    "INPUT_RASTER": raster["file"],
+                    "INPUT_RASTER": to,
                     "RASTER_BAND": 1,
                     "RANGE_BOUNDARIES": 2,
                     "NO_DATA": float(nodata),
@@ -670,7 +772,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
                 }
                 replaceTab = []
-                for (key, value) in raster["encoding"].items():
+                for (key, value) in element["encoding"].items():
                     if value == 'nodata':
                         replaceTab.extend([int(key), int(key), int(float(nodata))])
                     elif int(key) != int(value):
@@ -678,7 +780,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
                 params["TABLE"] = replaceTab
                 to = processing.run("native:reclassifybytable", params, feedback=self.feedback)["OUTPUT"]
-            newRasterTab[raster["file"]] = to
+            newRasterTab[file] = to
 
         self.progressBar.setValue(100)
         return newRasterTab
@@ -737,6 +839,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.initWithParameters(json.loads(textFile))
 
     def initWithParameters(self, data):
+        self.orderTabIsUpdated = False
         self.rasterTableWidget.setRowCount(0)
         self.vectorTableWidget.setRowCount(0)
 
@@ -775,6 +878,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(order["code"])))
                 counter += 1
 
+        self.orderTabIsUpdated = True
+
     def getJSONData(self):
         self.deleteTempDirectory = False
 
@@ -803,6 +908,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def generateDifferentRaster(self, mergeRasterIndexTab):
+        self.logTextEdit.insertPlainText('\n->STARTING SPLITTING RASTER BY GROUP OF CODE\n')
         currentRasterTab = []
         currentGroup = []
         last = None
@@ -885,21 +991,22 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.logTextEdit.clear()
         self.mTabWidget.setCurrentIndex(3)
 
+        self.logTextEdit.insertPlainText('->BEGINNING OF THE PROCESS\n\n')
+
         vectorToExVectorTab = self.rasterizeAllVector(crs)
 
-        rasterToNewRaster = self.replaceRasterCodeWithEncoding()
+        fileToNewRaster = self.replaceRasterCodeWithEncoding(vectorToExVectorTab)
 
-        for (old, new_) in rasterToNewRaster.items():
+        self.logTextEdit.insertPlainText('\n->SEARCHING FOR REPROJECTION ON RASTER\n')
+        for (old, new_) in fileToNewRaster.items():
             layer = QgsRasterLayer(new_)
             crsSource = layer.crs().authid()
             if crsSource != crs:
                 self.logTextEdit.insertPlainText('\n->REPROJECTION RASTER\n')
                 new_ = self.reprojectRastorWithCRS(layer, crsSource, crs)
-                rasterToNewRaster[old] = new_
+                fileToNewRaster[old] = new_
 
-        mergeRasterIndexTab = {**vectorToExVectorTab, **rasterToNewRaster}
-
-        rastersTab = self.generateDifferentRaster(mergeRasterIndexTab)
+        rastersTab = self.generateDifferentRaster(fileToNewRaster)
         if rastersTab is None:
             return
 
@@ -960,7 +1067,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             "TARGET_EXTENT_CRS": QgsCoordinateReferenceSystem(crsTarget)
         }
 
-        nodata = self.nodataLineEdit.text()
+        """nodata = self.nodataLineEdit.text()
         if self.isFloat(nodata):
             params['NODATA'] = float(nodata)
 
@@ -972,7 +1079,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         east = self.eastExtentLineEdit.text()
         west = self.westExtentLineEdit.text()
 
-        params["TARGET_EXTENT"] = QgsRectangle(float(north), float(east), float(south), float(west))
+        params["TARGET_EXTENT"] = QgsRectangle(float(north), float(east), float(south), float(west))"""
 
         return processing.run("gdal:warpreproject", params, feedback=self.feedback)['OUTPUT']
 
@@ -1008,6 +1115,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.needOrderUpdate = False
         self.needOutputUpdate = False
 
+        self.orderTabIsUpdated = False
+
         self.logTextEdit.clear()
 
         self.numberLabel.setText("0")
@@ -1027,6 +1136,13 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         except ValueError:
             return False
 
+    def isInteger(self, string):
+        try:
+            int(string)
+            return True
+        except ValueError:
+            return False
+
     # --------------------------------------------------------------------------
 
     # Processing feedback
@@ -1035,7 +1151,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def testdropfunc(self, event):
+    def rowDropped(self, event):
+        self.orderTabIsUpdated = False
         allSelectedRow = self.orderTableWidget.selectionModel().selectedRows()
         allSelectedRow = [uniqueRow.row() for uniqueRow in allSelectedRow]
         allSelectedRow.sort()
@@ -1078,6 +1195,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             index += 1
 
         self.orderTableWidget.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
+        self.orderTabIsUpdated = True
         event.accept()
 
     # --------------------------------------------------------------------------

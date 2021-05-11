@@ -104,6 +104,9 @@
      <height>241</height>
     </rect>
    </property>
+   <property name="editTriggers">
+    <set>QAbstractItemView::DoubleClicked</set>
+   </property>
    <attribute name="horizontalHeaderVisible">
     <bool>true</bool>
    </attribute>
