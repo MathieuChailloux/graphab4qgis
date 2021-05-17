@@ -53,7 +53,6 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.setupUi(self)
 
         # initialize specifications about how window elements are in the beginning
-        self.fieldComboBox.setFilters(QgsFieldProxyModel.Int | QgsFieldProxyModel.LongLong)
 
         # initialize connections between actions on window elements and functions
         self.fileQgsFileWidget.fileChanged.connect(self.select_vector)
@@ -79,6 +78,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.bufferValue = None
 
         self.alreadyVector = False
+
+        self.stringField = False
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -131,7 +132,17 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                         )
                         continue
 
-                    self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue)
+                    int_field = [field.type() for field in self.vectorLayer.fields() if field.name() == self.burnInValue][0]
+
+                    self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue, int_field)
+                    if self.encoding is None:
+                        QMessageBox.information(
+                            None,
+                            "ERROR : Vector unique codes",
+                            "There is code values that are incorrect."
+                        )
+                        continue
+
                     if len(self.encoding.items()) > self.maxUniquesCodePossible:
                         QMessageBox.information(
                             None,
@@ -180,16 +191,19 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     continue
 
                 # Return every parameters needed
-                return {"name": self.fileName,
-                        "file": self.fileVector,
-                        "valueType": self.valueType,
-                        "burnInValue": self.burnInValue,
-                        "allTouch": self.allTouch,
-                        "bufferValue": self.bufferValue,
-                        "encoding": self.encoding,
-                        "sameEncoding": True,
-                        "nodata": False,
-                        "size": size}
+                return {
+                    "name": self.fileName,
+                    "file": self.fileVector,
+                    "valueType": self.valueType,
+                    "burnInValue": self.burnInValue,
+                    "allTouch": self.allTouch,
+                    "bufferValue": self.bufferValue,
+                    "encoding": self.encoding,
+                    "sameEncoding": True,
+                    "nodata": False,
+                    "size": len(self.encoding.values()),
+                    "stringField": self.stringField
+                }
 
             QMessageBox.information(
                 None,
@@ -280,8 +294,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         else:
             self.fieldComboBox.setLayer(vector)
 
-            wantedTypes = [2, 4]  # 2: Integer, 4: Integer64
-            allAvailableFields = [field for field in vector.fields() if field.type() in wantedTypes]
+            allAvailableFields = vector.fields()
 
             if len(allAvailableFields) > 0:
                 self.fieldComboBox.setField(allAvailableFields[0].name())
@@ -311,7 +324,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def getEncodingFromVector(self, file, field):
+    def getEncodingFromVector(self, file, field, fieldType):
+        encoding = {}
         params = {
             "INPUT": file,
             "FIELDS": field,
@@ -321,7 +335,19 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         stringValues = processing.run("qgis:listuniquevalues", params, feedback=self.feedback)["UNIQUE_VALUES"]
         tabValues = stringValues.split(';')
 
-        encoding = {int(code): int(code) for code in tabValues}
+        if fieldType == 10:
+            self.stringField = True
+            counter = 1
+            for code in tabValues:
+                encoding[code] = counter
+                counter += 1
+
+        else:
+            for code in tabValues:
+                if not self.isInteger(code):
+                    return None
+                else:
+                    encoding[int(code)] = int(code)
 
         return encoding
 
@@ -330,6 +356,13 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
     def isFloat(self, string):
         try:
             float(string)
+            return True
+        except ValueError:
+            return False
+
+    def isInteger(self, string):
+        try:
+            int(string)
             return True
         except ValueError:
             return False

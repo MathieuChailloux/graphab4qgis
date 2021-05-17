@@ -34,7 +34,7 @@ from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
 from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox
-from PyQt5.QtCore import QFileInfo, Qt
+from PyQt5.QtCore import QFileInfo, Qt, QVariant
 from PyQt5.QtGui import QTextCursor
 
 from qgis.core import (
@@ -43,7 +43,8 @@ from qgis.core import (
     QgsRectangle,
     QgsProcessing,
     QgsProject,
-    QgsCoordinateReferenceSystem
+    QgsCoordinateReferenceSystem,
+    QgsField
 )
 
 # Import of windows that allow you to add a vector or raster file with options
@@ -85,6 +86,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.addVectorToolButton.clicked.connect(self.addVector)
         self.editVectorToolButton.clicked.connect(self.editVector)
         self.removeVectorToolButton.clicked.connect(self.removeVector)
+        self.editEncodingVectorToolButton.clicked.connect(self.editEncodingVector)
         self.vectorUpToolButton.clicked.connect(lambda: self.moveUp('vector'))
         self.vectorDownToolButton.clicked.connect(lambda: self.moveDown('vector'))
 
@@ -244,6 +246,37 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             if returnVector is not None:
                 self.vectorTab[row] = returnVector
                 self.setRowVector(returnVector, row)
+                self.updateNeeded()
+
+    def editEncodingVector(self):
+        # get all selected lines from vectorTableWidget
+        row = self.vectorTableWidget.currentRow()
+
+        # if at least one line selected : open a window with the file info to edit the row
+        if row >= 0:
+            # creation of an OsRaster_option_raster_window and initialization
+            self.RasterDialog = RasterDialog(self.feedback, self.maxUniquesCodePossible)
+
+            # waiting for a result like None or multiple data
+            returnVector = self.RasterDialog.showDialog(self.vectorTab[row], True)
+
+            if returnVector is not None:
+                if self.vectorTab[row]["valueType"] == 'Fixed':
+                    values_view = returnVector["encoding"].values()
+                    value_iterator = iter(values_view)
+                    value = int(next(value_iterator))
+                    self.vectorTab[row]["encoding"] = {value: value}
+                    self.vectorTab[row]["sameEncoding"] = True
+                    self.vectorTab[row]["size"] = 1
+                    self.vectorTab[row]["burnInValue"] = value
+                    self.vectorTab[row]["nodata"] = False
+                    self.setRowVector(self.vectorTab[row], row)
+                else:
+                    self.vectorTab[row]["encoding"] = returnVector["encoding"]
+                    self.vectorTab[row]["sameEncoding"] = returnVector["sameEncoding"]
+                    self.vectorTab[row]["size"] = returnVector["size"]
+                    self.vectorTab[row]["nodata"] = returnVector["nodata"]
+
                 self.updateNeeded()
 
     # --------------------------------------------------------------------------
@@ -537,26 +570,22 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             # Fill lines
             counter = 0
             for element in orderTab:
-                name = element["name"]
+                file = element["file"]
 
-                encoding = set(element["encoding"].values())
+                encoding = element["encoding"]
 
-                if element["nodata"]:
-                    newEncoding = []
-                    for code in encoding:
-                        if code != 'nodata':
-                            newEncoding.append(code)
-                    encoding = newEncoding
-
-                for code in sorted(encoding):
-                    item = QTableWidgetItem(str(name))
-                    item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
-                    self.orderTableWidget.setItem(counter, 0, item)
-                    self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(code)))
+                for (key, value) in encoding.items():
+                    itemFile = QTableWidgetItem(str(file))
+                    itemFile.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
+                    self.orderTableWidget.setItem(counter, 0, itemFile)
+                    itemOriginalCode = QTableWidgetItem(str(key))
+                    itemOriginalCode.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
+                    self.orderTableWidget.setItem(counter, 1, itemOriginalCode)
+                    self.orderTableWidget.setItem(counter, 2, QTableWidgetItem(str(value)))
                     self.orderTabPopulated.append({
-                        "name": name,
-                        "code": code,
-                        "file": element["file"],
+                        "file": file,
+                        "oldCode": key,
+                        "newCode": value,
                         "size": element["size"]
                     })
                     counter += 1
@@ -565,39 +594,12 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.orderTabIsUpdated = True
 
     def updateEncoding(self, file, oldCode, newCode):
-        if newCode == 'nodata':
-            reply = QMessageBox.question(
-                None,
-                "QUESTION - No data row",
-                "Are you sure to set %d to no data ? This will remove the row from this table." % oldCode,
-                QMessageBox.Yes,
-                QMessageBox.No
-            )
-
-            if reply == QMessageBox.No:
-                return -1
-
         sameEncoding = True
-        req = 0
         allFileTab = self.vectorTab + self.rasterTab
         for element in allFileTab:
             if element["file"] == file:
-                if newCode != 'nodata' and newCode in element["encoding"].values():
-                    reply = QMessageBox.question(
-                        None,
-                        "QUESTION - Existing row",
-                        "Are you sure to set %d to %d ? This will remove the row from this table because the value already exists." % (oldCode, newCode),
-                        QMessageBox.Yes,
-                        QMessageBox.No
-                    )
-
-                    if reply == QMessageBox.Yes:
-                        req = 1
-                    else:
-                        return -1
-
                 if "valueType" in element and element["valueType"] == 'Fixed':
-                    if newCode == 'nodata':
+                    if newCode == '':
                         QMessageBox.information(
                             None,
                             "ERROR - No data value",
@@ -607,7 +609,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     element["burnInValue"] = newCode
 
                 for (key, value) in element["encoding"].items():
-                    if value == oldCode:
+                    if key == oldCode:
                         value = newCode
                         element["encoding"][key] = value
 
@@ -615,41 +617,52 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                         sameEncoding = False
 
                 element["sameEncoding"] = sameEncoding
-                return req
+                return 0
         return -1
 
     def updateOrderTab(self, row, column):
         if self.orderTabIsUpdated:
             self.orderTabIsUpdated = False
-            item = self.orderTableWidget.item(row, column)
-            newCode = item.text()
-            oldCode = self.orderTabPopulated[row]["code"]
+            itemNewCode = self.orderTableWidget.item(row, column)
+            newCode = itemNewCode.text()
+            oldCode = self.orderTabPopulated[row]["oldCode"]
+            tempCode = self.orderTabPopulated[row]["newCode"]
+
+            if self.isInteger(oldCode):
+                oldCode = int(oldCode)
+
             if newCode == '':
-                req = self.updateEncoding(self.orderTabPopulated[row]["file"], oldCode, 'nodata')
-                if req == 0:
-                    self.orderTableWidget.removeRow(row)
-                    self.orderTabPopulated.pop(row)
+                req = self.updateEncoding(self.orderTabPopulated[row]["file"], oldCode, '')
+                if req < 0:
+                    itemNewCode.setText(str(tempCode))
                 else:
-                    item.setText(str(oldCode))
+                    self.orderTabPopulated[row]["newCode"] = ''
 
             elif self.isInteger(newCode):
                 newCode = int(newCode)
                 req = self.updateEncoding(self.orderTabPopulated[row]["file"], oldCode, newCode)
-                if req == 0:
-                    self.orderTabPopulated[row]["code"] = int(newCode)
-                elif req == 1:
-                    self.orderTableWidget.removeRow(row)
-                    self.orderTabPopulated.pop(row)
+                if req < 0:
+                    itemNewCode.setText(str(tempCode))
                 else:
-                    item.setText(str(oldCode))
+                    self.orderTabPopulated[row]["newCode"] = int(newCode)
 
             else:
-                item.setText(str(oldCode))
+                QMessageBox.information(
+                    None,
+                    "ERROR - Incorrect code value",
+                    "Encoding code have to be an integer."
+                )
+                itemNewCode.setText(str(tempCode))
 
             self.orderTabIsUpdated = True
 
     def rasterizeAllVector(self, crs):
         exVectorTab = {}
+        nodata = self.nodataLineEdit.text()
+        if self.isFloat(nodata):
+            nodata = float(nodata)
+        else:
+            nodata = self.nodataDefault
 
         for vector in self.vectorTab:
             file = QgsVectorLayer(vector["file"])
@@ -675,10 +688,37 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                                       feedback=self.feedback)['OUTPUT']
                 self.progressBar.setValue(100)
 
+            if vector["stringField"]:
+                self.logTextEdit.insertPlainText('\n->CLONING\n')
+                file.selectAll()
+                clone_layer = processing.run("native:saveselectedfeatures", {'INPUT': file,
+                                                                             'OUTPUT': QgsProcessing.TEMPORARY_OUTPUT},
+                                             feedback=self.feedback)['OUTPUT']
+                file.removeSelection()
+
+                self.logTextEdit.insertPlainText('\n->ADDING NEW ENCODING FROM STRING FIELD\n')
+                clone_layer.startEditing()
+                clone_layer.dataProvider().addAttributes([QgsField("FieldUseForTempCodeOsRaster", QVariant.Int)])
+                clone_layer.updateFields()
+
+                encoding = vector["encoding"]
+                for f in clone_layer.getFeatures():
+                    if encoding[f[vector["burnInValue"]]] == '':
+                        f["FieldUseForTempCodeOsRaster"] = nodata
+                    else:
+                        f["FieldUseForTempCodeOsRaster"] = encoding[f[vector["burnInValue"]]]
+                    clone_layer.updateFeature(f)
+
+                clone_layer.commitChanges()
+                file = clone_layer
+
             params = {'INPUT': file}
 
             if vector["valueType"] == 'Field':
-                params['FIELD'] = vector["burnInValue"]
+                if vector["stringField"]:
+                    params['FIELD'] = "FieldUseForTempCodeOsRaster"
+                else:
+                    params['FIELD'] = vector["burnInValue"]
             else:
                 params['BURN'] = float(vector["burnInValue"])
 
@@ -693,6 +733,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             nodata = self.nodataLineEdit.text()
             if self.isFloat(nodata):
                 params['NODATA'] = float(nodata)
+            else:
+                params['NODATA'] = self.nodataDefault
 
             north = self.northExtentLineEdit.text()
             south = self.southExtentLineEdit.text()
@@ -757,6 +799,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             file = element["file"]
             if file in vectorToExVectorTab:
                 to = vectorToExVectorTab[file]
+                if element["stringField"]:
+                    newRasterTab[file] = to
+                    continue
             else:
                 to = file
 
@@ -773,7 +818,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 }
                 replaceTab = []
                 for (key, value) in element["encoding"].items():
-                    if value == 'nodata':
+                    if value == '':
                         replaceTab.extend([int(key), int(key), int(float(nodata))])
                     elif int(key) != int(value):
                         replaceTab.extend([int(key), int(key), int(value)])
@@ -874,8 +919,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.orderTableWidget.setRowCount(len(self.orderTabPopulated))
             counter = 0
             for order in self.orderTabPopulated:
-                self.orderTableWidget.setItem(counter, 0, QTableWidgetItem(str(order["name"])))
-                self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(order["code"])))
+                self.orderTableWidget.setItem(counter, 0, QTableWidgetItem(str(order["file"])))
+                self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(order["oldCode"])))
+                self.orderTableWidget.setItem(counter, 2, QTableWidgetItem(str(order["newCode"])))
                 counter += 1
 
         self.orderTabIsUpdated = True
@@ -889,19 +935,21 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if len(filePathTab) > 0:
             filePathStr = filePathTab[0]
 
-        allData = {"rasterTab": self.rasterTab,
-                   "vectorTab": self.vectorTab,
-                   "needOrderUpdate": self.needOrderUpdate,
-                   "orderTabPopulated": self.orderTabPopulated,
-                   "needOutputUpdate": self.needOutputUpdate,
-                   "resolution": self.resolutionLineEdit.text(),
-                   "nodata": self.nodataLineEdit.text(),
-                   "north": self.northExtentLineEdit.text(),
-                   "south": self.southExtentLineEdit.text(),
-                   "east": self.eastExtentLineEdit.text(),
-                   "west": self.westExtentLineEdit.text(),
-                   "indexExtent": self.extentComboBox.currentIndex(),
-                   "output": filePathStr}
+        allData = {
+            "rasterTab": self.rasterTab,
+           "vectorTab": self.vectorTab,
+           "needOrderUpdate": self.needOrderUpdate,
+           "orderTabPopulated": self.orderTabPopulated,
+           "needOutputUpdate": self.needOutputUpdate,
+           "resolution": self.resolutionLineEdit.text(),
+           "nodata": self.nodataLineEdit.text(),
+           "north": self.northExtentLineEdit.text(),
+           "south": self.southExtentLineEdit.text(),
+           "east": self.eastExtentLineEdit.text(),
+           "west": self.westExtentLineEdit.text(),
+           "indexExtent": self.extentComboBox.currentIndex(),
+           "output": filePathStr
+        }
 
         return json.dumps(allData)
 
@@ -921,33 +969,38 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         counter = 0
         for raster in self.orderTabPopulated:
             counter += 1
+            if raster["newCode"] == '':
+                continue
+
             if last is None:
                 last = mergeRasterIndexTab[raster["file"]]
-                currentGroup.append(raster["code"])
+                currentGroup.append(raster["newCode"])
                 size = raster["size"]
                 continue
 
             if last == mergeRasterIndexTab[raster["file"]]:
-                currentGroup.append(raster["code"])
+                currentGroup.append(raster["newCode"])
                 continue
 
-            if len(currentGroup) != size:
-                currentRasterTab.append(self.substractRasterFromData(last, currentGroup))
-            else:
-                currentRasterTab.append(last)
+            if len(currentGroup) > 0:
+                if len(currentGroup) != size:
+                    currentRasterTab.append(self.substractRasterFromData(last, currentGroup))
+                else:
+                    currentRasterTab.append(last)
 
             self.progressBar.setValue((counter/total)*100)
 
             currentGroup.clear()
 
             last = mergeRasterIndexTab[raster["file"]]
-            currentGroup.append(raster["code"])
+            currentGroup.append(raster["newCode"])
             size = raster["size"]
 
-        if len(currentGroup) != size:
-            currentRasterTab.append(self.substractRasterFromData(last, currentGroup))
-        else:
-            currentRasterTab.append(last)
+        if len(currentGroup) > 0:
+            if len(currentGroup) != size:
+                currentRasterTab.append(self.substractRasterFromData(last, currentGroup))
+            else:
+                currentRasterTab.append(last)
 
         self.progressBar.setValue(100)
 

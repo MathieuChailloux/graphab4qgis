@@ -31,7 +31,7 @@ import processing
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from qgis.core import QgsRasterLayer, QgsProcessing
+from qgis.core import QgsRasterLayer, QgsProcessing, QgsVectorLayer
 
 from PyQt5.QtCore import QFileInfo, Qt
 
@@ -77,7 +77,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def showDialog(self, raster=None):
+    def showDialog(self, raster=None, vector=False):
         """Initialize basic window and waiting for any action of the user"""
 
         if raster is not None:
@@ -91,8 +91,12 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
             self.fileQgsFileWidget.setFilePath(filePath)
 
-            # Load the raster layer file and stock it in a global variable
-            rasterLayer = QgsRasterLayer(filePath, baseName)
+            if vector:
+                # Load the vector layer file and stock it in a global variable to recode encoding
+                rasterLayer = QgsVectorLayer(filePath, baseName)
+            else:
+                # Load the raster layer file and stock it in a global variable
+                rasterLayer = QgsRasterLayer(filePath, baseName)
 
             self.rasterLayer = rasterLayer
             self.fileInfo = fileInfo
@@ -123,13 +127,15 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                         oldCode = self.encodingTableWidget.item(row, 0).text()
                         newCode = self.encodingTableWidget.item(row, 1).text()
 
+                        if self.isInteger(oldCode):
+                            oldCode = int(oldCode)
+
                         if newCode == '':
                             nodata = True
                             sameEncoding = False
-                            newCode = 'nodata'
 
                         else:
-                            if not self.isInteger(oldCode) or not self.isInteger(newCode):
+                            if not self.isInteger(newCode):
                                 QMessageBox.information(
                                     None,
                                     "ERROR : Raster encoding value",
@@ -137,7 +143,6 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                                 )
                                 break
 
-                            oldCode = int(oldCode)
                             newCode = int(newCode)
 
                             if oldCode != newCode:
@@ -169,12 +174,14 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
                     # Return every parameters needed
                     # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
-                    return {"name": self.fileName,
-                            "file": self.fileRaster,
-                            "encoding": self.encoding,
-                            "sameEncoding": sameEncoding,
-                            "nodata": nodata,
-                            "size": size}
+                    return {
+                        "name": self.fileName,
+                        "file": self.fileRaster,
+                        "encoding": self.encoding,
+                        "sameEncoding": sameEncoding,
+                        "nodata": nodata,
+                        "size": len(self.encoding.values())
+                    }
 
             else:
                 QMessageBox.information(
@@ -245,8 +252,6 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         # Fill lines
         counter = 0
         for (key, value) in encoding.items():
-            if value == 'nodata':
-                value = ''
             item = QTableWidgetItem(str(key))
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.encodingTableWidget.setItem(counter, 0, item)
