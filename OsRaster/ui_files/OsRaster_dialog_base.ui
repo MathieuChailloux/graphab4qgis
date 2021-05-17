@@ -38,7 +38,7 @@
        </property>
        <property name="icon">
         <iconset>
-         <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</iconset>
+         <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/open.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/open.svg</iconset>
        </property>
        <property name="iconSize">
         <size>
@@ -61,7 +61,7 @@
        </property>
        <property name="icon">
         <iconset>
-         <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</iconset>
+         <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/save.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/save.svg</iconset>
        </property>
        <property name="iconSize">
         <size>
@@ -142,7 +142,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/add.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/add.svg</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -168,7 +168,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/editEncoding.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/editEncoding.svg</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -194,7 +194,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/remove.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/remove.svg</iconset>
                  </property>
                  <property name="iconSize">
                   <size>
@@ -241,7 +241,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowUp.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowUp.svg</iconset>
                  </property>
                  <property name="autoRaise">
                   <bool>true</bool>
@@ -258,7 +258,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowDown.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowDown.svg</iconset>
                  </property>
                  <property name="autoRaise">
                   <bool>true</bool>
@@ -379,7 +379,7 @@
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
+                     <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/add.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/add.svg</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -402,7 +402,7 @@
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</iconset>
+                     <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/editEncoding.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/editEncoding.svg</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -425,7 +425,7 @@
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</iconset>
+                     <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/edit.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/edit.svg</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -451,7 +451,7 @@
                    </property>
                    <property name="icon">
                     <iconset>
-                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
+                     <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/remove.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/remove.svg</iconset>
                    </property>
                    <property name="iconSize">
                     <size>
@@ -494,7 +494,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowUp.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowUp.svg</iconset>
                  </property>
                  <property name="autoRaise">
                   <bool>true</bool>
@@ -511,7 +511,7 @@
                  </property>
                  <property name="icon">
                   <iconset>
-                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+                   <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowDown.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowDown.svg</iconset>
                  </property>
                  <property name="autoRaise">
                   <bool>true</bool>
@@ -655,7 +655,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</iconset>
+               <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/doubleArrowUp.png</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/doubleArrowUp.png</iconset>
              </property>
              <property name="toolButtonStyle">
               <enum>Qt::ToolButtonIconOnly</enum>
@@ -675,7 +675,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+               <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowUp.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowUp.svg</iconset>
              </property>
              <property name="autoRaise">
               <bool>true</bool>
@@ -692,7 +692,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+               <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowDown.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/arrowDown.svg</iconset>
              </property>
              <property name="autoRaise">
               <bool>true</bool>
@@ -709,7 +709,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</iconset>
+               <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/doubleArrowDown.png</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/doubleArrowDown.png</iconset>
              </property>
              <property name="autoRaise">
               <bool>true</bool>
@@ -990,6 +990,12 @@
               </item>
               <item>
                <widget class="QLabel" name="numberLabel">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>0</height>
+                 </size>
+                </property>
                 <property name="text">
                  <string>No Data</string>
                 </property>
