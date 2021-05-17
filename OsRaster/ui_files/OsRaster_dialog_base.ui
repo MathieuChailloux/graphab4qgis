@@ -6,1123 +6,1118 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>781</width>
-    <height>635</height>
+    <width>776</width>
+    <height>628</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>781</width>
-    <height>635</height>
+    <width>0</width>
+    <height>0</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
-    <width>781</width>
-    <height>635</height>
+    <width>16777215</width>
+    <height>16777215</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>Create a new raster</string>
   </property>
-  <widget class="QTabWidget" name="mTabWidget">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>60</y>
-     <width>748</width>
-     <height>500</height>
-    </rect>
-   </property>
-   <property name="sizePolicy">
-    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-     <horstretch>2</horstretch>
-     <verstretch>0</verstretch>
-    </sizepolicy>
-   </property>
-   <property name="minimumSize">
-    <size>
-     <width>658</width>
-     <height>500</height>
-    </size>
-   </property>
-   <property name="maximumSize">
-    <size>
-     <width>16777215</width>
-     <height>16777215</height>
-    </size>
-   </property>
-   <property name="currentIndex">
-    <number>0</number>
-   </property>
-   <widget class="QWidget" name="paramsTab">
-    <attribute name="title">
-     <string>1 - Parameters</string>
-    </attribute>
-    <layout class="QVBoxLayout" name="verticalLayout_2">
+  <layout class="QGridLayout" name="gridLayout_2">
+   <item row="0" column="0">
+    <layout class="QHBoxLayout" name="horizontalLayout_15">
      <item>
-      <widget class="QFrame" name="AddLayerFrame">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="MinimumExpanding">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
+      <widget class="QToolButton" name="importToolButton">
+       <property name="toolTip">
+        <string>Import save</string>
        </property>
-       <property name="maximumSize">
+       <property name="text">
+        <string>Import</string>
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</iconset>
+       </property>
+       <property name="iconSize">
         <size>
-         <width>16777215</width>
-         <height>565</height>
+         <width>25</width>
+         <height>25</height>
         </size>
        </property>
-       <property name="frameShape">
-        <enum>QFrame::NoFrame</enum>
+       <property name="autoRaise">
+        <bool>true</bool>
        </property>
-       <property name="frameShadow">
-        <enum>QFrame::Raised</enum>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="exportToolButton">
+       <property name="toolTip">
+        <string>Export save</string>
        </property>
-       <widget class="QFrame" name="BoutonsFrame">
-        <property name="geometry">
-         <rect>
-          <x>14</x>
-          <y>3</y>
-          <width>701</width>
-          <height>31</height>
-         </rect>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
-        </property>
-        <property name="frameShadow">
-         <enum>QFrame::Raised</enum>
-        </property>
-        <widget class="QToolButton" name="addVectorToolButton">
-         <property name="geometry">
-          <rect>
-           <x>580</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
+       <property name="text">
+        <string>Export</string>
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>25</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer_2">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item row="1" column="0">
+    <widget class="QTabWidget" name="mTabWidget">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+       <horstretch>2</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>658</width>
+       <height>500</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="paramsTab">
+      <attribute name="title">
+       <string>1 - Layers</string>
+      </attribute>
+      <layout class="QGridLayout" name="gridLayout_7">
+       <item row="0" column="0">
+        <layout class="QHBoxLayout" name="horizontalLayout_8">
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_18">
+           <item>
+            <layout class="QVBoxLayout" name="verticalLayout">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_2">
+               <item>
+                <widget class="QLabel" name="rasterLabel">
+                 <property name="text">
+                  <string>Rasters</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QToolButton" name="addRasterToolButton">
+                 <property name="toolTip">
+                  <string>Add raster</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
+                 </property>
+                 <property name="iconSize">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QToolButton" name="editRasterToolButton">
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="toolTip">
+                  <string>Edit raster</string>
+                 </property>
+                 <property name="text">
+                  <string>Edit</string>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</iconset>
+                 </property>
+                 <property name="iconSize">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QToolButton" name="removeRasterToolButton">
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="toolTip">
+                  <string>Remove raster</string>
+                 </property>
+                 <property name="text">
+                  <string>Remove</string>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
+                 </property>
+                 <property name="iconSize">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_5">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <property name="sizeConstraint">
+              <enum>QLayout::SetDefaultConstraint</enum>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_4">
+               <item>
+                <spacer name="verticalSpacer_8">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QToolButton" name="rasterUpToolButton">
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                 <property name="arrowType">
+                  <enum>Qt::NoArrow</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QToolButton" name="rasterDownToolButton">
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                 <property name="arrowType">
+                  <enum>Qt::NoArrow</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_7">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QTableWidget" name="rasterTableWidget">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="verticalScrollBarPolicy">
+                <enum>Qt::ScrollBarAsNeeded</enum>
+               </property>
+               <property name="sizeAdjustPolicy">
+                <enum>QAbstractScrollArea::AdjustToContents</enum>
+               </property>
+               <property name="editTriggers">
+                <set>QAbstractItemView::NoEditTriggers</set>
+               </property>
+               <property name="alternatingRowColors">
+                <bool>false</bool>
+               </property>
+               <property name="selectionMode">
+                <enum>QAbstractItemView::SingleSelection</enum>
+               </property>
+               <property name="selectionBehavior">
+                <enum>QAbstractItemView::SelectRows</enum>
+               </property>
+               <property name="sortingEnabled">
+                <bool>true</bool>
+               </property>
+               <property name="rowCount">
+                <number>0</number>
+               </property>
+               <property name="columnCount">
+                <number>3</number>
+               </property>
+               <attribute name="horizontalHeaderVisible">
+                <bool>true</bool>
+               </attribute>
+               <attribute name="horizontalHeaderCascadingSectionResizes">
+                <bool>false</bool>
+               </attribute>
+               <attribute name="horizontalHeaderDefaultSectionSize">
+                <number>100</number>
+               </attribute>
+               <attribute name="verticalHeaderVisible">
+                <bool>false</bool>
+               </attribute>
+               <attribute name="verticalHeaderHighlightSections">
+                <bool>false</bool>
+               </attribute>
+               <column>
+                <property name="text">
+                 <string>Name</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>File</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>New encoding</string>
+                </property>
+               </column>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_17">
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_3">
+               <item>
+                <layout class="QHBoxLayout" name="horizontalLayout_3">
+                 <item>
+                  <widget class="QLabel" name="vectorLabel">
+                   <property name="text">
+                    <string>Vectors</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="addVectorToolButton">
+                   <property name="toolTip">
+                    <string>Add vector</string>
+                   </property>
+                   <property name="text">
+                    <string>Add</string>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>20</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                   <property name="autoRaise">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="editEncodingVectorToolButton">
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                   <property name="text">
+                    <string/>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>20</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                   <property name="autoRaise">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="editVectorToolButton">
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                   <property name="text">
+                    <string/>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>20</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                   <property name="autoRaise">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QToolButton" name="removeVectorToolButton">
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                   <property name="toolTip">
+                    <string>Remove vector</string>
+                   </property>
+                   <property name="text">
+                    <string>Remove</string>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>20</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                   <property name="autoRaise">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_6">
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_5">
+               <item>
+                <spacer name="verticalSpacer_10">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QToolButton" name="vectorUpToolButton">
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                 <property name="arrowType">
+                  <enum>Qt::NoArrow</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QToolButton" name="vectorDownToolButton">
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+                 </property>
+                 <property name="autoRaise">
+                  <bool>true</bool>
+                 </property>
+                 <property name="arrowType">
+                  <enum>Qt::NoArrow</enum>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="verticalSpacer_9">
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>40</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QTableWidget" name="vectorTableWidget">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="verticalScrollBarPolicy">
+                <enum>Qt::ScrollBarAsNeeded</enum>
+               </property>
+               <property name="sizeAdjustPolicy">
+                <enum>QAbstractScrollArea::AdjustToContents</enum>
+               </property>
+               <property name="editTriggers">
+                <set>QAbstractItemView::NoEditTriggers</set>
+               </property>
+               <property name="alternatingRowColors">
+                <bool>false</bool>
+               </property>
+               <property name="selectionMode">
+                <enum>QAbstractItemView::SingleSelection</enum>
+               </property>
+               <property name="selectionBehavior">
+                <enum>QAbstractItemView::SelectRows</enum>
+               </property>
+               <property name="showGrid">
+                <bool>true</bool>
+               </property>
+               <property name="sortingEnabled">
+                <bool>true</bool>
+               </property>
+               <attribute name="horizontalHeaderVisible">
+                <bool>true</bool>
+               </attribute>
+               <attribute name="horizontalHeaderShowSortIndicator" stdset="0">
+                <bool>true</bool>
+               </attribute>
+               <attribute name="horizontalHeaderStretchLastSection">
+                <bool>false</bool>
+               </attribute>
+               <attribute name="verticalHeaderVisible">
+                <bool>false</bool>
+               </attribute>
+               <column>
+                <property name="text">
+                 <string>Name</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>File</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>Type burn-in</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>Burn-in value</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>All pixels touch</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>Buffer (size if active)</string>
+                </property>
+               </column>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="orderTab">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>0</height>
+       </size>
+      </property>
+      <attribute name="title">
+       <string>2 - Merge</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_7">
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_7">
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_6">
+           <item>
+            <spacer name="verticalSpacer_6">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QToolButton" name="orderFirstToolButton">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</iconset>
+             </property>
+             <property name="toolButtonStyle">
+              <enum>Qt::ToolButtonIconOnly</enum>
+             </property>
+             <property name="autoRaise">
+              <bool>true</bool>
+             </property>
+             <property name="arrowType">
+              <enum>Qt::NoArrow</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QToolButton" name="orderUpToolButton">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
+             </property>
+             <property name="autoRaise">
+              <bool>true</bool>
+             </property>
+             <property name="arrowType">
+              <enum>Qt::NoArrow</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QToolButton" name="orderDownToolButton">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
+             </property>
+             <property name="autoRaise">
+              <bool>true</bool>
+             </property>
+             <property name="arrowType">
+              <enum>Qt::NoArrow</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QToolButton" name="orderLastToolButton">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</iconset>
+             </property>
+             <property name="autoRaise">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="verticalSpacer_5">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QTableWidget" name="orderTableWidget">
+           <property name="sizeAdjustPolicy">
+            <enum>QAbstractScrollArea::AdjustToContents</enum>
+           </property>
+           <property name="editTriggers">
+            <set>QAbstractItemView::DoubleClicked</set>
+           </property>
+           <property name="tabKeyNavigation">
+            <bool>true</bool>
+           </property>
+           <property name="showDropIndicator" stdset="0">
+            <bool>false</bool>
+           </property>
+           <property name="dragEnabled">
+            <bool>false</bool>
+           </property>
+           <property name="dragDropOverwriteMode">
+            <bool>false</bool>
+           </property>
+           <property name="dragDropMode">
+            <enum>QAbstractItemView::DragDrop</enum>
+           </property>
+           <property name="defaultDropAction">
+            <enum>Qt::ActionMask</enum>
+           </property>
+           <property name="selectionMode">
+            <enum>QAbstractItemView::ExtendedSelection</enum>
+           </property>
+           <property name="selectionBehavior">
+            <enum>QAbstractItemView::SelectRows</enum>
+           </property>
+           <attribute name="verticalHeaderVisible">
+            <bool>false</bool>
+           </attribute>
+           <column>
+            <property name="text">
+             <string>File</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string>Original value</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string>Final value</string>
+            </property>
+           </column>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="outputTab">
+      <attribute name="title">
+       <string>3 - Output</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_13">
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_14">
+         <property name="sizeConstraint">
+          <enum>QLayout::SetDefaultConstraint</enum>
          </property>
-         <property name="toolTip">
-          <string>Add vector</string>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_14">
+           <item>
+            <widget class="QLabel" name="resolutionLabel">
+             <property name="text">
+              <string>Vertical/Horizontal resolution :</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="resolutionLineEdit">
+             <property name="text">
+              <string>10.00000</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_15">
+           <item>
+            <widget class="QLabel" name="nodataLabel">
+             <property name="text">
+              <string>Nodata value [optionnel] :</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLineEdit" name="nodataLineEdit">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="extentGroupBox">
+         <property name="title">
+          <string>Output extent (xmin, xmax, ymin, ymax)</string>
          </property>
-         <property name="text">
-          <string>Add</string>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
+         <layout class="QGridLayout" name="gridLayout_3">
+          <item row="0" column="2">
+           <spacer name="verticalSpacer">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item row="0" column="1">
+           <layout class="QVBoxLayout" name="verticalLayout_11">
+            <item>
+             <layout class="QGridLayout" name="gridLayout_6">
+              <item row="0" column="4">
+               <spacer name="verticalSpacer_3">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>20</width>
+                  <height>40</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+              <item row="0" column="2">
+               <layout class="QVBoxLayout" name="verticalLayout_10">
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_10">
+                  <item>
+                   <widget class="QLabel" name="northExtentLabel">
+                    <property name="text">
+                     <string>North</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLineEdit" name="northExtentLineEdit">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_11">
+                  <item>
+                   <widget class="QLabel" name="southExtentLabel">
+                    <property name="text">
+                     <string>South</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLineEdit" name="southExtentLineEdit">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </item>
+              <item row="0" column="1">
+               <layout class="QVBoxLayout" name="verticalLayout_8">
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_9">
+                  <item>
+                   <widget class="QLabel" name="westExtentLabel">
+                    <property name="text">
+                     <string>West</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLineEdit" name="westExtentLineEdit">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </item>
+              <item row="0" column="3">
+               <layout class="QVBoxLayout" name="verticalLayout_9">
+                <item>
+                 <layout class="QHBoxLayout" name="horizontalLayout_12">
+                  <item>
+                   <widget class="QLabel" name="eastExtentLabel">
+                    <property name="text">
+                     <string>East</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLineEdit" name="eastExtentLineEdit">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </item>
+              <item row="0" column="0">
+               <spacer name="verticalSpacer_4">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>20</width>
+                  <height>40</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <widget class="QComboBox" name="extentComboBox">
+              <item>
+               <property name="text">
+                <string>Calculate from Layer</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="horizontalLayout_13">
+              <item>
+               <widget class="QLabel" name="pixelLabel">
+                <property name="text">
+                 <string>Number of pixels :</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="numberLabel">
+                <property name="text">
+                 <string>No Data</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <spacer name="horizontalSpacer">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </item>
+          <item row="0" column="0">
+           <spacer name="verticalSpacer_2">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
         </widget>
-        <widget class="QToolButton" name="addRasterToolButton">
-         <property name="geometry">
-          <rect>
-           <x>250</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
-         </property>
-         <property name="toolTip">
-          <string>Add raster</string>
-         </property>
-         <property name="text">
-          <string/>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/add.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
-        </widget>
-        <widget class="QToolButton" name="removeRasterToolButton">
-         <property name="geometry">
-          <rect>
-           <x>310</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
-         </property>
-         <property name="toolTip">
-          <string>Remove raster</string>
-         </property>
-         <property name="text">
-          <string>Remove</string>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
-        </widget>
-        <widget class="QToolButton" name="removeVectorToolButton">
-         <property name="geometry">
-          <rect>
-           <x>670</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
-         </property>
-         <property name="toolTip">
-          <string>Remove vector</string>
-         </property>
-         <property name="text">
-          <string>Remove</string>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/remove.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
-        </widget>
-        <widget class="QToolButton" name="editRasterToolButton">
-         <property name="geometry">
-          <rect>
-           <x>280</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
-         </property>
-         <property name="toolTip">
-          <string>Edit raster</string>
-         </property>
-         <property name="text">
-          <string>Edit</string>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
-        </widget>
-        <widget class="QToolButton" name="editVectorToolButton">
-         <property name="geometry">
-          <rect>
-           <x>640</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string/>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/edit.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
-        </widget>
-        <widget class="QLabel" name="rasterLabel">
-         <property name="geometry">
-          <rect>
-           <x>40</x>
-           <y>10</y>
-           <width>41</width>
-           <height>21</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string>Rasters</string>
-         </property>
-        </widget>
-        <widget class="QLabel" name="vectorLabel">
-         <property name="geometry">
-          <rect>
-           <x>400</x>
-           <y>10</y>
-           <width>41</width>
-           <height>21</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string>Vectors</string>
-         </property>
-        </widget>
-        <widget class="QToolButton" name="editEncodingVectorToolButton">
-         <property name="geometry">
-          <rect>
-           <x>610</x>
-           <y>0</y>
-           <width>31</width>
-           <height>31</height>
-          </rect>
-         </property>
-         <property name="text">
-          <string/>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/editEncoding.svg</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="autoRaise">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </widget>
-       <widget class="QTableWidget" name="vectorTableWidget">
-        <property name="geometry">
-         <rect>
-          <x>410</x>
-          <y>40</y>
-          <width>300</width>
-          <height>410</height>
-         </rect>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="verticalScrollBarPolicy">
-         <enum>Qt::ScrollBarAsNeeded</enum>
-        </property>
-        <property name="sizeAdjustPolicy">
-         <enum>QAbstractScrollArea::AdjustToContents</enum>
-        </property>
-        <property name="editTriggers">
-         <set>QAbstractItemView::NoEditTriggers</set>
-        </property>
-        <property name="alternatingRowColors">
-         <bool>false</bool>
-        </property>
-        <property name="selectionMode">
-         <enum>QAbstractItemView::SingleSelection</enum>
-        </property>
-        <property name="selectionBehavior">
-         <enum>QAbstractItemView::SelectRows</enum>
-        </property>
-        <property name="showGrid">
-         <bool>true</bool>
-        </property>
-        <property name="sortingEnabled">
-         <bool>true</bool>
-        </property>
-        <attribute name="horizontalHeaderVisible">
-         <bool>true</bool>
-        </attribute>
-        <attribute name="horizontalHeaderShowSortIndicator" stdset="0">
-         <bool>true</bool>
-        </attribute>
-        <attribute name="horizontalHeaderStretchLastSection">
-         <bool>false</bool>
-        </attribute>
-        <attribute name="verticalHeaderVisible">
-         <bool>false</bool>
-        </attribute>
-        <column>
-         <property name="text">
-          <string>Name</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>File</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>Type burn-in</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>Burn-in value</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>All pixels touch</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>Buffer (size if active)</string>
-         </property>
-        </column>
-       </widget>
-       <widget class="QTableWidget" name="rasterTableWidget">
-        <property name="geometry">
-         <rect>
-          <x>50</x>
-          <y>40</y>
-          <width>300</width>
-          <height>410</height>
-         </rect>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="verticalScrollBarPolicy">
-         <enum>Qt::ScrollBarAsNeeded</enum>
-        </property>
-        <property name="sizeAdjustPolicy">
-         <enum>QAbstractScrollArea::AdjustToContents</enum>
-        </property>
-        <property name="editTriggers">
-         <set>QAbstractItemView::NoEditTriggers</set>
-        </property>
-        <property name="alternatingRowColors">
-         <bool>false</bool>
-        </property>
-        <property name="selectionMode">
-         <enum>QAbstractItemView::SingleSelection</enum>
-        </property>
-        <property name="selectionBehavior">
-         <enum>QAbstractItemView::SelectRows</enum>
-        </property>
-        <property name="sortingEnabled">
-         <bool>true</bool>
-        </property>
-        <property name="rowCount">
-         <number>0</number>
-        </property>
-        <property name="columnCount">
-         <number>3</number>
-        </property>
-        <attribute name="horizontalHeaderVisible">
-         <bool>true</bool>
-        </attribute>
-        <attribute name="horizontalHeaderCascadingSectionResizes">
-         <bool>false</bool>
-        </attribute>
-        <attribute name="horizontalHeaderDefaultSectionSize">
-         <number>100</number>
-        </attribute>
-        <attribute name="verticalHeaderVisible">
-         <bool>false</bool>
-        </attribute>
-        <attribute name="verticalHeaderHighlightSections">
-         <bool>false</bool>
-        </attribute>
-        <column>
-         <property name="text">
-          <string>Name</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>File</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>New encoding</string>
-         </property>
-        </column>
-       </widget>
-       <widget class="QToolButton" name="rasterUpToolButton">
-        <property name="geometry">
-         <rect>
-          <x>20</x>
-          <y>200</y>
-          <width>25</width>
-          <height>19</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset>
-          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
-        </property>
-        <property name="arrowType">
-         <enum>Qt::NoArrow</enum>
-        </property>
-       </widget>
-       <widget class="QToolButton" name="rasterDownToolButton">
-        <property name="geometry">
-         <rect>
-          <x>20</x>
-          <y>220</y>
-          <width>25</width>
-          <height>19</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset>
-          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
-        </property>
-        <property name="arrowType">
-         <enum>Qt::NoArrow</enum>
-        </property>
-       </widget>
-       <widget class="QToolButton" name="vectorUpToolButton">
-        <property name="geometry">
-         <rect>
-          <x>380</x>
-          <y>200</y>
-          <width>25</width>
-          <height>19</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset>
-          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
-        </property>
-        <property name="arrowType">
-         <enum>Qt::NoArrow</enum>
-        </property>
-       </widget>
-       <widget class="QToolButton" name="vectorDownToolButton">
-        <property name="geometry">
-         <rect>
-          <x>380</x>
-          <y>220</y>
-          <width>25</width>
-          <height>19</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="icon">
-         <iconset>
-          <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
-        </property>
-        <property name="autoRaise">
-         <bool>true</bool>
-        </property>
-        <property name="arrowType">
-         <enum>Qt::NoArrow</enum>
-        </property>
-       </widget>
+       </item>
+       <item>
+        <layout class="QGridLayout" name="gridLayout_5">
+         <item row="1" column="0">
+          <widget class="QgsProjectionSelectionWidget" name="outputQgsProjectionSelectionWidget"/>
+         </item>
+         <item row="0" column="0">
+          <widget class="QLabel" name="CRSlabel">
+           <property name="text">
+            <string>CRS :</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <widget class="QLabel" name="outputLabel">
+           <property name="text">
+            <string>Output file :</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
+          <widget class="QgsFileWidget" name="outputQgsFileWidget">
+           <property name="fullUrl">
+            <bool>true</bool>
+           </property>
+           <property name="dialogTitle">
+            <string>Select an output file</string>
+           </property>
+           <property name="filter">
+            <string>*.tif</string>
+           </property>
+           <property name="storageMode">
+            <enum>QgsFileWidget::SaveFile</enum>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <spacer name="horizontalSpacer_3">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="logTab">
+      <attribute name="title">
+       <string>Log</string>
+      </attribute>
+      <layout class="QGridLayout" name="gridLayout">
+       <item row="0" column="0">
+        <widget class="QTextEdit" name="logTextEdit"/>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <layout class="QHBoxLayout" name="horizontalLayout_16">
+     <item>
+      <widget class="QProgressBar" name="progressBar">
+       <property name="value">
+        <number>0</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="startPushButton">
+       <property name="text">
+        <string>Start</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="closePushButton">
+       <property name="text">
+        <string>Close</string>
+       </property>
       </widget>
      </item>
     </layout>
-   </widget>
-   <widget class="QWidget" name="orderTab">
-    <property name="minimumSize">
-     <size>
-      <width>0</width>
-      <height>0</height>
-     </size>
-    </property>
-    <attribute name="title">
-     <string>2 - Order</string>
-    </attribute>
-    <widget class="QTableWidget" name="orderTableWidget">
-     <property name="geometry">
-      <rect>
-       <x>40</x>
-       <y>30</y>
-       <width>691</width>
-       <height>441</height>
-      </rect>
-     </property>
-     <property name="sizeAdjustPolicy">
-      <enum>QAbstractScrollArea::AdjustToContents</enum>
-     </property>
-     <property name="editTriggers">
-      <set>QAbstractItemView::DoubleClicked</set>
-     </property>
-     <property name="tabKeyNavigation">
-      <bool>true</bool>
-     </property>
-     <property name="showDropIndicator" stdset="0">
-      <bool>false</bool>
-     </property>
-     <property name="dragEnabled">
-      <bool>false</bool>
-     </property>
-     <property name="dragDropOverwriteMode">
-      <bool>false</bool>
-     </property>
-     <property name="dragDropMode">
-      <enum>QAbstractItemView::DragDrop</enum>
-     </property>
-     <property name="defaultDropAction">
-      <enum>Qt::ActionMask</enum>
-     </property>
-     <property name="selectionMode">
-      <enum>QAbstractItemView::ExtendedSelection</enum>
-     </property>
-     <property name="selectionBehavior">
-      <enum>QAbstractItemView::SelectRows</enum>
-     </property>
-     <attribute name="verticalHeaderVisible">
-      <bool>false</bool>
-     </attribute>
-     <column>
-      <property name="text">
-       <string>File</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Original value</string>
-      </property>
-     </column>
-     <column>
-      <property name="text">
-       <string>Final value</string>
-      </property>
-     </column>
-    </widget>
-    <widget class="QToolButton" name="orderUpToolButton">
-     <property name="geometry">
-      <rect>
-       <x>4</x>
-       <y>200</y>
-       <width>31</width>
-       <height>20</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string/>
-     </property>
-     <property name="icon">
-      <iconset>
-       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowUp.svg</iconset>
-     </property>
-     <property name="autoRaise">
-      <bool>true</bool>
-     </property>
-     <property name="arrowType">
-      <enum>Qt::NoArrow</enum>
-     </property>
-    </widget>
-    <widget class="QToolButton" name="orderDownToolButton">
-     <property name="geometry">
-      <rect>
-       <x>4</x>
-       <y>220</y>
-       <width>31</width>
-       <height>20</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string/>
-     </property>
-     <property name="icon">
-      <iconset>
-       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/arrowDown.svg</iconset>
-     </property>
-     <property name="autoRaise">
-      <bool>true</bool>
-     </property>
-     <property name="arrowType">
-      <enum>Qt::NoArrow</enum>
-     </property>
-    </widget>
-    <widget class="QToolButton" name="orderFirstToolButton">
-     <property name="geometry">
-      <rect>
-       <x>4</x>
-       <y>159</y>
-       <width>31</width>
-       <height>41</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string/>
-     </property>
-     <property name="icon">
-      <iconset>
-       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowUp.png</iconset>
-     </property>
-     <property name="toolButtonStyle">
-      <enum>Qt::ToolButtonIconOnly</enum>
-     </property>
-     <property name="autoRaise">
-      <bool>true</bool>
-     </property>
-     <property name="arrowType">
-      <enum>Qt::NoArrow</enum>
-     </property>
-    </widget>
-    <widget class="QToolButton" name="orderLastToolButton">
-     <property name="geometry">
-      <rect>
-       <x>4</x>
-       <y>240</y>
-       <width>31</width>
-       <height>41</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string/>
-     </property>
-     <property name="icon">
-      <iconset>
-       <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/doubleArrowDown.png</iconset>
-     </property>
-     <property name="autoRaise">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </widget>
-   <widget class="QWidget" name="outputTab">
-    <attribute name="title">
-     <string>3 - Output</string>
-    </attribute>
-    <widget class="QLabel" name="resolutionLabel">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>30</y>
-       <width>321</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Vertical/Horizontal resolution :</string>
-     </property>
-    </widget>
-    <widget class="QLineEdit" name="resolutionLineEdit">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>50</y>
-       <width>321</width>
-       <height>20</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>10.00000</string>
-     </property>
-    </widget>
-    <widget class="QLabel" name="nodataLabel">
-     <property name="geometry">
-      <rect>
-       <x>410</x>
-       <y>30</y>
-       <width>321</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Assign a specified nodata value to output bands [optionnel] :</string>
-     </property>
-    </widget>
-    <widget class="QLineEdit" name="nodataLineEdit">
-     <property name="geometry">
-      <rect>
-       <x>410</x>
-       <y>50</y>
-       <width>321</width>
-       <height>20</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string/>
-     </property>
-    </widget>
-    <widget class="QgsFileWidget" name="outputQgsFileWidget">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>410</y>
-       <width>721</width>
-       <height>27</height>
-      </rect>
-     </property>
-     <property name="fullUrl">
-      <bool>true</bool>
-     </property>
-     <property name="dialogTitle">
-      <string>Select an output file</string>
-     </property>
-     <property name="filter">
-      <string>*.tif</string>
-     </property>
-     <property name="storageMode">
-      <enum>QgsFileWidget::SaveFile</enum>
-     </property>
-    </widget>
-    <widget class="QLabel" name="outputLabel">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>390</y>
-       <width>721</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Select an output file :</string>
-     </property>
-    </widget>
-    <widget class="QGroupBox" name="extentGroupBox">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>90</y>
-       <width>721</width>
-       <height>171</height>
-      </rect>
-     </property>
-     <property name="title">
-      <string>Output extent (xmin, xmax, ymin, ymax)</string>
-     </property>
-     <widget class="QLabel" name="westExtentLabel">
-      <property name="geometry">
-       <rect>
-        <x>10</x>
-        <y>60</y>
-        <width>31</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>West</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="northExtentLabel">
-      <property name="geometry">
-       <rect>
-        <x>230</x>
-        <y>20</y>
-        <width>31</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>North</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="southExtentLabel">
-      <property name="geometry">
-       <rect>
-        <x>230</x>
-        <y>100</y>
-        <width>31</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>South</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="eastExtentLabel">
-      <property name="geometry">
-       <rect>
-        <x>460</x>
-        <y>60</y>
-        <width>31</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>East</string>
-      </property>
-     </widget>
-     <widget class="QLineEdit" name="westExtentLineEdit">
-      <property name="geometry">
-       <rect>
-        <x>40</x>
-        <y>60</y>
-        <width>221</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>0</string>
-      </property>
-     </widget>
-     <widget class="QLineEdit" name="southExtentLineEdit">
-      <property name="geometry">
-       <rect>
-        <x>260</x>
-        <y>100</y>
-        <width>231</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>0</string>
-      </property>
-     </widget>
-     <widget class="QLineEdit" name="northExtentLineEdit">
-      <property name="geometry">
-       <rect>
-        <x>260</x>
-        <y>20</y>
-        <width>231</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>0</string>
-      </property>
-     </widget>
-     <widget class="QLineEdit" name="eastExtentLineEdit">
-      <property name="geometry">
-       <rect>
-        <x>490</x>
-        <y>60</y>
-        <width>221</width>
-        <height>21</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>0</string>
-      </property>
-     </widget>
-     <widget class="QComboBox" name="extentComboBox">
-      <property name="geometry">
-       <rect>
-        <x>230</x>
-        <y>140</y>
-        <width>261</width>
-        <height>22</height>
-       </rect>
-      </property>
-      <item>
-       <property name="text">
-        <string>Calculate from Layer</string>
-       </property>
-      </item>
-     </widget>
-    </widget>
-    <widget class="QLabel" name="pixelLabel">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>270</y>
-       <width>91</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Number of pixels :</string>
-     </property>
-    </widget>
-    <widget class="QLabel" name="numberLabel">
-     <property name="geometry">
-      <rect>
-       <x>100</x>
-       <y>270</y>
-       <width>271</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>No Data</string>
-     </property>
-    </widget>
-    <widget class="QgsProjectionSelectionWidget" name="outputQgsProjectionSelectionWidget">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>360</y>
-       <width>721</width>
-       <height>27</height>
-      </rect>
-     </property>
-    </widget>
-    <widget class="QLabel" name="label">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>340</y>
-       <width>721</width>
-       <height>21</height>
-      </rect>
-     </property>
-     <property name="text">
-      <string>Select an output SCR :</string>
-     </property>
-    </widget>
-   </widget>
-   <widget class="QWidget" name="logTab">
-    <attribute name="title">
-     <string>Log</string>
-    </attribute>
-    <widget class="QTextEdit" name="logTextEdit">
-     <property name="geometry">
-      <rect>
-       <x>0</x>
-       <y>0</y>
-       <width>741</width>
-       <height>471</height>
-      </rect>
-     </property>
-    </widget>
-   </widget>
-  </widget>
-  <widget class="QProgressBar" name="progressBar">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>590</y>
-     <width>531</width>
-     <height>23</height>
-    </rect>
-   </property>
-   <property name="value">
-    <number>0</number>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="startPushButton">
-   <property name="geometry">
-    <rect>
-     <x>570</x>
-     <y>590</y>
-     <width>91</width>
-     <height>23</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Start</string>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="closePushButton">
-   <property name="geometry">
-    <rect>
-     <x>670</x>
-     <y>590</y>
-     <width>91</width>
-     <height>23</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Close</string>
-   </property>
-  </widget>
-  <widget class="QToolButton" name="importToolButton">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>20</y>
-     <width>41</width>
-     <height>31</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Import save</string>
-   </property>
-   <property name="text">
-    <string>Import</string>
-   </property>
-   <property name="icon">
-    <iconset>
-     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/open.svg</iconset>
-   </property>
-   <property name="iconSize">
-    <size>
-     <width>25</width>
-     <height>25</height>
-    </size>
-   </property>
-   <property name="autoRaise">
-    <bool>true</bool>
-   </property>
-  </widget>
-  <widget class="QToolButton" name="exportToolButton">
-   <property name="geometry">
-    <rect>
-     <x>60</x>
-     <y>20</y>
-     <width>41</width>
-     <height>31</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Export save</string>
-   </property>
-   <property name="text">
-    <string>Export</string>
-   </property>
-   <property name="icon">
-    <iconset>
-     <normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</normaloff>C:/Users/rmarlin.UMRTHEMA/PycharmProjects/graphab4qgis/OsRaster/icons/save.svg</iconset>
-   </property>
-   <property name="iconSize">
-    <size>
-     <width>25</width>
-     <height>25</height>
-    </size>
-   </property>
-   <property name="autoRaise">
-    <bool>true</bool>
-   </property>
-  </widget>
+   </item>
+  </layout>
  </widget>
  <customwidgets>
   <customwidget>

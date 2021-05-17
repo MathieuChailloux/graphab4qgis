@@ -12,5 +12,16 @@
         <file>icons/icon_mglobal.png</file>
         <file>icons/icon_corridor.png</file>
         <file>icons/icon_rasterize.png</file>
+
+        <file>OsRaster/icons/add.svg</file>
+        <file>OsRaster/icons/arrowDown.svg</file>
+        <file>OsRaster/icons/arrowUp.svg</file>
+        <file>OsRaster/icons/doubleArrowDown.png</file>
+        <file>OsRaster/icons/doubleArrowUp.png</file>
+        <file>OsRaster/icons/edit.svg</file>
+        <file>OsRaster/icons/editEncoding.svg</file>
+        <file>OsRaster/icons/open.svg</file>
+        <file>OsRaster/icons/remove.svg</file>
+        <file>OsRaster/icons/save.svg</file>
     </qresource>
 </RCC>

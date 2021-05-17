@@ -82,6 +82,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.removeRasterToolButton.clicked.connect(self.removeRaster)
         self.rasterUpToolButton.clicked.connect(lambda: self.moveUp('raster'))
         self.rasterDownToolButton.clicked.connect(lambda: self.moveDown('raster'))
+        self.rasterTableWidget.itemSelectionChanged.connect(self.updateRasterButtonFromSelection)
 
         self.addVectorToolButton.clicked.connect(self.addVector)
         self.editVectorToolButton.clicked.connect(self.editVector)
@@ -89,6 +90,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.editEncodingVectorToolButton.clicked.connect(self.editEncodingVector)
         self.vectorUpToolButton.clicked.connect(lambda: self.moveUp('vector'))
         self.vectorDownToolButton.clicked.connect(lambda: self.moveDown('vector'))
+        self.vectorTableWidget.itemSelectionChanged.connect(self.updateVectorButtonFromSelection)
 
         self.extentComboBox.currentIndexChanged.connect(self.calculateExtentFromLayer)
 
@@ -166,6 +168,30 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
             if reply == QMessageBox.No:
                 self.clearAll()
+
+    # --------------------------------------------------------------------------
+
+    def updateRasterButtonFromSelection(self):
+        row = self.rasterTableWidget.currentRow()
+
+        if row < 0:
+            self.editRasterToolButton.setEnabled(False)
+            self.removeRasterToolButton.setEnabled(False)
+        else:
+            self.editRasterToolButton.setEnabled(True)
+            self.removeRasterToolButton.setEnabled(True)
+
+    def updateVectorButtonFromSelection(self):
+        row = self.vectorTableWidget.currentRow()
+
+        if row < 0:
+            self.editVectorToolButton.setEnabled(False)
+            self.removeVectorToolButton.setEnabled(False)
+            self.editEncodingVectorToolButton.setEnabled(False)
+        else:
+            self.editVectorToolButton.setEnabled(True)
+            self.removeVectorToolButton.setEnabled(True)
+            self.editEncodingVectorToolButton.setEnabled(True)
 
     # --------------------------------------------------------------------------
 
