@@ -77,9 +77,6 @@
    <property name="filter">
     <string>*.shp</string>
    </property>
-   <property name="options">
-    <set>QFileDialog::ReadOnly</set>
-   </property>
   </widget>
   <widget class="QLabel" name="fileLabel">
    <property name="geometry">

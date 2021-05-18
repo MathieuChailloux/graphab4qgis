@@ -71,8 +71,6 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.setupUi(self)
 
         # initialize specifications about how window elements are in the beginning
-        # self.orderTableWidget = OrderTableWidget(self)
-        # self.mTabWidget.setCentralWidget(self.orderTableWidget)
 
         # initialize connections between actions on window elements and functions
         self.mTabWidget.currentChanged.connect(self.findAction)
@@ -83,6 +81,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.rasterUpToolButton.clicked.connect(lambda: self.moveUp('raster'))
         self.rasterDownToolButton.clicked.connect(lambda: self.moveDown('raster'))
         self.rasterTableWidget.itemSelectionChanged.connect(self.updateRasterButtonFromSelection)
+        self.rasterTableWidget.doubleClicked.connect(self.editRaster)
 
         self.addVectorToolButton.clicked.connect(self.addVector)
         self.editVectorToolButton.clicked.connect(self.editVector)
@@ -91,6 +90,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.vectorUpToolButton.clicked.connect(lambda: self.moveUp('vector'))
         self.vectorDownToolButton.clicked.connect(lambda: self.moveDown('vector'))
         self.vectorTableWidget.itemSelectionChanged.connect(self.updateVectorButtonFromSelection)
+        self.vectorTableWidget.doubleClicked.connect(self.editVector)
 
         self.extentComboBox.currentIndexChanged.connect(self.calculateExtentFromLayer)
 
@@ -473,6 +473,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         selectedName = ''
         if len(self.rasterTab) > 0:
             selectedName = self.rasterTab[0]["file"]
+        elif len(self.vectorTab) > 0:
+            selectedName = self.vectorTab[0]["file"]
 
         nameExtentTab = []
         self.extentTab = self.vectorTab + self.rasterTab
@@ -767,7 +769,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             east = self.eastExtentLineEdit.text()
             west = self.westExtentLineEdit.text()
 
-            params['EXTENT'] = QgsRectangle(float(north), float(east), float(south), float(west))
+            params['EXTENT'] = "%s,%s,%s,%s" % (south, north, east, west)
 
             params['DATA_TYPE'] = 5
 

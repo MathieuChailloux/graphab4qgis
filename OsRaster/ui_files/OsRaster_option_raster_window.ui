@@ -72,9 +72,6 @@
    <property name="filter">
     <string>*.tif</string>
    </property>
-   <property name="options">
-    <set>QFileDialog::ReadOnly</set>
-   </property>
   </widget>
   <widget class="QLabel" name="encodingLabel">
    <property name="enabled">
