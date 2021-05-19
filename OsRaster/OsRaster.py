@@ -116,6 +116,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         self.logTextEdit.textChanged.connect(self.moveCursor)
 
+        self.clearToolButton.clicked.connect(self.clearAll)
+
         # initialize globals variables
         self.plugin = plugin
 
@@ -154,20 +156,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             return
 
         # Pause the main window
+        self.show()
         result = self.exec_()
-
-        if len(self.vectorTab) > 0 or len(self.rasterTab) > 0:
-
-            reply = QMessageBox.question(
-                None,
-                "Reset window ?",
-                "Do you want to keep your progress ?",
-                QMessageBox.Yes,
-                QMessageBox.No
-            )
-
-            if reply == QMessageBox.No:
-                self.clearAll()
 
     # --------------------------------------------------------------------------
 
@@ -309,17 +299,17 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
     def setRowRaster(self, returnRaster, indexRaster):
         # create table widget item for each wanted value
-        itemName = QTableWidgetItem(returnRaster["name"])
         itemPath = QTableWidgetItem(returnRaster["file"])
+        itemPath.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
         itemNewEncoding = QTableWidgetItem(str(not returnRaster["sameEncoding"]))
 
         # add new items to the rasterTableWidget
-        self.rasterTableWidget.setItem(indexRaster, 0, itemName)
-        self.rasterTableWidget.setItem(indexRaster, 1, itemPath)
-        self.rasterTableWidget.setItem(indexRaster, 2, itemNewEncoding)
+        self.rasterTableWidget.setItem(indexRaster, 0, itemPath)
+        self.rasterTableWidget.setItem(indexRaster, 1, itemNewEncoding)
 
         # resize columns depending of the size of them contents
         self.rasterTableWidget.resizeColumnsToContents()
+        self.rasterTableWidget.setColumnWidth(0, 260)
 
     def setRowVector(self, returnVector, indexVector):
         # create table widget item for each wanted value
@@ -327,23 +317,23 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if bufferValueVector is None:
             bufferValueVector = False
 
-        itemName = QTableWidgetItem(returnVector["name"])
         itemPath = QTableWidgetItem(returnVector["file"])
+        itemPath.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
         itemValueType = QTableWidgetItem(returnVector["valueType"])
         itemValueBurnIn = QTableWidgetItem(str(returnVector["burnInValue"]))
         itemAllTouch = QTableWidgetItem(str(returnVector["allTouch"]))
         itemBufferValue = QTableWidgetItem(str(bufferValueVector))
 
         # add new items to the vectorTableWidget
-        self.vectorTableWidget.setItem(indexVector, 0, itemName)
-        self.vectorTableWidget.setItem(indexVector, 1, itemPath)
-        self.vectorTableWidget.setItem(indexVector, 2, itemValueType)
-        self.vectorTableWidget.setItem(indexVector, 3, itemValueBurnIn)
-        self.vectorTableWidget.setItem(indexVector, 4, itemAllTouch)
-        self.vectorTableWidget.setItem(indexVector, 5, itemBufferValue)
+        self.vectorTableWidget.setItem(indexVector, 0, itemPath)
+        self.vectorTableWidget.setItem(indexVector, 1, itemValueType)
+        self.vectorTableWidget.setItem(indexVector, 2, itemValueBurnIn)
+        self.vectorTableWidget.setItem(indexVector, 3, itemAllTouch)
+        self.vectorTableWidget.setItem(indexVector, 4, itemBufferValue)
 
         # resize columns depending of the size of them contents
         self.vectorTableWidget.resizeColumnsToContents()
+        self.vectorTableWidget.setColumnWidth(0, 260)
 
     # --------------------------------------------------------------------------
 
@@ -605,6 +595,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 for (key, value) in encoding.items():
                     itemFile = QTableWidgetItem(str(file))
                     itemFile.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
+                    itemFile.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     self.orderTableWidget.setItem(counter, 0, itemFile)
                     itemOriginalCode = QTableWidgetItem(str(key))
                     itemOriginalCode.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
@@ -619,6 +610,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     counter += 1
 
         self.orderTableWidget.resizeColumnsToContents()
+        self.orderTableWidget.setColumnWidth(0, 260)
         self.orderTabIsUpdated = True
 
     def updateEncoding(self, file, oldCode, newCode):
@@ -947,10 +939,18 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.orderTableWidget.setRowCount(len(self.orderTabPopulated))
             counter = 0
             for order in self.orderTabPopulated:
-                self.orderTableWidget.setItem(counter, 0, QTableWidgetItem(str(order["file"])))
-                self.orderTableWidget.setItem(counter, 1, QTableWidgetItem(str(order["oldCode"])))
+                itemFile = QTableWidgetItem(str(order["file"]))
+                itemFile.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
+                itemFile.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.orderTableWidget.setItem(counter, 0, itemFile)
+                itemOriginalCode = QTableWidgetItem(str(order["oldCode"]))
+                itemOriginalCode.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled | Qt.ItemIsDragEnabled)
+                self.orderTableWidget.setItem(counter, 1, itemOriginalCode)
                 self.orderTableWidget.setItem(counter, 2, QTableWidgetItem(str(order["newCode"])))
                 counter += 1
+
+            self.orderTableWidget.resizeColumnsToContents()
+            self.orderTableWidget.setColumnWidth(0, 260)
 
         self.orderTabIsUpdated = True
 
@@ -1207,6 +1207,10 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.progressBar.setValue(0)
 
         self.outputQgsFileWidget.setFilePath('')
+
+        self.vectorTableWidget.resizeColumnsToContents()
+        self.rasterTableWidget.resizeColumnsToContents()
+        self.orderTableWidget.resizeColumnsToContents()
 
     # --------------------------------------------------------------------------
 

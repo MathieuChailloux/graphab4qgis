@@ -23,7 +23,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>Create a new raster</string>
+   <string>Create landscape map</string>
   </property>
   <property name="sizeGripEnabled">
    <bool>false</bool>
@@ -114,6 +114,26 @@
         </size>
        </property>
       </spacer>
+     </item>
+     <item>
+      <widget class="QToolButton" name="clearToolButton">
+       <property name="text">
+        <string/>
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/clear.svg</normaloff>:/plugins/graphab-for-qgis/OsRaster/icons/clear.svg</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>25</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -334,6 +354,15 @@
              <property name="selectionBehavior">
               <enum>QAbstractItemView::SelectRows</enum>
              </property>
+             <property name="textElideMode">
+              <enum>Qt::ElideLeft</enum>
+             </property>
+             <property name="verticalScrollMode">
+              <enum>QAbstractItemView::ScrollPerItem</enum>
+             </property>
+             <property name="horizontalScrollMode">
+              <enum>QAbstractItemView::ScrollPerPixel</enum>
+             </property>
              <property name="sortingEnabled">
               <bool>false</bool>
              </property>
@@ -341,7 +370,7 @@
               <number>0</number>
              </property>
              <property name="columnCount">
-              <number>3</number>
+              <number>2</number>
              </property>
              <attribute name="horizontalHeaderVisible">
               <bool>true</bool>
@@ -358,11 +387,6 @@
              <attribute name="verticalHeaderHighlightSections">
               <bool>false</bool>
              </attribute>
-             <column>
-              <property name="text">
-               <string>Name</string>
-              </property>
-             </column>
              <column>
               <property name="text">
                <string>File</string>
@@ -511,6 +535,12 @@
              <property name="selectionBehavior">
               <enum>QAbstractItemView::SelectRows</enum>
              </property>
+             <property name="textElideMode">
+              <enum>Qt::ElideLeft</enum>
+             </property>
+             <property name="horizontalScrollMode">
+              <enum>QAbstractItemView::ScrollPerPixel</enum>
+             </property>
              <property name="showGrid">
               <bool>true</bool>
              </property>
@@ -531,11 +561,6 @@
              </attribute>
              <column>
               <property name="text">
-               <string>Name</string>
-              </property>
-             </column>
-             <column>
-              <property name="text">
                <string>File</string>
               </property>
              </column>
@@ -546,17 +571,17 @@
              </column>
              <column>
               <property name="text">
-               <string>Burn-in value</string>
+               <string>Burn-in</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>All pixels touch</string>
+               <string>Pixels touch</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Buffer (size if active)</string>
+               <string>Buffer</string>
               </property>
              </column>
             </widget>
@@ -771,6 +796,12 @@
          </property>
          <property name="selectionBehavior">
           <enum>QAbstractItemView::SelectRows</enum>
+         </property>
+         <property name="textElideMode">
+          <enum>Qt::ElideLeft</enum>
+         </property>
+         <property name="horizontalScrollMode">
+          <enum>QAbstractItemView::ScrollPerPixel</enum>
          </property>
          <attribute name="verticalHeaderVisible">
           <bool>false</bool>

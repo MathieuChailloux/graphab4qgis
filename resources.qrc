@@ -23,5 +23,6 @@
         <file>OsRaster/icons/open.svg</file>
         <file>OsRaster/icons/remove.svg</file>
         <file>OsRaster/icons/save.svg</file>
+        <file>OsRaster/icons/clear.svg</file>
     </qresource>
 </RCC>
