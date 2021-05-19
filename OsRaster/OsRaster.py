@@ -731,10 +731,10 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
                 encoding = vector["encoding"]
                 for f in clone_layer.getFeatures():
-                    if encoding[f[vector["burnInValue"]]] == '':
+                    if encoding[str(f[vector["burnInValue"]])] == '':
                         f["FieldUseForTempCodeOsRaster"] = nodata
                     else:
-                        f["FieldUseForTempCodeOsRaster"] = encoding[f[vector["burnInValue"]]]
+                        f["FieldUseForTempCodeOsRaster"] = encoding[str(f[vector["burnInValue"]])]
                     clone_layer.updateFeature(f)
 
                 clone_layer.commitChanges()
@@ -965,18 +965,18 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         allData = {
             "rasterTab": self.rasterTab,
-           "vectorTab": self.vectorTab,
-           "needOrderUpdate": self.needOrderUpdate,
-           "orderTabPopulated": self.orderTabPopulated,
-           "needOutputUpdate": self.needOutputUpdate,
-           "resolution": self.resolutionLineEdit.text(),
-           "nodata": self.nodataLineEdit.text(),
-           "north": self.northExtentLineEdit.text(),
-           "south": self.southExtentLineEdit.text(),
-           "east": self.eastExtentLineEdit.text(),
-           "west": self.westExtentLineEdit.text(),
-           "indexExtent": self.extentComboBox.currentIndex(),
-           "output": filePathStr
+            "vectorTab": self.vectorTab,
+            "needOrderUpdate": self.needOrderUpdate,
+            "orderTabPopulated": self.orderTabPopulated,
+            "needOutputUpdate": self.needOutputUpdate,
+            "resolution": self.resolutionLineEdit.text(),
+            "nodata": self.nodataLineEdit.text(),
+            "north": self.northExtentLineEdit.text(),
+            "south": self.southExtentLineEdit.text(),
+            "east": self.eastExtentLineEdit.text(),
+            "west": self.westExtentLineEdit.text(),
+            "indexExtent": self.extentComboBox.currentIndex(),
+            "output": filePathStr
         }
 
         return json.dumps(allData)

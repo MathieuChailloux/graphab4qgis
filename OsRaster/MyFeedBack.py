@@ -44,8 +44,8 @@ class MyFeedBack(QgsProcessingFeedback):
     def pushDebugInfo(self, info):
         self.osraster.logTextEdit.insertPlainText(info + '\n')
 
-    def pushConsoleInfo(self, info):
-        self.osraster.logTextEdit.insertPlainText(info + '\n')
+    """def pushConsoleInfo(self, info):
+        self.osraster.logTextEdit.insertPlainText(info + '\n')"""
 
     def reportError(self, error, fatalError=False):
         self.osraster.logTextEdit.insertPlainText(error + '\n')
