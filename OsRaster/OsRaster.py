@@ -319,17 +319,15 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         itemPath = QTableWidgetItem(returnVector["file"])
         itemPath.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        itemValueType = QTableWidgetItem(returnVector["valueType"])
         itemValueBurnIn = QTableWidgetItem(str(returnVector["burnInValue"]))
         itemAllTouch = QTableWidgetItem(str(returnVector["allTouch"]))
         itemBufferValue = QTableWidgetItem(str(bufferValueVector))
 
         # add new items to the vectorTableWidget
         self.vectorTableWidget.setItem(indexVector, 0, itemPath)
-        self.vectorTableWidget.setItem(indexVector, 1, itemValueType)
-        self.vectorTableWidget.setItem(indexVector, 2, itemValueBurnIn)
-        self.vectorTableWidget.setItem(indexVector, 3, itemAllTouch)
-        self.vectorTableWidget.setItem(indexVector, 4, itemBufferValue)
+        self.vectorTableWidget.setItem(indexVector, 1, itemValueBurnIn)
+        self.vectorTableWidget.setItem(indexVector, 2, itemAllTouch)
+        self.vectorTableWidget.setItem(indexVector, 3, itemBufferValue)
 
         # resize columns depending of the size of them contents
         self.vectorTableWidget.resizeColumnsToContents()

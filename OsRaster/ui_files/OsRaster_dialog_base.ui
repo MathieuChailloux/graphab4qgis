@@ -566,11 +566,6 @@
              </column>
              <column>
               <property name="text">
-               <string>Type burn-in</string>
-              </property>
-             </column>
-             <column>
-              <property name="text">
                <string>Burn-in</string>
               </property>
              </column>
@@ -858,7 +853,7 @@
            <item>
             <widget class="QLabel" name="nodataLabel">
              <property name="text">
-              <string>Nodata value [optionnel] :</string>
+              <string>Nodata value [optional] :</string>
              </property>
             </widget>
            </item>
@@ -872,22 +867,6 @@
           </layout>
          </item>
         </layout>
-       </item>
-       <item>
-        <spacer name="verticalSpacer">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Expanding</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>40</height>
-          </size>
-         </property>
-        </spacer>
        </item>
        <item>
         <widget class="QGroupBox" name="extentGroupBox">
@@ -1021,22 +1000,6 @@
         </widget>
        </item>
        <item>
-        <spacer name="verticalSpacer_2">
-         <property name="orientation">
-          <enum>Qt::Vertical</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Expanding</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>40</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
         <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0,0">
          <property name="spacing">
           <number>6</number>
@@ -1081,6 +1044,22 @@
           </widget>
          </item>
         </layout>
+       </item>
+       <item>
+        <spacer name="verticalSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Expanding</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>
