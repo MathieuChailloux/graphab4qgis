@@ -70,7 +70,7 @@
     <string>Select a raster file</string>
    </property>
    <property name="filter">
-    <string>*.tif</string>
+    <string/>
    </property>
   </widget>
   <widget class="QLabel" name="encodingLabel">

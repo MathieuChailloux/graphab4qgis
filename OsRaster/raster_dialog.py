@@ -223,12 +223,15 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         suffix = fileInfo.completeSuffix()
 
         # If that's not the suffix of a raster file we stop the process
-        if suffix != "tif":
+        """if suffix != "tif":
             self.resetNoFile()
-            return
+            return"""
 
         # Load the file as a raster layer and stock it in a global variable
         rasterLayer = QgsRasterLayer(filePath, baseName)
+        if not rasterLayer.isValid():
+            self.resetNoFile()
+            return
 
         self.rasterLayer = rasterLayer
         self.fileInfo = fileInfo

@@ -139,7 +139,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                         QMessageBox.information(
                             None,
                             "ERROR : Vector unique codes",
-                            "There is code values that are incorrect."
+                            "You can't use float value if they can't represent an integer."
                         )
                         continue
 
@@ -261,12 +261,15 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         suffix = fileInfo.completeSuffix()
 
         # If that's not the suffix of a vector file we stop the process
-        if suffix != "shp":
+        """if suffix != "shp" and suffix != "shx" and suffix != "dbf":
             self.resetNoFile()
-            return
+            return"""
 
         # Load the file as a vector layer and stock it in a global variable
         vectorLayer = QgsVectorLayer(filePath, baseName)
+        if not vectorLayer.isValid():
+            self.resetNoFile()
+            return
 
         self.vectorLayer = vectorLayer
         self.fileInfo = fileInfo

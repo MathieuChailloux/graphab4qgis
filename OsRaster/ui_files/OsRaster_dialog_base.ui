@@ -117,6 +117,9 @@
      </item>
      <item>
       <widget class="QToolButton" name="clearToolButton">
+       <property name="toolTip">
+        <string>Clear all</string>
+       </property>
        <property name="text">
         <string/>
        </property>

@@ -75,7 +75,7 @@
     <string>Select a vector file</string>
    </property>
    <property name="filter">
-    <string>*.shp</string>
+    <string/>
    </property>
   </widget>
   <widget class="QLabel" name="fileLabel">

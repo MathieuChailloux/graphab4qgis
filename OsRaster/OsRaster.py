@@ -1172,6 +1172,17 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def clearAll(self):
+        reply = QMessageBox.question(
+            None,
+            "Reset window ?",
+            "Do you want to clear all the window ?",
+            QMessageBox.Yes,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.No:
+            return
+
         self.rasterTab = []
         self.rasterTableWidget.setRowCount(0)
 
