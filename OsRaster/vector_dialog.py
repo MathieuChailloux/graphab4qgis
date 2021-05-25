@@ -34,7 +34,7 @@ from qgis.PyQt import QtWidgets
 from qgis.core import QgsVectorLayer, QgsFieldProxyModel, QgsProcessing
 
 from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtCore import QFileInfo
+from PyQt5.QtCore import QFileInfo, QCoreApplication
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
@@ -114,8 +114,6 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
             self.initInputDialogFromVector(vector)
 
-        #result = self.exec_()
-
         while self.exec_():
             # See if OK was pressed and wanted parameters are set
             if self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None and self.fileName is not None:
@@ -127,8 +125,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     if self.burnInValue == '':
                         QMessageBox.information(
                             None,
-                            "ERROR : Vector field value",
-                            "The field value set isn't valid."
+                            self.translate('osraster_vector', "ERROR : Vector field value"),
+                            self.translate('osraster_vector', "The field value set isn't valid.")
                         )
                         continue
 
@@ -138,16 +136,16 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     if self.encoding is None:
                         QMessageBox.information(
                             None,
-                            "ERROR : Vector unique codes",
-                            "You can't use float value if they can't represent an integer."
+                            self.translate('osraster_vector', "ERROR : Vector unique codes"),
+                            self.translate('osraster_vector', "You can't use float value if they can't represent an integer.")
                         )
                         continue
 
                     if len(self.encoding.items()) > self.maxUniquesCodePossible:
                         QMessageBox.information(
                             None,
-                            "ERROR : Vector unique codes",
-                            "There is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible
+                            self.translate('osraster_vector', "ERROR : Vector unique codes"),
+                            self.translate('osraster_vector', "There is too much unique code values. (MAX=%d)") % self.maxUniquesCodePossible
                         )
                         continue
 
@@ -155,11 +153,11 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     self.valueType = 'Fixed'
                     self.burnInValue = self.valueLineEdit.text()
 
-                    if not self.isFloat(self.burnInValue):
+                    if not self.isInteger(self.burnInValue):
                         QMessageBox.information(
                             None,
-                            "ERROR : Vector burn-in value",
-                            "The burn-in value set isn't valid."
+                            self.translate('osraster_vector', "ERROR : Vector burn-in value"),
+                            self.translate('osraster_vector', "The burn-in value set isn't valid.")
                         )
                         continue
 
@@ -175,7 +173,12 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     self.bufferValue = self.bufferLineEdit.text()
 
                     if not self.isFloat(self.bufferValue) or float(self.bufferValue) <= 0:
-                        self.bufferValue = None
+                        QMessageBox.information(
+                            None,
+                            self.translate('osraster_vector', "ERROR : Vector buffer value"),
+                            self.translate('osraster_vector', "A buffer value have to be a numeric greater than 0.")
+                        )
+                        continue
                     else:
                         self.bufferValue = float(self.bufferValue)
                 else:
@@ -185,8 +188,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 if size == 0:
                     QMessageBox.information(
                         None,
-                        "ERROR : Vector encoding size",
-                        "A vector can't have 0 values."
+                        self.translate('osraster_vector', "ERROR : Vector encoding size"),
+                        self.translate('osraster_vector', "A vector can't have 0 values.")
                     )
                     continue
 
@@ -207,8 +210,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
             QMessageBox.information(
                 None,
-                "ERROR : Vector file value",
-                "There is no file is set."
+                self.translate('osraster_vector', "ERROR : Vector file value"),
+                self.translate('osraster_vector', "There is no file is set.")
             )
             continue
 
@@ -258,17 +261,16 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         fileInfo = QFileInfo(filePathStr)
         filePath = fileInfo.filePath()
         baseName = fileInfo.baseName()
-        suffix = fileInfo.completeSuffix()
-
-        # If that's not the suffix of a vector file we stop the process
-        """if suffix != "shp" and suffix != "shx" and suffix != "dbf":
-            self.resetNoFile()
-            return"""
 
         # Load the file as a vector layer and stock it in a global variable
         vectorLayer = QgsVectorLayer(filePath, baseName)
         if not vectorLayer.isValid():
             self.resetNoFile()
+            QMessageBox.information(
+                None,
+                self.translate('osraster_vector', "ERROR : Vector file"),
+                self.translate('osraster_vector', "The file isn't valid.")
+            )
             return
 
         self.vectorLayer = vectorLayer
@@ -350,7 +352,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 if not self.isInteger(code):
                     return None
                 else:
-                    encoding[int(code)] = int(code)
+                    encoding[int(float(code))] = int(float(code))
 
         return encoding
 
@@ -365,7 +367,12 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def isInteger(self, string):
         try:
-            int(string)
-            return True
+            return int(float(string)) == float(string)
         except ValueError:
             return False
+
+    # --------------------------------------------------------------------------
+
+    @staticmethod
+    def translate(context, string):
+        return QCoreApplication.translate(context, string)

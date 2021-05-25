@@ -33,7 +33,7 @@ from qgis.PyQt import QtWidgets
 
 from qgis.core import QgsRasterLayer, QgsProcessing, QgsVectorLayer
 
-from PyQt5.QtCore import QFileInfo, Qt
+from PyQt5.QtCore import QFileInfo, Qt, QCoreApplication
 
 from PyQt5.QtWidgets import QTableWidgetItem, QMessageBox
 
@@ -107,8 +107,6 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             self.encodingTableWidget.setEnabled(True)
             self.encodingLabel.setEnabled(True)
 
-        #result = self.exec_()
-
         while self.exec_():
             # See if OK was pressed and wanted parameters are set
             if self.rasterLayer is not None and self.fileInfo is not None and self.fileRaster is not None and self.fileName is not None:
@@ -128,7 +126,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                         newCode = self.encodingTableWidget.item(row, 1).text()
 
                         if self.isInteger(oldCode):
-                            oldCode = int(oldCode)
+                            oldCode = int(float(oldCode))
 
                         if newCode == '':
                             nodata = True
@@ -138,12 +136,12 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                             if not self.isInteger(newCode):
                                 QMessageBox.information(
                                     None,
-                                    "ERROR : Raster encoding value",
-                                    "A code value set isn't valid."
+                                    self.translate('osraster_raster', "ERROR : Raster encoding value"),
+                                    self.translate('osraster_raster', "A code value set isn't valid.")
                                 )
                                 break
 
-                            newCode = int(newCode)
+                            newCode = int(float(newCode))
 
                             if oldCode != newCode:
                                 sameEncoding = False
@@ -153,8 +151,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                     else:
                         QMessageBox.information(
                             None,
-                            "ERROR : Raster encoding value",
-                            "A code value set isn't valid."
+                            self.translate('osraster_raster', "ERROR : Raster encoding value"),
+                            self.translate('osraster_raster', "A code value set isn't valid.")
                         )
                         break
 
@@ -167,8 +165,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                     if size == 0:
                         QMessageBox.information(
                             None,
-                            "ERROR : Raster encoding size",
-                            "A raster can't have 0 values."
+                            self.translate('osraster_raster', "ERROR : Raster encoding size"),
+                            self.translate('osraster_raster', "A raster can't have 0 values.")
                         )
                         continue
 
@@ -186,8 +184,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             else:
                 QMessageBox.information(
                     None,
-                    "ERROR : Raster file value",
-                    "There is no file is set."
+                    self.translate('osraster_raster', "ERROR : Raster file value"),
+                    self.translate('osraster_raster', "There is no file is set.")
                 )
                 continue
 
@@ -220,17 +218,16 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         fileInfo = QFileInfo(filePathStr)
         filePath = fileInfo.filePath()
         baseName = fileInfo.baseName()
-        suffix = fileInfo.completeSuffix()
-
-        # If that's not the suffix of a raster file we stop the process
-        """if suffix != "tif":
-            self.resetNoFile()
-            return"""
 
         # Load the file as a raster layer and stock it in a global variable
         rasterLayer = QgsRasterLayer(filePath, baseName)
         if not rasterLayer.isValid():
             self.resetNoFile()
+            QMessageBox.information(
+                None,
+                self.translate('osraster_raster', "ERROR : Raster file"),
+                self.translate('osraster_raster', "The file isn't valid.")
+            )
             return
 
         self.rasterLayer = rasterLayer
@@ -273,8 +270,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         if len(unique_values) > self.maxUniquesCodePossible:
             QMessageBox.information(
                 None,
-                "ERROR : Raster unique codes",
-                "This raster has been ignored because there is too much unique code values. (MAX=%d)" % self.maxUniquesCodePossible
+                self.translate('osraster_raster', "ERROR : Raster unique codes"),
+                self.translate('osraster_raster', "This raster has been ignored because there is too much unique code values. (MAX=%d)") % self.maxUniquesCodePossible
             )
             self.resetNoFile()
             return
@@ -324,7 +321,13 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def isInteger(self, string):
         try:
-            int(string)
-            return True
+            #int(string)
+            return int(float(string)) == float(string)
         except ValueError:
             return False
+
+    # --------------------------------------------------------------------------
+
+    @staticmethod
+    def translate(context, string):
+        return QCoreApplication.translate(context, string)
