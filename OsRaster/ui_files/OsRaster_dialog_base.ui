@@ -358,7 +358,7 @@
               <enum>QAbstractItemView::SelectRows</enum>
              </property>
              <property name="textElideMode">
-              <enum>Qt::ElideLeft</enum>
+              <enum>Qt::ElideNone</enum>
              </property>
              <property name="verticalScrollMode">
               <enum>QAbstractItemView::ScrollPerItem</enum>
@@ -545,7 +545,7 @@
               <enum>QAbstractItemView::SelectRows</enum>
              </property>
              <property name="textElideMode">
-              <enum>Qt::ElideLeft</enum>
+              <enum>Qt::ElideNone</enum>
              </property>
              <property name="horizontalScrollMode">
               <enum>QAbstractItemView::ScrollPerPixel</enum>
@@ -580,7 +580,7 @@
              </column>
              <column>
               <property name="text">
-               <string>Pixels touch</string>
+               <string>Touch</string>
               </property>
              </column>
              <column>
@@ -802,7 +802,7 @@
           <enum>QAbstractItemView::SelectRows</enum>
          </property>
          <property name="textElideMode">
-          <enum>Qt::ElideLeft</enum>
+          <enum>Qt::ElideNone</enum>
          </property>
          <property name="horizontalScrollMode">
           <enum>QAbstractItemView::ScrollPerPixel</enum>

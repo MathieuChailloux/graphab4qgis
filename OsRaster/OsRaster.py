@@ -147,6 +147,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # Default nodata value
         self.nodataDefault = 64999
 
+        # Use for translation
+        self.bool = [self.translate('osraster', 'True'), self.translate('osraster', 'False')]
+
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
 
@@ -303,7 +306,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     def setRowRaster(self, returnRaster, indexRaster, multipleRows=False):
         # create table widget item for each wanted value
         itemPath = QTableWidgetItem(returnRaster["file"])
-        itemNewEncoding = QTableWidgetItem(str(not returnRaster["sameEncoding"]))
+        itemNewEncoding = QTableWidgetItem(self.translate('osraster', str(not returnRaster["sameEncoding"])))
 
         # add new items to the rasterTableWidget
         self.rasterTableWidget.setItem(indexRaster, 0, itemPath)
@@ -322,8 +325,8 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         itemPath = QTableWidgetItem(returnVector["file"])
         itemValueBurnIn = QTableWidgetItem(str(returnVector["burnInValue"]))
-        itemAllTouch = QTableWidgetItem(str(returnVector["allTouch"]))
-        itemBufferValue = QTableWidgetItem(str(bufferValueVector))
+        itemAllTouch = QTableWidgetItem(self.translate('osraster', str(returnVector["allTouch"])))
+        itemBufferValue = QTableWidgetItem(self.translate('osraster', str(bufferValueVector)))
 
         # add new items to the vectorTableWidget
         self.vectorTableWidget.setItem(indexVector, 0, itemPath)
@@ -344,7 +347,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 8))
         for row in range(len(self.vectorTab)):
-            filePath = fontMetric.elidedText(self.vectorTab[row]["file"], Qt.ElideLeft, newSize)
+            filePath = fontMetric.elidedText(self.vectorTab[row]["file"], Qt.ElideLeft, newSize - 30)
             self.vectorTableWidget.item(row, 0).setText(filePath)
 
     def resizeAllRasterFilePath(self, logicalIndex, oldSize, newSize):
@@ -353,7 +356,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 8))
         for row in range(len(self.rasterTab)):
-            filePath = fontMetric.elidedText(self.rasterTab[row]["file"], Qt.ElideLeft, newSize)
+            filePath = fontMetric.elidedText(self.rasterTab[row]["file"], Qt.ElideLeft, newSize - 30)
             self.rasterTableWidget.item(row, 0).setText(filePath)
 
     def resizeAllOrderFilePath(self, logicalIndex, oldSize, newSize):
@@ -363,7 +366,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.orderTabIsUpdated = False
         fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 8))
         for row in range(len(self.orderTabPopulated)):
-            filePath = fontMetric.elidedText(self.orderTabPopulated[row]["file"], Qt.ElideLeft, newSize)
+            filePath = fontMetric.elidedText(self.orderTabPopulated[row]["file"], Qt.ElideLeft, newSize - 30)
             self.orderTableWidget.item(row, 0).setText(filePath)
         self.orderTabIsUpdated = True
 
