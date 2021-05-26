@@ -140,6 +140,20 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                                     self.translate('osraster_raster', "A code value set isn't valid.")
                                 )
                                 break
+                            elif int(float(newCode)) < 0:
+                                QMessageBox.information(
+                                    None,
+                                    self.translate('osraster_raster', "ERROR : Raster encoding value"),
+                                    self.translate('osraster_raster', "A code value can't be negative.")
+                                )
+                                break
+                            elif int(float(newCode)) > 65535:
+                                QMessageBox.information(
+                                    None,
+                                    self.translate('osraster_raster', "ERROR : Raster encoding value"),
+                                    self.translate('osraster_raster', "A code value can't be greater than 65 535.")
+                                )
+                                break
 
                             newCode = int(float(newCode))
 

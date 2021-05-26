@@ -133,13 +133,29 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     int_field = [field.type() for field in self.vectorLayer.fields() if field.name() == self.burnInValue][0]
 
                     self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue, int_field)
-                    if self.encoding is None:
+                    if self.encoding == 'not_integer':
                         QMessageBox.information(
                             None,
                             self.translate('osraster_vector', "ERROR : Vector unique codes"),
-                            self.translate('osraster_vector', "You can't use float value if they can't represent an integer.")
+                            self.translate('osraster_vector', "Encoding can't use float value if they can't represent an integer.")
                         )
                         continue
+
+                    elif self.encoding == 'not_positive':
+                        QMessageBox.information(
+                            None,
+                            self.translate('osraster_vector', "ERROR : Vector unique codes"),
+                            self.translate('osraster_vector', "A code value can't be negative.")
+                        )
+                        continue
+
+                    elif self.encoding == 'too_big':
+                        QMessageBox.information(
+                            None,
+                            self.translate('osraster_vector', "ERROR : Vector encoding value"),
+                            self.translate('osraster_vector', "A code value can't be greater than 65 535.")
+                        )
+                        break
 
                     if len(self.encoding.items()) > self.maxUniquesCodePossible:
                         QMessageBox.information(
@@ -158,6 +174,22 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                             None,
                             self.translate('osraster_vector', "ERROR : Vector burn-in value"),
                             self.translate('osraster_vector', "The burn-in value set isn't valid.")
+                        )
+                        continue
+
+                    elif int(float(self.burnInValue)) < 0:
+                        QMessageBox.information(
+                            None,
+                            self.translate('osraster_vector', "ERROR : Vector burn-in value"),
+                            self.translate('osraster_vector', "The burn-in value can't be negative.")
+                        )
+                        continue
+
+                    elif int(float(self.burnInValue)) > 65535:
+                        QMessageBox.information(
+                            None,
+                            self.translate('osraster_vector', "ERROR : Vector burn-in value"),
+                            self.translate('osraster_vector', "The burn-in value can't be greater than 65 535.")
                         )
                         continue
 
@@ -350,7 +382,11 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         else:
             for code in tabValues:
                 if not self.isInteger(code):
-                    return None
+                    return 'not_integer'
+                elif int(float(code)) < 0:
+                    return 'not_positive'
+                elif int(float(code)) > 65535:
+                    return 'too_big'
                 else:
                     encoding[int(float(code))] = int(float(code))
 

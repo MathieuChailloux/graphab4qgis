@@ -142,7 +142,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.maxUniquesCodePossible = 1000
 
         # Default nodata value
-        self.nodataDefault = -9999
+        self.nodataDefault = 64999
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
@@ -526,11 +526,13 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         y = abs(float(yMax) - float(yMin))
         x = abs(float(xMax) - float(xMin))
 
-        if y == 0 or x == 0:
+        resolution = float(resolution)
+
+        if y == 0 or x == 0 or resolution == 0:
             self.numberLabel.setText(str(0))
             return
 
-        self.numberLabel.setText(str((y / float(resolution)) * (x / float(resolution))))
+        self.numberLabel.setText(str((y / resolution) * (x / resolution)))
 
     # --------------------------------------------------------------------------
 
@@ -612,6 +614,22 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.orderTabIsUpdated = True
 
     def updateEncoding(self, file, oldCode, newCode):
+        if newCode != '':
+            if newCode < 0:
+                QMessageBox.information(
+                    None,
+                    self.translate('osraster', "ERROR - Incorrect code value"),
+                    self.translate('osraster', "A code value can't be negative.")
+                )
+                return -1
+            elif newCode > 65535:
+                QMessageBox.information(
+                    None,
+                    self.translate('osraster', "ERROR - Incorrect code value"),
+                    self.translate('osraster', "A code value can't be greater than 65 535.")
+                )
+                return -1
+
         sameEncoding = True
         allFileTab = self.vectorTab + self.rasterTab
         for element in allFileTab:
@@ -677,7 +695,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     def rasterizeAllVector(self, crs):
         exVectorTab = {}
         nodata = self.nodataLineEdit.text()
-        if self.isValidNoDataValue(nodata):
+        if self.isValidNoDataValue(nodata) and 0 <= int(float(nodata)) <= 65535:
             nodata = int(float(nodata))
         else:
             nodata = self.nodataDefault
@@ -756,7 +774,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             params['ALL_TOUCH'] = vector["allTouch"]
 
             nodata = self.nodataLineEdit.text()
-            if self.isValidNoDataValue(nodata):
+            if self.isValidNoDataValue(nodata) and 0 <= int(float(nodata)) <= 65535:
                 params['NODATA'] = int(float(nodata))
             else:
                 params['NODATA'] = self.nodataDefault
@@ -768,7 +786,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
             params['EXTENT'] = "%s,%s,%s,%s" % (south, north, east, west)
 
-            params['DATA_TYPE'] = 5
+            params['DATA_TYPE'] = 2
 
             params['OUTPUT'] = QgsProcessing.TEMPORARY_OUTPUT
 
@@ -789,7 +807,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     def substractRasterFromData(self, file, group):
         self.logTextEdit.insertPlainText(self.translate('osraster', '\n->SUBSTACTING CODE RASTER\n'))
         nodata = self.nodataLineEdit.text()
-        if self.isValidNoDataValue(nodata):
+        if self.isValidNoDataValue(nodata) and 0 <= int(float(nodata)) <= 65535:
             nodata = int(float(nodata))
         else:
             nodata = self.nodataDefault
@@ -800,7 +818,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             "RANGE_BOUNDARIES": 2,
             "NO_DATA": nodata,
             "NODATA_FOR_MISSING": True,
-            "DATA_TYPE": 5,
+            "DATA_TYPE": 2,
             "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
         }
         replaceTab = []
@@ -818,7 +836,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.logTextEdit.insertPlainText(self.translate('osraster', '\n->SEARCHING CODE TO REPLACE ON RASTER\n'))
         newRasterTab = {}
         nodata = self.nodataLineEdit.text()
-        if self.isValidNoDataValue(nodata):
+        if self.isValidNoDataValue(nodata) and 0 <= int(float(nodata)) <= 65535:
             nodata = int(float(nodata))
         else:
             nodata = self.nodataDefault
@@ -842,7 +860,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     "RANGE_BOUNDARIES": 2,
                     "NO_DATA": nodata,
                     "NODATA_FOR_MISSING": False,
-                    "DATA_TYPE": 5,
+                    "DATA_TYPE": 2,
                     "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
                 }
                 replaceTab = []
@@ -1105,13 +1123,28 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             return
 
         nodata = self.nodataLineEdit.text()
-        if nodata != '' and not self.isValidNoDataValue(nodata):
-            self.openInfoWindow(
-                2,
-                self.translate('osraster', "ERROR - output"),
-                self.translate('osraster', "The nodata value is incorrect.")
-            )
-            return
+        if nodata != '':
+            if not self.isValidNoDataValue(nodata):
+                self.openInfoWindow(
+                    2,
+                    self.translate('osraster', "ERROR - output"),
+                    self.translate('osraster', "The nodata value is incorrect.")
+                )
+                return
+            elif int(float(nodata)) < 0:
+                self.openInfoWindow(
+                    2,
+                    self.translate('osraster', "ERROR - output"),
+                    self.translate('osraster', "The nodata value can't be negative.")
+                )
+                return
+            elif int(float(nodata)) > 65535:
+                self.openInfoWindow(
+                    2,
+                    self.translate('osraster', "ERROR - output"),
+                    self.translate('osraster', "The nodata value can't be greater than 65 535.")
+                )
+                return
 
         self.logTextEdit.clear()
         self.mTabWidget.setCurrentIndex(3)
@@ -1137,13 +1170,25 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         rastersTab.reverse()
 
+        """tempRaster = []
+        for r in rastersTab:
+            self.logTextEdit.insertPlainText(self.translate('osraster', '\n->VIRTUALIZATION\n'))
+            tempRaster.append(processing.run("gdal:buildvirtualraster", {
+                "INPUT": r,
+                "RESOLUTION": 1,
+                "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
+            }, feedback=self.feedback)['OUTPUT'])
+
+        print(tempRaster)
+        rastersTab = tempRaster"""
+
         # TODO - skip merge process if only 1 raster ?
         if len(rastersTab) > 0:
             name = 'Merge'
 
             self.logTextEdit.insertPlainText(self.translate('osraster', '\n->MERGE\n'))
             params = {'INPUT': rastersTab,
-                      'DATA_TYPE': 5}
+                      'DATA_TYPE': 2}
 
             # Get a list of all paths selected by the user with the QgsFileWidget object
             filePathTab = self.outputQgsFileWidget.splitFilePaths(self.outputQgsFileWidget.filePath())
@@ -1161,7 +1206,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             else:
                 params['OUTPUT'] = QgsProcessing.TEMPORARY_OUTPUT
 
-            if self.isValidNoDataValue(nodata):
+            if self.isValidNoDataValue(nodata) and 0 <= int(float(nodata)) <= 65535:
                 #params['NODATA_INPUT'] = int(float(nodata))
                 params['NODATA_OUTPUT'] = int(float(nodata))
             else:
@@ -1191,7 +1236,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             "TARGET_CRS": QgsCoordinateReferenceSystem(crsTarget),
             "RESAMPLING": 0,
             "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT,
-            "DATA_TYPE": 6,
+            "DATA_TYPE": 3,
             "TARGET_EXTENT_CRS": QgsCoordinateReferenceSystem(crsTarget)
         }
 
