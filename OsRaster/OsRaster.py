@@ -33,7 +33,7 @@ import copy
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox
+from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox, QHeaderView
 from PyQt5.QtCore import QFileInfo, Qt, QVariant, QCoreApplication
 from PyQt5.QtGui import QTextCursor, QFont, QFontMetrics
 
@@ -71,6 +71,17 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.setupUi(self)
 
         # initialize specifications about how window elements are in the beginning
+        header = self.rasterTableWidget.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
+
+        header = self.vectorTableWidget.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
+
+        header = self.orderTableWidget.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
 
         # initialize connections between actions on window elements and functions
         self.mTabWidget.currentChanged.connect(self.findAction)
@@ -314,8 +325,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # resize columns depending of the size of them contents
         if not multipleRows:
-            self.rasterTableWidget.resizeColumnsToContents()
-            self.rasterTableWidget.setColumnWidth(0, 150)
+            self.resizeAllRasterFilePath(0, -1, self.rasterTableWidget.columnWidth(0))
 
     def setRowVector(self, returnVector, indexVector, multipleRows=False):
         # create table widget item for each wanted value
@@ -336,8 +346,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # resize columns depending of the size of them contents
         if not multipleRows:
-            self.vectorTableWidget.resizeColumnsToContents()
-            self.vectorTableWidget.setColumnWidth(0, 150)
+            self.resizeAllVectorFilePath(0, -1, self.vectorTableWidget.columnWidth(0))
 
     # --------------------------------------------------------------------------
 
@@ -974,16 +983,14 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             indexRaster = self.rasterTableWidget.rowCount()
             self.rasterTableWidget.setRowCount(indexRaster + 1)
             self.setRowRaster(raster, indexRaster, True)
-        self.rasterTableWidget.resizeColumnsToContents()
-        self.rasterTableWidget.setColumnWidth(0, 150)
+        self.resizeAllRasterFilePath(0, -1, self.rasterTableWidget.columnWidth(0))
 
         self.vectorTab = data["vectorTab"]
         for vector in self.vectorTab:
             indexVector = self.vectorTableWidget.rowCount()
             self.vectorTableWidget.setRowCount(indexVector + 1)
             self.setRowVector(vector, indexVector, True)
-        self.vectorTableWidget.resizeColumnsToContents()
-        self.vectorTableWidget.setColumnWidth(0, 150)
+        self.resizeAllVectorFilePath(0, -1, self.vectorTableWidget.columnWidth(0))
 
         self.needOutputUpdate = data["needOutputUpdate"]
         if not self.needOutputUpdate:
@@ -1015,8 +1022,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 self.orderTableWidget.setItem(counter, 2, QTableWidgetItem(str(order["newCode"])))
                 counter += 1
 
-            self.orderTableWidget.resizeColumnsToContents()
-            self.orderTableWidget.setColumnWidth(0, 260)
+            self.resizeAllOrderFilePath(0, -1, self.orderTableWidget.columnWidth(0))
 
         self.orderTabIsUpdated = True
 
