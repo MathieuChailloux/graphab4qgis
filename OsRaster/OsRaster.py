@@ -345,18 +345,18 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if logicalIndex != 0:
             return
 
-        fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 8))
+        fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 12))
         for row in range(len(self.vectorTab)):
-            filePath = fontMetric.elidedText(self.vectorTab[row]["file"], Qt.ElideLeft, newSize - 30)
+            filePath = fontMetric.elidedText(self.vectorTab[row]["file"], Qt.ElideLeft, newSize)
             self.vectorTableWidget.item(row, 0).setText(filePath)
 
     def resizeAllRasterFilePath(self, logicalIndex, oldSize, newSize):
         if logicalIndex != 0:
             return
 
-        fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 8))
+        fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 12))
         for row in range(len(self.rasterTab)):
-            filePath = fontMetric.elidedText(self.rasterTab[row]["file"], Qt.ElideLeft, newSize - 30)
+            filePath = fontMetric.elidedText(self.rasterTab[row]["file"], Qt.ElideLeft, newSize)
             self.rasterTableWidget.item(row, 0).setText(filePath)
 
     def resizeAllOrderFilePath(self, logicalIndex, oldSize, newSize):
@@ -364,9 +364,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             return
 
         self.orderTabIsUpdated = False
-        fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 8))
+        fontMetric = QFontMetrics(QFont('MS Shell Dlg 2', 12))
         for row in range(len(self.orderTabPopulated)):
-            filePath = fontMetric.elidedText(self.orderTabPopulated[row]["file"], Qt.ElideLeft, newSize - 30)
+            filePath = fontMetric.elidedText(self.orderTabPopulated[row]["file"], Qt.ElideLeft, newSize)
             self.orderTableWidget.item(row, 0).setText(filePath)
         self.orderTabIsUpdated = True
 
