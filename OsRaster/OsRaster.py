@@ -654,8 +654,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     })
                     counter += 1
 
-        self.orderTableWidget.resizeColumnsToContents()
-        self.orderTableWidget.setColumnWidth(0, 260)
+        self.resizeAllOrderFilePath(0, -1, self.orderTableWidget.columnWidth(0))
         self.orderTabIsUpdated = True
 
     def updateEncoding(self, file, oldCode, newCode):
