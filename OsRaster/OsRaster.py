@@ -1210,7 +1210,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         for (old, new_) in fileToNewRaster.items():
             layer = QgsRasterLayer(new_)
             crsSource = layer.crs().authid()
-            if crsSource != crs:
+            extentSource = layer.extent().toString()
+            extent = QgsRectangle(float(west), float(south), float(east), float(north)).toString()
+            widthSource = layer.width()
+            heightSource = layer.height()
+            if crsSource != crs or extentSource != extent or widthSource != resolution or heightSource != resolution:
                 self.logTextEdit.insertPlainText(self.translate('osraster', '\n->REPROJECTION RASTER\n'))
                 new_ = self.reprojectRasterWithCRS(layer, crsSource, crs)
                 fileToNewRaster[old] = new_
@@ -1293,7 +1297,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         """nodata = self.nodataLineEdit.text()
         if self.isFloat(nodata):
-            params['NODATA'] = float(nodata)
+            params['NODATA'] = float(nodata)"""
 
         resolution = self.resolutionLineEdit.text()
         params["TARGET_RESOLUTION"] = resolution
@@ -1303,7 +1307,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         east = self.eastExtentLineEdit.text()
         west = self.westExtentLineEdit.text()
 
-        params["TARGET_EXTENT"] = QgsRectangle(float(north), float(east), float(south), float(west))"""
+        params["TARGET_EXTENT"] = "%s,%s,%s,%s" % (west, east, south, north)
 
         return processing.run("gdal:warpreproject", params, feedback=self.feedback)['OUTPUT']
 
