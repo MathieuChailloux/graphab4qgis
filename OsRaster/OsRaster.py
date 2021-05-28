@@ -35,7 +35,7 @@ from qgis.PyQt import QtWidgets
 
 from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox, QHeaderView
 from PyQt5.QtCore import QFileInfo, Qt, QVariant, QCoreApplication
-from PyQt5.QtGui import QTextCursor, QFont, QFontMetrics
+from PyQt5.QtGui import QTextCursor, QFontMetrics
 
 from qgis.core import (
     QgsVectorLayer,

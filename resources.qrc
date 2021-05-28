@@ -12,6 +12,7 @@
         <file>icons/icon_mglobal.png</file>
         <file>icons/icon_corridor.png</file>
         <file>icons/icon_rasterize.png</file>
+        <file>icons/icon_osraster.png</file>
 
         <file>OsRaster/icons/add.svg</file>
         <file>OsRaster/icons/arrowDown.svg</file>

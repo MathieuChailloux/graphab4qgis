@@ -281,7 +281,7 @@ class GraphabPlugin:
 
         # OsRaster button for rasterize vector and/or merge rasters file
         self.add_action(
-            ':/plugins/graphab-for-qgis/icons/icon_rasterize.png',
+            ':/plugins/graphab-for-qgis/icons/icon_osraster.png',
             text=self.translate('py', u'Create landscape map'),
             callback=self.OsRaster.showDialog,
             parent=self.iface.mainWindow())
