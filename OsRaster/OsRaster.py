@@ -1212,9 +1212,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             crsSource = layer.crs().authid()
             extentSource = layer.extent().toString()
             extent = QgsRectangle(float(west), float(south), float(east), float(north)).toString()
-            widthSource = layer.width()
-            heightSource = layer.height()
-            if crsSource != crs or extentSource != extent or widthSource != resolution or heightSource != resolution:
+            widthSource = layer.rasterUnitsPerPixelX()
+            heightSource = layer.rasterUnitsPerPixelY()
+            if crsSource != crs or extentSource != extent or widthSource != float(resolution) or heightSource != float(resolution):
                 self.logTextEdit.insertPlainText(self.translate('osraster', '\n->REPROJECTION RASTER\n'))
                 new_ = self.reprojectRasterWithCRS(layer, crsSource, crs)
                 fileToNewRaster[old] = new_
