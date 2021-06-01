@@ -382,92 +382,92 @@
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="71"/>
         <source>Pixels</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="72"/>
         <source>Georeferenced units</source>
-        <translation type="unfinished"></translation>
+        <translation>Unités géoréférencées</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="74"/>
         <source>Input layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Couche source</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="76"/>
         <source>Field to use for a burn-in value</source>
-        <translation type="unfinished"></translation>
+        <translation>Champ à utiliser pour la valeur fixe à créer</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="82"/>
         <source>A fixed value to burn</source>
-        <translation type="unfinished"></translation>
+        <translation>Une valeur fixe à graver</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="87"/>
         <source>Output raster size units</source>
-        <translation type="unfinished"></translation>
+        <translation>Unité du raster résultat</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="90"/>
         <source>Width/Horizontal resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Largeur/Résolution horizontale</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="95"/>
         <source>Height/Vertical resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Hauteur/résolution verticale</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="100"/>
         <source>Output extent</source>
-        <translation type="unfinished"></translation>
+        <translation>Emprise du résultat</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="102"/>
         <source>Assign a specified nodata value to output bands</source>
-        <translation type="unfinished"></translation>
+        <translation>Affecter une valeur nulle spécifiée aux bandes de sortie</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="108"/>
         <source>Additional creation options</source>
-        <translation type="unfinished"></translation>
+        <translation>Options de création supplémentaires</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="118"/>
         <source>Output data type</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de données en sortie</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="126"/>
         <source>All pixels touch</source>
-        <translation type="unfinished"></translation>
+        <translation>Tous les pixels touchent</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="132"/>
         <source>Pre-initialize the output image with value</source>
-        <translation type="unfinished"></translation>
+        <translation>Pré-initialiser l&apos;image de sortie avec la valeur</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="139"/>
         <source>Invert rasterization</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverser la rasterisation</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="145"/>
         <source>Rasterized</source>
-        <translation type="unfinished"></translation>
+        <translation>Rasterisé</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="152"/>
         <source>Rasterize (vector to raster)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rasteriser (vecteur en raster)</translation>
     </message>
     <message>
         <location filename="../processing/OsRaster/Rasterize.py" line="155"/>
         <source>Vector conversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Vecteur conversion</translation>
     </message>
 </context>
 <context>
@@ -579,17 +579,17 @@
 <context>
     <name>osraster</name>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="930"/>
+        <location filename="../OsRaster/OsRaster.py" line="1031"/>
         <source>Save parameters File</source>
         <translation>Sauvegarde d&apos;un fichiers de paramètres</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1321"/>
+        <location filename="../OsRaster/OsRaster.py" line="1450"/>
         <source>Reset window ?</source>
         <translation>Réinitialiser la fenêtre ?</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="206"/>
+        <location filename="../OsRaster/OsRaster.py" line="225"/>
         <source>
 -&gt;NEW RASTER
 </source>
@@ -598,7 +598,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="224"/>
+        <location filename="../OsRaster/OsRaster.py" line="245"/>
         <source>
 -&gt;NEW VECTOR
 </source>
@@ -607,39 +607,39 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="244"/>
+        <location filename="../OsRaster/OsRaster.py" line="267"/>
         <source>ERROR - File</source>
         <translation>ERREUR - Fichier</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="244"/>
+        <location filename="../OsRaster/OsRaster.py" line="267"/>
         <source>This file is already loaded :
 %s</source>
         <translation>Ce Fichier est déjà chargé :
 %s</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="688"/>
+        <location filename="../OsRaster/OsRaster.py" line="755"/>
         <source>ERROR - Nodata value</source>
         <translation>ERREUR - valeur nodata</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="688"/>
+        <location filename="../OsRaster/OsRaster.py" line="755"/>
         <source>Fixed vector value can&apos;t be a nodata value.</source>
         <translation>Une valeur fixe de vecteur ne peut pas être une valeur de nodata.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="734"/>
+        <location filename="../OsRaster/OsRaster.py" line="808"/>
         <source>ERROR - Incorrect code value</source>
         <translation>ERREUR - Valeur de code incorrecte</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="734"/>
+        <location filename="../OsRaster/OsRaster.py" line="808"/>
         <source>Encoding code have to be an integer.</source>
         <translation>Un code d&apos;encodage doit être un entier.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="753"/>
+        <location filename="../OsRaster/OsRaster.py" line="831"/>
         <source>
 
 -&gt;VECTOR : %s
@@ -650,7 +650,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="757"/>
+        <location filename="../OsRaster/OsRaster.py" line="835"/>
         <source>
 -&gt;REPROJECTION VECTOR
 </source>
@@ -659,7 +659,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="762"/>
+        <location filename="../OsRaster/OsRaster.py" line="840"/>
         <source>
 -&gt;BUFFERIZATION
 </source>
@@ -668,7 +668,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="782"/>
+        <location filename="../OsRaster/OsRaster.py" line="863"/>
         <source>
 -&gt;ADDING NEW ENCODING FROM STRING FIELD
 </source>
@@ -677,7 +677,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="840"/>
+        <location filename="../OsRaster/OsRaster.py" line="923"/>
         <source>
 -&gt;RASTERIZATION
 </source>
@@ -686,16 +686,16 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="855"/>
+        <location filename="../OsRaster/OsRaster.py" line="928"/>
         <source>
 -&gt;SUBSTACTING CODE RASTER
 </source>
-        <translation>
+        <translation type="obsolete">
 -&gt;EXTRACTION CODES RASTER
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="883"/>
+        <location filename="../OsRaster/OsRaster.py" line="972"/>
         <source>
 -&gt;SEARCHING CODE TO REPLACE ON RASTER
 </source>
@@ -704,7 +704,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="903"/>
+        <location filename="../OsRaster/OsRaster.py" line="1000"/>
         <source>
 -&gt;REPLACING CODE RASTER : %s
 </source>
@@ -713,12 +713,12 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="965"/>
+        <location filename="../OsRaster/OsRaster.py" line="1066"/>
         <source>Open parameters File</source>
         <translation>Ouvrir un fichier de paramètres</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1066"/>
+        <location filename="../OsRaster/OsRaster.py" line="1169"/>
         <source>
 -&gt;STARTING SPLITTING RASTER BY GROUP OF CODE
 </source>
@@ -727,22 +727,22 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1136"/>
+        <location filename="../OsRaster/OsRaster.py" line="1251"/>
         <source>ERROR - resolution</source>
         <translation>ERREUR - Résolution</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1136"/>
+        <location filename="../OsRaster/OsRaster.py" line="1251"/>
         <source>Enter a correct resolution value.</source>
         <translation>Entrez une valeur de résolution correcte.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1160"/>
+        <location filename="../OsRaster/OsRaster.py" line="1273"/>
         <source>ERROR - extent</source>
         <translation>ERREUR - étendue</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1150"/>
+        <location filename="../OsRaster/OsRaster.py" line="1264"/>
         <source>Enter a correct extent values.</source>
         <translation>Entrez une valeur d&apos;étendue correcte.</translation>
     </message>
@@ -752,12 +752,12 @@
         <translation type="obsolete">La valeur de l&apos;étendue ne peut pas être (0,0,0,0).</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1169"/>
+        <location filename="../OsRaster/OsRaster.py" line="1282"/>
         <source>There is no CRS selected.</source>
         <translation>Il n&apos;y a pas de SRC sélectionné.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1203"/>
+        <location filename="../OsRaster/OsRaster.py" line="1316"/>
         <source>-&gt;BEGINNING OF THE PROCESS
 
 </source>
@@ -766,7 +766,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1209"/>
+        <location filename="../OsRaster/OsRaster.py" line="1322"/>
         <source>
 -&gt;SEARCHING FOR REPROJECTION ON RASTER
 </source>
@@ -775,7 +775,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1214"/>
+        <location filename="../OsRaster/OsRaster.py" line="1337"/>
         <source>
 -&gt;REPROJECTION RASTER
 </source>
@@ -784,7 +784,7 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1240"/>
+        <location filename="../OsRaster/OsRaster.py" line="1364"/>
         <source>
 -&gt;MERGE
 </source>
@@ -793,42 +793,42 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1255"/>
+        <location filename="../OsRaster/OsRaster.py" line="1382"/>
         <source>Error: %s - %s.</source>
         <translation>Erreur: %s - %s.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1321"/>
+        <location filename="../OsRaster/OsRaster.py" line="1450"/>
         <source>Do you want to clear all the window ?</source>
         <translation>Voulez-vous effacer toute la fenêtre ?</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1118"/>
+        <location filename="../OsRaster/OsRaster.py" line="1234"/>
         <source>ERROR - merge</source>
         <translation>ERREUR - fusion</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1193"/>
+        <location filename="../OsRaster/OsRaster.py" line="1306"/>
         <source>ERROR - output</source>
         <translation>ERREUR - sortie</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1126"/>
+        <location filename="../OsRaster/OsRaster.py" line="1242"/>
         <source>The output tab isn&apos;t initialized.</source>
         <translation>L&apos;onglet de sortie n&apos;a pas été initialisé.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1118"/>
+        <location filename="../OsRaster/OsRaster.py" line="1234"/>
         <source>The merge tab isn&apos;t initialized.</source>
         <translation>L&apos;onglet de fusion n&apos;a pas été initialisé.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1179"/>
+        <location filename="../OsRaster/OsRaster.py" line="1292"/>
         <source>The nodata value is incorrect.</source>
         <translation>La valeur nodata est incorrecte.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="800"/>
+        <location filename="../OsRaster/OsRaster.py" line="887"/>
         <source>
 -&gt;COMMITTING CHANGES
 </source>
@@ -837,44 +837,53 @@
 </translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="676"/>
+        <location filename="../OsRaster/OsRaster.py" line="740"/>
         <source>A code value can&apos;t be greater than 65 535.</source>
         <translation>Une valeur d&apos;encodage ne peut pas être supérieure à 65 535.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="670"/>
+        <location filename="../OsRaster/OsRaster.py" line="734"/>
         <source>A code value can&apos;t be negative.</source>
         <translation>Une valeur d&apos;encodage ne peut pas être négative.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1186"/>
+        <location filename="../OsRaster/OsRaster.py" line="1299"/>
         <source>The nodata value can&apos;t be negative.</source>
         <translation>La valeur nodata ne peut pas être négative.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1193"/>
+        <location filename="../OsRaster/OsRaster.py" line="1306"/>
         <source>The nodata value can&apos;t be greater than 65 535.</source>
         <translation>La valeur nodata ne peut pas être supérieure à 65 535.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="162"/>
+        <location filename="../OsRaster/OsRaster.py" line="174"/>
         <source>True</source>
         <translation>Vrai</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="162"/>
+        <location filename="../OsRaster/OsRaster.py" line="174"/>
         <source>False</source>
         <translation>Faux</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="543"/>
+        <location filename="../OsRaster/OsRaster.py" line="584"/>
         <source>Calculate from Layer</source>
         <translation>Calculer depuis une couche</translation>
     </message>
     <message>
-        <location filename="../OsRaster/OsRaster.py" line="1160"/>
+        <location filename="../OsRaster/OsRaster.py" line="1273"/>
         <source>The output can&apos;t have a size of 0 pixels.</source>
         <translation>La sortie ne peut pas avoir une taille de 0 pixel.</translation>
+    </message>
+    <message>
+        <location filename="../OsRaster/OsRaster.py" line="940"/>
+        <source>
+-&gt;SUBTRACTING CODE RASTER
+</source>
+        <translation>
+-&gt;EXTRACTION CODES RASTER
+</translation>
     </message>
 </context>
 <context>
@@ -943,94 +952,104 @@
 <context>
     <name>osraster_vector</name>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="126"/>
+        <location filename="../OsRaster/vector_dialog.py" line="127"/>
         <source>ERROR : Vector field value</source>
         <translation>ERREUR : Valeur champ vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="126"/>
+        <location filename="../OsRaster/vector_dialog.py" line="127"/>
         <source>The field value set isn&apos;t valid.</source>
         <translation>Le valeur du champ utilisé n&apos;est pas valide.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="161"/>
+        <location filename="../OsRaster/vector_dialog.py" line="167"/>
         <source>ERROR : Vector unique codes</source>
         <translation>ERREUR : Codes uniques vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="137"/>
+        <location filename="../OsRaster/vector_dialog.py" line="140"/>
         <source>Encoding can&apos;t use float value if they can&apos;t represent an integer.</source>
         <translation>L&apos;encodage ne peut pas utiliser des valeurs flottantes si elles ne peuvent pas représenter un entier.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="161"/>
+        <location filename="../OsRaster/vector_dialog.py" line="167"/>
         <source>There is too much unique code values. (MAX=%d)</source>
         <translation>Il y a trop de valeurs de codes uniques. (MAX=%d)</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="189"/>
+        <location filename="../OsRaster/vector_dialog.py" line="198"/>
         <source>ERROR : Vector burn-in value</source>
         <translation>ERREUR : Valeur rodage vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="173"/>
+        <location filename="../OsRaster/vector_dialog.py" line="182"/>
         <source>The burn-in value set isn&apos;t valid.</source>
         <translation>La valeur de rodage utilisée n&apos;est pas valide.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="221"/>
+        <location filename="../OsRaster/vector_dialog.py" line="230"/>
         <source>ERROR : Vector encoding size</source>
         <translation>ERREUR : Taille encodage vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="221"/>
+        <location filename="../OsRaster/vector_dialog.py" line="230"/>
         <source>A vector can&apos;t have 0 values.</source>
         <translation>Un vecteur ne peut pas avoir 0 valeurs.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="243"/>
+        <location filename="../OsRaster/vector_dialog.py" line="252"/>
         <source>ERROR : Vector file value</source>
         <translation>ERREUR : Valeur fichier vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="243"/>
+        <location filename="../OsRaster/vector_dialog.py" line="252"/>
         <source>There is no file is set.</source>
         <translation>Il n&apos;y a pas de fichier chargé.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="301"/>
+        <location filename="../OsRaster/vector_dialog.py" line="310"/>
         <source>ERROR : Vector file</source>
         <translation>ERREUR : Fichier vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="301"/>
+        <location filename="../OsRaster/vector_dialog.py" line="310"/>
         <source>The file isn&apos;t valid.</source>
         <translation>Le fichier n&apos;est pas valide.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="208"/>
+        <location filename="../OsRaster/vector_dialog.py" line="217"/>
         <source>ERROR : Vector buffer value</source>
         <translation>ERREUR : Valeur buffer vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="208"/>
+        <location filename="../OsRaster/vector_dialog.py" line="217"/>
         <source>A buffer value have to be a numeric greater than 0.</source>
         <translation>Une valeur de buffer doit être une valeur numérique supérieure à 0.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="181"/>
+        <location filename="../OsRaster/vector_dialog.py" line="190"/>
         <source>The burn-in value can&apos;t be negative.</source>
         <translation>La valeur de rodage ne peut pas être une valeur négative.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="145"/>
+        <location filename="../OsRaster/vector_dialog.py" line="151"/>
         <source>A code value can&apos;t be negative.</source>
         <translation>Une valeur d&apos;encodage ne peut pas être négative.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="153"/>
+        <location filename="../OsRaster/vector_dialog.py" line="159"/>
         <source>A code value can&apos;t be greater than 65 535.</source>
         <translation>Une valeur d&apos;encodage ne peut pas être supérieure à 65 535.</translation>
+    </message>
+    <message>
+        <location filename="../OsRaster/vector_dialog.py" line="159"/>
+        <source>ERROR : Vector encoding value</source>
+        <translation>ERREUR : Valeur d&apos;encodage vector</translation>
+    </message>
+    <message>
+        <location filename="../OsRaster/vector_dialog.py" line="198"/>
+        <source>The burn-in value can&apos;t be greater than 65 535.</source>
+        <translation>La valeur de rodage ne peut pas être supérieure à 65 353.</translation>
     </message>
 </context>
 <context>

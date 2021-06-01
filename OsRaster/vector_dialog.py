@@ -116,7 +116,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         while self.exec_():
             # See if OK was pressed and wanted parameters are set
-            if self.vectorLayer is not None and self.fileInfo is not None and self.fileVector is not None and self.fileName is not None:
+            if self.vectorLayer is not None and self.fileInfo is not None and\
+                    self.fileVector is not None and self.fileName is not None:
 
                 if self.fieldRadioButton.isChecked():
                     self.valueType = 'Field'
@@ -130,14 +131,19 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                         )
                         continue
 
-                    int_field = [field.type() for field in self.vectorLayer.fields() if field.name() == self.burnInValue][0]
+                    int_field = [
+                        field.type() for field in self.vectorLayer.fields() if field.name() == self.burnInValue
+                    ][0]
 
                     self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue, int_field)
                     if self.encoding == 'not_integer':
                         QMessageBox.information(
                             None,
                             self.translate('osraster_vector', "ERROR : Vector unique codes"),
-                            self.translate('osraster_vector', "Encoding can't use float value if they can't represent an integer.")
+                            self.translate(
+                                'osraster_vector',
+                                "Encoding can't use float value if they can't represent an integer."
+                            )
                         )
                         continue
 
@@ -161,7 +167,10 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                         QMessageBox.information(
                             None,
                             self.translate('osraster_vector', "ERROR : Vector unique codes"),
-                            self.translate('osraster_vector', "There is too much unique code values. (MAX=%d)") % self.maxUniquesCodePossible
+                            self.translate(
+                                'osraster_vector',
+                                "There is too much unique code values. (MAX=%d)"
+                            ) % self.maxUniquesCodePossible
                         )
                         continue
 
@@ -394,14 +403,16 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def isFloat(self, string):
+    @staticmethod
+    def isFloat(string):
         try:
             float(string)
             return True
         except ValueError:
             return False
 
-    def isInteger(self, string):
+    @staticmethod
+    def isInteger(string):
         try:
             return int(float(string)) == float(string)
         except ValueError:

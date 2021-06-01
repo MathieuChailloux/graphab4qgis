@@ -333,9 +333,9 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def isInteger(self, string):
+    @staticmethod
+    def isInteger(string):
         try:
-            #int(string)
             return int(float(string)) == float(string)
         except ValueError:
             return False
