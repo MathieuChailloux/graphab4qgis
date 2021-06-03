@@ -1537,6 +1537,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # get the row where the drop was
         destination = self.orderTableWidget.rowAt(event.pos().y())
+        if destination < 0:
+            event.accept()
+            return
 
         # verify if rows aren't already in the good place
         lastRow = allSelectedRow[-1]
