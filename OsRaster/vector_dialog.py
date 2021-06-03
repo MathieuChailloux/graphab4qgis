@@ -135,6 +135,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                         field.type() for field in self.vectorLayer.fields() if field.name() == self.burnInValue
                     ][0]
 
+                    self.stringField = int_field == 10
                     self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue, int_field)
                     if self.encoding == 'not_integer':
                         QMessageBox.information(
@@ -175,6 +176,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                         continue
 
                 else:
+                    self.stringField = False
                     self.valueType = 'Fixed'
                     self.burnInValue = self.valueLineEdit.text()
 
@@ -382,7 +384,6 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         tabValues = stringValues.split(';')
 
         if fieldType == 10:
-            self.stringField = True
             counter = 1
             for code in tabValues:
                 encoding[code] = counter
