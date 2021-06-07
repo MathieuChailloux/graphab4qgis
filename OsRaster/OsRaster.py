@@ -1539,6 +1539,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         destination = self.orderTableWidget.rowAt(event.pos().y())
         if destination < 0:
             event.accept()
+            self.orderTabIsUpdated = True
             return
 
         # verify if rows aren't already in the good place
@@ -1546,6 +1547,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         firstRow = allSelectedRow[0]
         if (lastRow - firstRow) == (len(allSelectedRow) - 1) and firstRow <= destination <= lastRow:
             event.accept()
+            self.orderTabIsUpdated = True
             return
 
         # if not start we sort them in 2 groups to know which row have to move down or up depending of drop position

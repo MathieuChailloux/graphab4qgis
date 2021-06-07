@@ -221,6 +221,12 @@ class GraphabPlugin:
             callback=self.openProject,
             parent=self.iface.mainWindow())
 
+        # OsRaster button for rasterize vector and/or merge rasters file
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_osraster.png',
+            text=self.translate('py', u'Create landscape map'),
+            callback=self.OsRaster.showDialog,
+            parent=self.iface.mainWindow())
 
         # Create Graphab Project button
         self.add_action(
@@ -277,13 +283,6 @@ class GraphabPlugin:
             ':/plugins/graphab-for-qgis/icons/icon_symbo.png',
             text=self.translate('py', u'Display metric'),
             callback=self.GraphSymbologyDialog.showDialog,
-            parent=self.iface.mainWindow())
-
-        # OsRaster button for rasterize vector and/or merge rasters file
-        self.add_action(
-            ':/plugins/graphab-for-qgis/icons/icon_osraster.png',
-            text=self.translate('py', u'Create landscape map'),
-            callback=self.OsRaster.showDialog,
             parent=self.iface.mainWindow())
 
     # --------------------------------------------------------------------------
