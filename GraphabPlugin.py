@@ -50,6 +50,9 @@ from .create_linkset_dialog import CreateLinksetDialog
 from .calculate_metrics_dialog import CalculateMetricDialog
 from .corridor_dialog import CorridorDialog
 
+# Import os raster project
+from .OsRaster.OsRaster import OsRaster
+
 
 class GraphabPlugin:
     """QGIS Plugin Implementation."""
@@ -107,6 +110,9 @@ class GraphabPlugin:
         self.CalculateMetricDialogGlobal = CalculateMetricDialog(self.GMETRICS, 0, self)
         self.CalculateMetricDialogLocal = CalculateMetricDialog(self.LMETRICS, 1, self)
         self.CorridorDialog = CorridorDialog(self)
+
+        # Initialization of OsRaster
+        self.OsRaster = OsRaster(self)
 
         self.graphabProvider = GraphabProvider(self)
         QgsApplication.processingRegistry().addProvider(self.graphabProvider)
@@ -215,6 +221,12 @@ class GraphabPlugin:
             callback=self.openProject,
             parent=self.iface.mainWindow())
 
+        # OsRaster button for rasterize vector and/or merge rasters file
+        self.add_action(
+            ':/plugins/graphab-for-qgis/icons/icon_osraster.png',
+            text=self.translate('py', u'Create landscape map'),
+            callback=self.OsRaster.showDialog,
+            parent=self.iface.mainWindow())
 
         # Create Graphab Project button
         self.add_action(

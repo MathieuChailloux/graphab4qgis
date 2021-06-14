@@ -162,7 +162,7 @@ class Zone:
 def liaisonLinksetToGraph(p):
     """Link a Linkset to a Graph by using the Graph xPath"""
     for graph in p.graphs:
-        regex = re.compile('costLinks\/entry\[(\d+)\]\/Linkset')
+        regex = re.compile(r'costLinks\/entry\[(\d+)\]\/Linkset')
         indexLinkset = regex.findall(graph.costLink)
         if len(indexLinkset) < 0 or len(indexLinkset) > 1:
             raise Exception("Problème lors du chargement des jeux de lien.")
@@ -176,7 +176,7 @@ def liaisonLinksetToGraph(p):
 def liaisonLinksetToPointset(p):
     """Link a Linkset to a Pointset by using the Pointset xPath"""
     for pointset in p.exoDatas:
-        regex = re.compile('costLinks\/entry\[(\d+)\]\/Linkset')
+        regex = re.compile(r'costLinks\/entry\[(\d+)\]\/Linkset')
         indexLinkset = regex.findall(pointset.costLink)
         if len(indexLinkset) < 0 or len(indexLinkset) > 1:
             raise Exception("Problème lors du chargement des jeux de lien.")
