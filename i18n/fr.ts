@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="fr_FR">
+<!DOCTYPE TS><TS version="2.0" language="fr_FR" sourcelanguage="">
 <context>
     <name>Dialog</name>
     <message>
@@ -962,92 +961,92 @@
         <translation>Le valeur du champ utilisé n&apos;est pas valide.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="167"/>
+        <location filename="../OsRaster/vector_dialog.py" line="168"/>
         <source>ERROR : Vector unique codes</source>
         <translation>ERREUR : Codes uniques vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="140"/>
+        <location filename="../OsRaster/vector_dialog.py" line="141"/>
         <source>Encoding can&apos;t use float value if they can&apos;t represent an integer.</source>
         <translation>L&apos;encodage ne peut pas utiliser des valeurs flottantes si elles ne peuvent pas représenter un entier.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="167"/>
+        <location filename="../OsRaster/vector_dialog.py" line="168"/>
         <source>There is too much unique code values. (MAX=%d)</source>
         <translation>Il y a trop de valeurs de codes uniques. (MAX=%d)</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="198"/>
+        <location filename="../OsRaster/vector_dialog.py" line="200"/>
         <source>ERROR : Vector burn-in value</source>
         <translation>ERREUR : Valeur rodage vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="182"/>
+        <location filename="../OsRaster/vector_dialog.py" line="184"/>
         <source>The burn-in value set isn&apos;t valid.</source>
         <translation>La valeur de rodage utilisée n&apos;est pas valide.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="230"/>
+        <location filename="../OsRaster/vector_dialog.py" line="232"/>
         <source>ERROR : Vector encoding size</source>
         <translation>ERREUR : Taille encodage vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="230"/>
+        <location filename="../OsRaster/vector_dialog.py" line="232"/>
         <source>A vector can&apos;t have 0 values.</source>
         <translation>Un vecteur ne peut pas avoir 0 valeurs.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="252"/>
+        <location filename="../OsRaster/vector_dialog.py" line="254"/>
         <source>ERROR : Vector file value</source>
         <translation>ERREUR : Valeur fichier vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="252"/>
+        <location filename="../OsRaster/vector_dialog.py" line="254"/>
         <source>There is no file is set.</source>
         <translation>Il n&apos;y a pas de fichier chargé.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="310"/>
+        <location filename="../OsRaster/vector_dialog.py" line="312"/>
         <source>ERROR : Vector file</source>
         <translation>ERREUR : Fichier vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="310"/>
+        <location filename="../OsRaster/vector_dialog.py" line="312"/>
         <source>The file isn&apos;t valid.</source>
         <translation>Le fichier n&apos;est pas valide.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="217"/>
+        <location filename="../OsRaster/vector_dialog.py" line="219"/>
         <source>ERROR : Vector buffer value</source>
         <translation>ERREUR : Valeur buffer vecteur</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="217"/>
+        <location filename="../OsRaster/vector_dialog.py" line="219"/>
         <source>A buffer value have to be a numeric greater than 0.</source>
         <translation>Une valeur de buffer doit être une valeur numérique supérieure à 0.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="190"/>
+        <location filename="../OsRaster/vector_dialog.py" line="192"/>
         <source>The burn-in value can&apos;t be negative.</source>
         <translation>La valeur de rodage ne peut pas être une valeur négative.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="151"/>
+        <location filename="../OsRaster/vector_dialog.py" line="152"/>
         <source>A code value can&apos;t be negative.</source>
         <translation>Une valeur d&apos;encodage ne peut pas être négative.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="159"/>
+        <location filename="../OsRaster/vector_dialog.py" line="160"/>
         <source>A code value can&apos;t be greater than 65 535.</source>
         <translation>Une valeur d&apos;encodage ne peut pas être supérieure à 65 535.</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="159"/>
+        <location filename="../OsRaster/vector_dialog.py" line="160"/>
         <source>ERROR : Vector encoding value</source>
         <translation>ERREUR : Valeur d&apos;encodage vector</translation>
     </message>
     <message>
-        <location filename="../OsRaster/vector_dialog.py" line="198"/>
+        <location filename="../OsRaster/vector_dialog.py" line="200"/>
         <source>The burn-in value can&apos;t be greater than 65 535.</source>
         <translation>La valeur de rodage ne peut pas être supérieure à 65 353.</translation>
     </message>
@@ -1165,37 +1164,37 @@
         <translation>Charger un projet</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="239"/>
+        <location filename="../GraphabPlugin.py" line="245"/>
         <source>Remove Linkset</source>
         <translation>Supprimer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="251"/>
+        <location filename="../GraphabPlugin.py" line="257"/>
         <source>Remove Graph</source>
         <translation>Supprimer un graphe</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="346"/>
+        <location filename="../GraphabPlugin.py" line="345"/>
         <source>Remove linkset</source>
         <translation>Supprimer un jeu de liens</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="340"/>
+        <location filename="../GraphabPlugin.py" line="339"/>
         <source>Select the linkset to remove :</source>
         <translation>Sélectionner le jeu de liens à supprimer :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="366"/>
+        <location filename="../GraphabPlugin.py" line="365"/>
         <source>Remove graph</source>
         <translation>Supprimer un graphe</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="360"/>
+        <location filename="../GraphabPlugin.py" line="359"/>
         <source>Select the graph to remove :</source>
         <translation>sélectionner le graphe à supprimer :</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="276"/>
+        <location filename="../GraphabPlugin.py" line="282"/>
         <source>Display metric</source>
         <translation>Afficher une métrique</translation>
     </message>
@@ -1215,7 +1214,7 @@
         <translation>Coût</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="257"/>
+        <location filename="../GraphabPlugin.py" line="263"/>
         <source>Calculate Corridors</source>
         <translation>Corridors</translation>
     </message>
@@ -1240,7 +1239,7 @@
         <translation>Taille minimale des taches (hectare)</translation>
     </message>
     <message>
-        <location filename="../GraphabPlugin.py" line="283"/>
+        <location filename="../GraphabPlugin.py" line="225"/>
         <source>Create landscape map</source>
         <translation>Créer une carte d&apos;occupation du sol</translation>
     </message>
