@@ -1348,11 +1348,22 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         """tempRaster = []
         for r in rastersTab:
             self.logTextEdit.insertPlainText(self.translate('osraster', '\n->VIRTUALIZATION\n'))
-            tempRaster.append(processing.run("gdal:buildvirtualraster", {
+            params_virtual = {
                 "INPUT": r,
                 "RESOLUTION": 1,
+                "SEPARATE": False,
+                "PROJ_DIFFERENCE": False,
+                "ADD_ALPHA": False,
+                "RESAMPLING": 0,
                 "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
-            }, feedback=self.feedback)['OUTPUT'])
+            }
+
+            if self.isValidNoDataValue(nodata) and 0 <= int(float(nodata)) <= 65535:
+                params_virtual["SRC_NODATA"] = int(float(nodata))
+            else:
+                params_virtual["SRC_NODATA"] = self.nodataDefault
+
+            tempRaster.append(processing.run("gdal:buildvirtualraster", params_virtual, feedback=self.feedback)['OUTPUT'])
 
         print(tempRaster)
         rastersTab = tempRaster"""
