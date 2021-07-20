@@ -118,11 +118,14 @@ class GraphabPlugin:
         QgsApplication.processingRegistry().addProvider(self.graphabProvider)
 
         javaExec = self.graphabProvider.getJavaCommand()
-        ret = subprocess.run([javaExec, '-version'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if ret.returncode != 0:
-            QgsMessageLog.logMessage("Java not found for Graphab plugin.\n" + javaExec + "\n", 'Extensions', Qgis.Warning)
+        try:
+            ret = subprocess.run([javaExec, '-version'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.java = ret.returncode == 0
+        except:
             self.java = False
 
+        if not self.java:
+            QgsMessageLog.logMessage("Java not found for Graphab plugin.\n" + javaExec + "\n", 'Extensions', Qgis.Warning)
 
     #--------------------------------------------------------------------------
     @staticmethod

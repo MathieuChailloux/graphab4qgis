@@ -180,9 +180,6 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
-        if not self.plugin.java:
-            self.plugin.showJavaNotFound()
-            return
 
         # able to not block the user on the main window
         self.show()
