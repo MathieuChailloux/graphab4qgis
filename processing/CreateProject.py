@@ -31,10 +31,11 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
+from qgis._core import QgsProcessingParameterBoolean
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterFolderDestination,
                        QgsProcessingParameterNumber,
-                       QgsProcessingParameterRasterLayer)
+                       QgsProcessingParameterRasterLayer, QgsProcessingParameterDefinition)
 
 import os
 import tempfile
@@ -62,6 +63,8 @@ class CreateProject(GraphabAlgoProcessing):
     DIRPATH = 'DIRPATH'
     SIZEPATCHES = 'SIZEPATCHES'
     NODATA = 'NODATA'
+    CON8 = 'CON8'
+    MAXSIZE = 'MAXSIZE'
 
     def initAlgorithm(self, config):
         """
@@ -129,6 +132,28 @@ class CreateProject(GraphabAlgoProcessing):
             )
         )
 
+        # Max size
+        param = QgsProcessingParameterNumber(
+                self.MAXSIZE,
+                self.translate('py', 'Maximum size of patches in meter'),
+                type=QgsProcessingParameterNumber.Double,
+                minValue=0.0,
+                defaultValue=0.0,
+                optional=False
+            )
+        param.setFlags(param.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+        self.addParameter(param)
+
+        # 8 Connexity
+        param = QgsProcessingParameterBoolean(
+            self.CON8,
+            self.translate('py', '8 connexity for patch definition'),
+            defaultValue=False,
+            optional=False
+        )
+        param.setFlags(param.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+        self.addParameter(param)
+
     def processAlgorithm(self, parameters, context, feedback):
         """
         Create a command line depending of parameters set by the user and send it to its parent 
@@ -142,7 +167,9 @@ class CreateProject(GraphabAlgoProcessing):
         dirPath = self.parameterAsFile(parameters, self.DIRPATH, context)
         sizePatches = self.parameterAsDouble(parameters, self.SIZEPATCHES, context)
         nodata = self.parameterAsString(parameters, self.NODATA, context)
-        
+        con8 = self.parameterAsBool(parameters, self.CON8, context)
+        maxsize = self.parameterAsDouble(parameters, self.MAXSIZE, context)
+
         raster = raster[1:-1]
         
         pathRaster = os.path.normcase(r''+raster)
@@ -171,6 +198,12 @@ class CreateProject(GraphabAlgoProcessing):
         if nodata != '':
             commandToExec.append('nodata=' + nodata)
 
+        if con8:
+            commandToExec.append('con8')
+
+        if maxsize > 0:
+            commandToExec.append('maxsize=' + str(maxsize))
+
         #execute the command
         super().processAlgorithm(commandToExec, context, feedback)
         
@@ -184,7 +217,6 @@ class CreateProject(GraphabAlgoProcessing):
         """After the execution of the processing, this function
         add and show the new Graph in the map. """
         if not self.executionError:
-            # if the project is already loaded add the Graph that has been created
             self.plugin.loadProject(self.projectFile)
 
         return {}
