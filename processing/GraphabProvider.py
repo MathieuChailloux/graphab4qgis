@@ -32,6 +32,8 @@ from .OsRaster.Rasterize import Rasterize
 
 class GraphabProvider(QgsProcessingProvider):
 
+    DEFAULT_VERSION = '2.6.4'  # The version must be with 3 digits to avoid conversion in float by QGIS UI...
+
     def __init__(self, plugin):
         super().__init__()
         self.plugin = plugin
@@ -44,6 +46,8 @@ class GraphabProvider(QgsProcessingProvider):
 
         ProcessingConfig.addSetting(Setting(self.name(), 'ACTIVATE_GRAPHAB',
                                             self.plugin.translate('py', 'Activate'), True))
+        ProcessingConfig.addSetting(Setting(self.name(), 'GRAPHAB_VERSION',
+                                            self.plugin.translate('py', 'Graphab version'), self.DEFAULT_VERSION))
         ProcessingConfig.addSetting(Setting(self.name(), 'MEMORY_GRAPHAB',
                                             self.plugin.translate('py', 'Max memory for Java in Gb'), 0))
         ProcessingConfig.addSetting(Setting(self.name(), 'PROC_GRAPHAB',
@@ -60,6 +64,10 @@ class GraphabProvider(QgsProcessingProvider):
         when the plugin is unloaded.
         """
         ProcessingConfig.removeSetting('ACTIVATE_GRAPHAB')
+        ProcessingConfig.removeSetting('GRAPHAB_VERSION')
+        ProcessingConfig.removeSetting('MEMORY_GRAPHAB')
+        ProcessingConfig.removeSetting('PROC_GRAPHAB')
+        ProcessingConfig.removeSetting('JAVA_GRAPHAB')
 
     def isActive(self):
         """Return True if the provider is activated and ready to run algorithms"""
@@ -70,6 +78,13 @@ class GraphabProvider(QgsProcessingProvider):
 
     def getNbProc(self):
         return int(ProcessingConfig.getSetting('PROC_GRAPHAB'))
+
+    def getGraphabVersion(self):
+        version = ProcessingConfig.getSetting('GRAPHAB_VERSION')
+        if version < self.DEFAULT_VERSION:
+            ProcessingConfig.setSettingValue('GRAPHAB_VERSION', self.DEFAULT_VERSION)
+            version = self.DEFAULT_VERSION
+        return version
 
     def getJavaPath(self):
         return ProcessingConfig.getSetting('JAVA_GRAPHAB')
@@ -119,7 +134,8 @@ class GraphabProvider(QgsProcessingProvider):
 
 
     def getGraphabCommand(self):
-        inputJar = os.path.normcase(r'' + os.path.join(os.path.dirname(os.path.realpath(__file__)), 'graphab-2.6.jar'))
+        inputJar = os.path.normcase(r'' + os.path.join(os.path.dirname(os.path.realpath(__file__)),
+                                                       'graphab-' + self.getGraphabVersion() + '.jar'))
         jarFile = QFile(inputJar)
         if not jarFile.exists():
             self.downloadGraphab(inputJar)
@@ -136,11 +152,12 @@ class GraphabProvider(QgsProcessingProvider):
 
     def downloadGraphab(self, jarFile):
         url = QUrl(
-            "http://thema.univ-fcomte.fr/productions/download.php?name=graphab&version=2.6&username=Graph4QGis&institution=Python")
+            "http://thema.univ-fcomte.fr/productions/download.php?name=graphab&version=" +
+            self.getGraphabVersion() + "&username=Graph4QGis&institution=Python")
 
         def downloadFailed(error):
-            errorMessage = "Impossible to download Graphab software, check your internet connexion.\nDetails : ".join(
-                error)
+            errorMessage = "Impossible to download Graphab " + self.getGraphabVersion() + \
+                           "software, check your internet connexion.\nDetails : ".join(error)
             QgsMessageLog.logMessage(errorMessage, 'Processing', Qgis.Critical)
 
         loop = QEventLoop()
