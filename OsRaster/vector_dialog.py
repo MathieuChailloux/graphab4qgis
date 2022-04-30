@@ -398,7 +398,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 elif int(float(code)) > 65535:
                     return 'too_big'
                 else:
-                    encoding[int(float(code))] = int(float(code))
+                    encoding[str(code)] = int(float(code))
 
         return encoding
 

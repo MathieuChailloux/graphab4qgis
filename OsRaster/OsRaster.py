@@ -101,7 +101,6 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.addVectorToolButton.clicked.connect(self.addVector)
         self.editVectorToolButton.clicked.connect(self.editVector)
         self.removeVectorToolButton.clicked.connect(self.removeVector)
-        self.editEncodingVectorToolButton.clicked.connect(self.editEncodingVector)
         self.vectorUpToolButton.clicked.connect(lambda: self.moveUp('vector'))
         self.vectorDownToolButton.clicked.connect(lambda: self.moveDown('vector'))
         self.vectorTableWidget.itemSelectionChanged.connect(self.updateVectorButtonFromSelection)
@@ -168,7 +167,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.maxUniquesCodePossible = 1000
 
         # Default nodata value
-        self.nodataDefault = 64999
+        self.nodataDefault = 255
 
         # Use for translation
         self.bool = [self.translate('osraster', 'True'), self.translate('osraster', 'False')]
@@ -209,11 +208,9 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         if row < 0:
             self.editVectorToolButton.setEnabled(False)
             self.removeVectorToolButton.setEnabled(False)
-            self.editEncodingVectorToolButton.setEnabled(False)
         else:
             self.editVectorToolButton.setEnabled(True)
             self.removeVectorToolButton.setEnabled(True)
-            self.editEncodingVectorToolButton.setEnabled(True)
 
     # --------------------------------------------------------------------------
 
@@ -302,37 +299,6 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             if returnVector is not None:
                 self.vectorTab[row] = returnVector
                 self.setRowVector(returnVector, row)
-                self.updateNeeded()
-
-    def editEncodingVector(self):
-        # get all selected lines from vectorTableWidget
-        row = self.vectorTableWidget.currentRow()
-
-        # if at least one line selected : open a window with the file info to edit the row
-        if row >= 0:
-            # creation of an OsRaster_option_raster_window and initialization
-            self.RasterDialog = RasterDialog(self.feedback, self.maxUniquesCodePossible)
-
-            # waiting for a result like None or multiple data
-            returnVector = self.RasterDialog.showDialog(self.vectorTab[row], True)
-
-            if returnVector is not None:
-                if self.vectorTab[row]["valueType"] == 'Fixed':
-                    values_view = returnVector["encoding"].values()
-                    value_iterator = iter(values_view)
-                    value = int(next(value_iterator))
-                    self.vectorTab[row]["encoding"] = {value: value}
-                    self.vectorTab[row]["sameEncoding"] = True
-                    self.vectorTab[row]["size"] = 1
-                    self.vectorTab[row]["burnInValue"] = value
-                    self.vectorTab[row]["nodata"] = False
-                    self.setRowVector(self.vectorTab[row], row)
-                else:
-                    self.vectorTab[row]["encoding"] = returnVector["encoding"]
-                    self.vectorTab[row]["sameEncoding"] = returnVector["sameEncoding"]
-                    self.vectorTab[row]["size"] = returnVector["size"]
-                    self.vectorTab[row]["nodata"] = returnVector["nodata"]
-
                 self.updateNeeded()
 
     # --------------------------------------------------------------------------
@@ -783,9 +749,6 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             oldCode = self.orderTabPopulated[row]["oldCode"]
             tempCode = self.orderTabPopulated[row]["newCode"]
 
-            if self.isInteger(oldCode):
-                oldCode = int(oldCode)
-
             # if the new code is a nodata value or an integer
             if newCode == '' or self.isInteger(newCode):
                 if self.isInteger(newCode):
@@ -877,7 +840,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     self.progressBar.setValue((counter / total) * 100)
                     currentValue = encoding[str(f[vector["burnInValue"]])]
                     if currentValue == '':
-                        clone_layer.changeAttributeValue(f.id(), index, nodata, skipDefaultValues=True)
+                        clone_layer.deleteFeature(f.id())
                     else:
                         clone_layer.changeAttributeValue(f.id(), index, currentValue, skipDefaultValues=True)
 

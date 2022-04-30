@@ -32,7 +32,7 @@ from .OsRaster.Rasterize import Rasterize
 
 class GraphabProvider(QgsProcessingProvider):
 
-    DEFAULT_VERSION = '2.6.4'  # The version must be with 3 digits to avoid conversion in float by QGIS UI...
+    DEFAULT_VERSION = '2.8.0'  # The version must be with 3 digits to avoid conversion in float by QGIS UI...
 
     def __init__(self, plugin):
         super().__init__()

@@ -23,7 +23,7 @@
  ***************************************************************************/
 """
 
-import os # This is is needed in the pyqgis console also
+import os # This is needed in the pyqgis console also
 import subprocess
 
 import processing
