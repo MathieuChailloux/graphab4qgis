@@ -136,7 +136,7 @@ class CalculateCorridor(GraphabAlgoProcessing):
         if self.executionError and not self.projectPath in self.plugin.projects.keys():
             return {}
 
-        projectGroup = self.plugin.projects[self.projectPath].projectGroup
+        projectGroup = self.plugin.projects[self.projectPath].getProjectGroup()
         prjDir = QFileInfo(self.projectPath).dir()
         fileInfo = QFileInfo(prjDir, self.linksetName + '-corridor-' + self.loglines[-1].split(' : ')[1] + "-1.tif")
 

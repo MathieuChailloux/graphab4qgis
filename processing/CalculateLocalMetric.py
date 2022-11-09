@@ -178,7 +178,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         # Here we just want to get the layer to change its symbology
 
         # Try to find the Graph group
-        graphGroup = project.projectGroup.children()[0].findGroup(self.graphName)
+        graphGroup = project.getGraphGroup().findGroup(self.graphName)
 
         # get patches of the specific graphGroup
         layerGraph = graphGroup.children()[0]

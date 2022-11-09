@@ -389,7 +389,6 @@ class GraphabPlugin:
         for project in self.projects.values():
             if project.project.name == projectName:
                 return project
-
         return None
 
     # --------------------------------------------------------------------------
@@ -397,18 +396,20 @@ class GraphabPlugin:
     def updateLoadedProject(self):
         projects = {}
         root = QgsProject.instance().layerTreeRoot()
-        for group in root.findGroups():
+        for group in root.findGroups(recursive=True):
             if "GraphabProject" in group.customProperties():
                 prjFile = group.customProperty("GraphabProject")
                 if os.path.isfile(prjFile):
                     if prjFile in self.projects.keys():
                         projects[prjFile] = self.projects[prjFile]
                     else:
+                        print("reload " + str(prjFile))
                         projects[prjFile] = GraphabProject(self, prjFile, group)
                 else:
                     group.removeCustomProperty("GraphabProject")
 
-
+        print("olf proj " + str(self.projects))
+        print("new proj " + str(projects))
         self.projects = projects
 
     # --------------------------------------------------------------------------

@@ -71,7 +71,7 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
             for graph in project.project.graphs:
                 if nodeSelected.name() == graph.name:
                     graphGroup = nodeSelected
-                    self.projectGroup = project.projectGroup
+                    self.projectGroup = project.getProjectGroup()
 
         if self.projectGroup is None:
             if len(projects) == 1:

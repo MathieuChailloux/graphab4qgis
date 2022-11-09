@@ -59,10 +59,12 @@ class GraphabProject:
         self.plugin = plugin
         self.projectFile = os.path.normcase(projectFile)
         self.projectDir = os.path.dirname(self.projectFile)
+        bname = os.path.basename(self.projectFile)
 
         # creation of a python object named 'project' using my lib 'xmlToPython'
         self.project = convertXmlToPy(projectFile)
         self.projectGroup = projectGroup
+        self.projectGroupName = bname[:-4]
 
         if projectGroup is None:
 
@@ -108,6 +110,25 @@ class GraphabProject:
 
 
     #--------------------------------------------------------------------------
+    
+    def getProjectGroup(self):
+        print("getProjectGroup %s"%(self.projectGroupName))
+        if self.projectGroupName:
+            print(str(self.projectGroupName))
+            root = QgsProject.instance().layerTreeRoot()
+            groups = [g for g in root.findGroups(recursive=True) if g.name() == self.projectGroupName]
+            if len(groups) == 1:
+                return groups[0]
+        print("NO")
+        return self.projectGroup
+    def getLinksetGroup(self):
+        projGroup = self.getProjectGroup()
+        return projGroup.children()[1]
+    def getGraphGroup(self):
+        projGroup = self.getProjectGroup()
+        return projGroup.children()[0]
+    
+    #--------------------------------------------------------------------------
 
     def setSource(self, raster):
         """Load the source.tif file of a loaded Project and change its symbology."""
@@ -120,7 +141,7 @@ class GraphabProject:
         # Load the file and add it to a specific group to have the same structure of a Graphab project
         layer = QgsRasterLayer(path, baseName)
         QgsProject.instance().addMapLayer(layer, False)
-        self.projectGroup.insertLayer(0, layer)
+        self.getProjectGroup().insertLayer(0, layer)
 
         # change color of layer that was add
         myGrayRenderer = QgsSingleBandGrayRenderer(layer.dataProvider(), 1)
@@ -244,7 +265,7 @@ class GraphabProject:
         # Load the file and add it to a specific group to have the same structure of a Graphab project
         layer = QgsVectorLayer(path, baseName)
         QgsProject.instance().addMapLayer(layer, False)
-        self.projectGroup.insertLayer(0, layer)
+        self.getProjectGroup().insertLayer(0, layer)
 
         # If the file is loaded
         if not layer.isValid():
@@ -311,7 +332,7 @@ class GraphabProject:
         isPatch = csvName == 'patches.csv'
 
         # get the project
-        csvGroup = self.projectGroup.findGroup("Tabular data")
+        csvGroup = self.getProjectGroup().findGroup("Tabular data")
 
         # find and delete the csv file and remove automatically all joins
         for layerGraphTree in csvGroup.children():
@@ -361,7 +382,7 @@ class GraphabProject:
         if shpName == "patches.shp":
             shpNameTopo.append("patches-topo.shp")
 
-        for l in self.projectGroup.findLayers():
+        for l in self.getProjectGroup().findLayers():
             layer = l.layer()
             if layer.source().endswith(shpName) or (shpName + '|') in layer.source():
                 layer.addJoin(joinObject)
@@ -393,7 +414,7 @@ class GraphabProject:
         self.upgradeLoadedProject()
 
         # get 'Graphs' group
-        graphsGroup = self.projectGroup.children()[0]
+        graphsGroup = self.getGraphGroup()
 
         # try to find the new graph with its name and load it
         for graph in self.project.graphs:
@@ -413,7 +434,7 @@ class GraphabProject:
         self.upgradeLoadedProject()
 
         # get 'Linksets' group
-        linksetsGroup = self.projectGroup.children()[1]
+        linksetsGroup = self.getLinksetGroup()
 
         # try to find the new linkset with its name and load it
         for linkset in self.project.costLinks:
@@ -442,13 +463,15 @@ class GraphabProject:
         return subprocess.call(cmd) == 0
 
     def removeLinkset(self, linksetName):
+        self.plugin.updateLoadedProject()
         cmd = self.plugin.graphabProvider.getGraphabCommand() + ['--project', self.projectFile, '--removelinkset', linksetName]
         ret = subprocess.call(cmd)
         if ret == 0:
             self.upgradeLoadedProject()
-            linksetGroup = self.projectGroup.children()[1]
+            linksetGroup = self.getLinksetGroup()
             for layer in linksetGroup.children():
                 if layer.name() == linksetName:
+                    print("REMOVE LINKSET " + str(linksetName))
                     linksetGroup.removeChildNode(layer)
                     break
             return True
@@ -456,11 +479,12 @@ class GraphabProject:
             return False
 
     def removeGraph(self, graphName):
+        self.plugin.updateLoadedProject()
         cmd = self.plugin.graphabProvider.getGraphabCommand() + ['--project', self.projectFile, '--removegraph', graphName]
         ret = subprocess.call(cmd)
         if ret == 0:
             self.upgradeLoadedProject()
-            graphGroup = self.projectGroup.children()[0]
+            graphGroup = self.getGraphGroup()
             for layer in graphGroup.children():
                 if layer.name() == graphName:
                     graphGroup.removeChildNode(layer)
