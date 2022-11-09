@@ -1,5 +1,6 @@
-./__pycache__
-./processing/__pycache__
+__pycache__
+processing/__pycache__
+processing/OsRaster/__pycache__
 xml_to_python/__pycache__
 OsRaster/__pycache__/
 processing/graphab-2.8.0.jar
