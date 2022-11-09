@@ -112,14 +112,16 @@ class GraphabProject:
     #--------------------------------------------------------------------------
     
     def getProjectGroup(self):
-        print("getProjectGroup %s"%(self.projectGroupName))
+        # print("getProjectGroup %s"%(self.projectGroupName))
+        pName = os.path.normcase(self.projectGroupName)
         if self.projectGroupName:
-            print(str(self.projectGroupName))
             root = QgsProject.instance().layerTreeRoot()
-            groups = [g for g in root.findGroups(recursive=True) if g.name() == self.projectGroupName]
+            # print(str(self.projectGroupName))
+            # print(str([g.name() for g in root.findGroups(recursive=True)]))
+            groups = [g for g in root.findGroups(recursive=True) if os.path.normcase(g.name()) == pName]
             if len(groups) == 1:
                 return groups[0]
-        print("NO")
+        # print("NO")
         return self.projectGroup
     def getLinksetGroup(self):
         projGroup = self.getProjectGroup()
