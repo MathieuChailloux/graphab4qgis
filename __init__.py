@@ -25,13 +25,3 @@
 """
 
 
-# noinspection PyPep8Naming
-def classFactory(iface):  # pylint: disable=invalid-name
-    """Load Graphab class from file Graphab.
-
-    :param iface: A QGIS interface instance.
-    :type iface: QgsInterface
-    """
-    #
-    from .GraphabPlugin import GraphabPlugin
-    return GraphabPlugin(iface)
