@@ -53,6 +53,8 @@ from .corridor_dialog import CorridorDialog
 # Import os raster project
 from .OsRaster.OsRaster import OsRaster
 
+from ..qgis_lib_mc import qgsUtils
+
 
 class GraphabPlugin:
     """QGIS Plugin Implementation."""
@@ -395,8 +397,9 @@ class GraphabPlugin:
 
     def updateLoadedProject(self):
         projects = {}
-        root = QgsProject.instance().layerTreeRoot()
-        for group in root.findGroups(recursive=True):
+        # root = QgsProject.instance().layerTreeRoot()
+        # for group in root.findGroups(recursive=True):
+        for group in qgsUtils.findGroupsAll():
             if "GraphabProject" in group.customProperties():
                 prjFile = group.customProperty("GraphabProject")
                 if os.path.isfile(prjFile):

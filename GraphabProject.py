@@ -44,6 +44,8 @@ from PyQt5.QtCore import QFileInfo, QVariant
 # Module to convert graphab xml file to python object
 from .xml_to_python.xmlToPython import convertXmlToPy
 
+from ..qgis_lib_mc import qgsUtils
+
 # Lib use for read correctly path for join using uri path
 import urllib
 
@@ -118,7 +120,7 @@ class GraphabProject:
             root = QgsProject.instance().layerTreeRoot()
             # print(str(self.projectGroupName))
             # print(str([g.name() for g in root.findGroups(recursive=True)]))
-            groups = [g for g in root.findGroups(recursive=True) if os.path.normcase(g.name()) == pName]
+            groups = [g for g in qgsUtils.findGroupsAll() if os.path.normcase(g.name()) == pName]
             if len(groups) == 1:
                 return groups[0]
         # print("NO")
