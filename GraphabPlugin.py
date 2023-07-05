@@ -417,3 +417,6 @@ class GraphabPlugin:
         self.updateLoadedProject()
         return list(self.projects.values())
 
+    # --------------------------------------------------------------------------
+    def instance(self):
+        return self.iface

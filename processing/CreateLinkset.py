@@ -53,10 +53,10 @@ class CreateLinkset(GraphabAlgoProcessing):
     # used when calling the algorithm from another algorithm, or when
     # calling from the QGIS console.
 
-    INPUT = 'INPUT'
-    NAME = 'NAME'
-    TYPE = 'TYPE'
-    CODE = 'CODE'
+    INPUT =   'INPUT'
+    NAME =    'NAME'
+    TYPE =    'TYPE'
+    CODE =    'CODE'
     EXTCOST = 'EXTCOST'
     
     TYPES = ['euclid', 'cost']

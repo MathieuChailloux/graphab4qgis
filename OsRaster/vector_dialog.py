@@ -26,12 +26,15 @@
 """
 
 import os
+
+from qgis._core import QgsMapLayerProxyModel
+
 import processing
 
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from qgis.core import QgsVectorLayer, QgsFieldProxyModel, QgsProcessing
+from qgis.core import QgsVectorLayer, QgsFieldProxyModel, QgsProcessing, QgsProject
 
 from PyQt5.QtWidgets import QMessageBox
 from PyQt5.QtCore import QFileInfo, QCoreApplication
@@ -55,7 +58,9 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         # initialize specifications about how window elements are in the beginning
 
         # initialize connections between actions on window elements and functions
+        self.mapLayerComboBox.setFilters(QgsMapLayerProxyModel.VectorLayer)
         self.fileQgsFileWidget.fileChanged.connect(self.select_vector)
+        self.mapLayerComboBox.currentIndexChanged.connect(self.select_layer)
         self.typeButtonGroup.buttonToggled.connect(self.showSelectedValueTypeInput)
         self.bufferCheckBox.toggled.connect(self.showBufferInput)
 
@@ -81,8 +86,8 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.stringField = False
 
-        # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
-        self.windowProcess = None
+        if self.mapLayerComboBox.currentLayer() is not None:
+            self.select_layer()
 
     # --------------------------------------------------------------------------
 
@@ -93,31 +98,35 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         if vector is not None:
             self.alreadyVector = True
             self.fileQgsFileWidget.setEnabled(False)
+            self.mapLayerComboBox.setEnabled(False)
             self.fileLabel.setEnabled(False)
 
             fileInfo = QFileInfo(vector["file"])
             filePath = fileInfo.filePath()
             baseName = fileInfo.baseName()
+            
 
             self.fileQgsFileWidget.setFilePath(filePath)
 
+            
             # Load the vector layer file and stock it in a global variable
-            vectorLayer = QgsVectorLayer(filePath, baseName)
-
-            self.vectorLayer = vectorLayer
+            if 'dbname' in vector['file']:
+                self.select_layer(to_update=vector)
+            else:    
+                vectorLayer = QgsVectorLayer(filePath, baseName)
+                self.vectorLayer = vectorLayer
+            
             self.fileInfo = fileInfo
             self.fileName = baseName
             self.fileVector = filePath
 
-            self.addAllFieldsName(vectorLayer)
-            self.disableAllWindowGroupElements(False)
+            self.addAllFieldsName(self.vectorLayer)
 
             self.initInputDialogFromVector(vector)
 
         while self.exec_():
             # See if OK was pressed and wanted parameters are set
-            if self.vectorLayer is not None and self.fileInfo is not None and\
-                    self.fileVector is not None and self.fileName is not None:
+            if self.vectorLayer is not None:
 
                 if self.fieldRadioButton.isChecked():
                     self.valueType = 'Field'
@@ -136,7 +145,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     ][0]
 
                     self.stringField = int_field == 10
-                    self.encoding = self.getEncodingFromVector(self.fileVector, self.burnInValue, int_field)
+                    self.encoding = self.getEncodingFromVector(self.vectorLayer, self.burnInValue, int_field)
                     if self.encoding == 'not_integer':
                         QMessageBox.information(
                             None,
@@ -215,11 +224,10 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 if self.bufferCheckBox.isChecked():
                     self.bufferValue = self.bufferLineEdit.text()
 
-                    if not self.isFloat(self.bufferValue) or float(self.bufferValue) <= 0:
+                    if not self.isFloat(self.bufferValue):
                         QMessageBox.information(
                             None,
                             self.translate('osraster_vector', "ERROR : Vector buffer value"),
-                            self.translate('osraster_vector', "A buffer value have to be a numeric greater than 0.")
                         )
                         continue
                     else:
@@ -236,10 +244,18 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     )
                     continue
 
+                # add the layer to the layermap if it was coming from a file
+                root = QgsProject.instance().layerTreeRoot()
+                if root.findLayer(self.vectorLayer.id()) is None :
+                    QgsProject.instance().addMapLayer(self.vectorLayer)
+                    # hide the layer
+                    root.findLayer(self.vectorLayer.id()).setItemVisibilityChecked(False)
+
                 # Return every parameters needed
                 return {
-                    "name": self.fileName,
-                    "file": self.fileVector,
+                    "name": self.vectorLayer.name(),
+                    "layer": self.vectorLayer,
+                    "file": self.vectorLayer.source(),
                     "valueType": self.valueType,
                     "burnInValue": self.burnInValue,
                     "allTouch": self.allTouch,
@@ -279,6 +295,24 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
+    def select_layer(self, to_update: dict = None):
+        """Get the selected layer"""
+        if to_update is not None and type(to_update) == dict:
+            index = 0
+            while index < len(QgsProject.instance().mapLayers().items()):
+                layer = self.mapLayerComboBox.layer(index)
+                if layer is not None:
+                    if to_update['layer'].name() == layer.name():
+                        self.mapLayerComboBox.setCurrentIndex(index)
+                index += 1
+        
+        layer = self.mapLayerComboBox.currentLayer()
+        self.vectorLayer = layer
+
+        self.addAllFieldsName(layer)
+
+    # --------------------------------------------------------------------------
+
     def select_vector(self):
         """Get the path of a file from the QgsFileWidget and try to load it if it exists"""
         if self.alreadyVector:
@@ -305,6 +339,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         filePath = fileInfo.filePath()
         baseName = fileInfo.baseName()
 
+        
         # Load the file as a vector layer and stock it in a global variable
         vectorLayer = QgsVectorLayer(filePath, baseName)
         if not vectorLayer.isValid():
@@ -316,13 +351,14 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             )
             return
 
+        self.mapLayerComboBox.setAdditionalLayers([vectorLayer])
+        self.mapLayerComboBox.setLayer(vectorLayer)
         self.vectorLayer = vectorLayer
         self.fileInfo = fileInfo
         self.fileName = baseName
         self.fileVector = filePath
 
         self.addAllFieldsName(vectorLayer)
-        self.disableAllWindowGroupElements(False)
 
     # --------------------------------------------------------------------------
 
@@ -352,18 +388,12 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.valueRadioButton.setChecked(True)
                 self.fieldRadioButton.setEnabled(False)
                 self.fieldComboBox.setEnabled(False)
-                self.fieldLabel.setEnabled(False)
+                #self.fieldLabel.setEnabled(False)
 
-    # --------------------------------------------------------------------------
-
-    def disableAllWindowGroupElements(self, bool=True):
-        self.valueGroupBox.setEnabled(not bool)
-        self.optionsGroupBox.setEnabled(not bool)
 
     # --------------------------------------------------------------------------
 
     def resetNoFile(self):
-        self.disableAllWindowGroupElements()
         self.addAllFieldsName()
         self.vectorLayer = None
         self.fileInfo = None
@@ -372,10 +402,10 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # --------------------------------------------------------------------------
 
-    def getEncodingFromVector(self, file, field, fieldType):
+    def getEncodingFromVector(self, layer, field, fieldType):
         encoding = {}
         params = {
-            "INPUT": file,
+            "INPUT": layer,
             "FIELDS": field,
             "OUTPUT": QgsProcessing.TEMPORARY_OUTPUT
         }

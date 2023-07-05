@@ -2,34 +2,40 @@
 <ui version="4.0">
  <class>SelectOptionRasterDialog</class>
  <widget class="QDialog" name="SelectOptionRasterDialog">
+  <property name="enabled">
+   <bool>true</bool>
+  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
     <width>400</width>
-    <height>400</height>
+    <height>480</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>400</width>
-    <height>400</height>
+    <height>480</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
     <width>400</width>
-    <height>400</height>
+    <height>480</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>Select options for raster</string>
   </property>
+  <property name="sizeGripEnabled">
+   <bool>false</bool>
+  </property>
   <widget class="QDialogButtonBox" name="buttonBox">
    <property name="geometry">
     <rect>
      <x>30</x>
-     <y>350</y>
+     <y>430</y>
      <width>341</width>
      <height>32</height>
     </rect>
@@ -44,24 +50,36 @@
   <widget class="QLabel" name="fileLabel">
    <property name="geometry">
     <rect>
-     <x>10</x>
+     <x>20</x>
      <y>10</y>
-     <width>381</width>
+     <width>371</width>
      <height>21</height>
     </rect>
    </property>
    <property name="text">
-    <string>Select a raster file :</string>
+    <string>Select a raster layer :</string>
    </property>
   </widget>
   <widget class="QgsFileWidget" name="fileQgsFileWidget">
+   <property name="enabled">
+    <bool>true</bool>
+   </property>
    <property name="geometry">
     <rect>
-     <x>10</x>
-     <y>30</y>
-     <width>381</width>
-     <height>27</height>
+     <x>20</x>
+     <y>100</y>
+     <width>341</width>
+     <height>21</height>
     </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <property name="fileWidgetButtonVisible">
+    <bool>true</bool>
+   </property>
+   <property name="useLink">
+    <bool>false</bool>
    </property>
    <property name="fullUrl">
     <bool>true</bool>
@@ -80,7 +98,7 @@
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>70</y>
+     <y>140</y>
      <width>381</width>
      <height>21</height>
     </rect>
@@ -96,7 +114,7 @@
    <property name="geometry">
     <rect>
      <x>80</x>
-     <y>90</y>
+     <y>170</y>
      <width>251</width>
      <height>241</height>
     </rect>
@@ -124,12 +142,59 @@
     </property>
    </column>
   </widget>
+  <widget class="QgsMapLayerComboBox" name="mapLayerComboBox">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>30</y>
+     <width>341</width>
+     <height>27</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <property name="editable">
+    <bool>false</bool>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>70</y>
+     <width>331</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Open a raster file</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_2">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>60</y>
+     <width>47</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>(or)</string>
+   </property>
+  </widget>
  </widget>
  <customwidgets>
   <customwidget>
    <class>QgsFileWidget</class>
    <extends>QWidget</extends>
    <header>qgsfilewidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>QgsMapLayerComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qgsmaplayercombobox.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

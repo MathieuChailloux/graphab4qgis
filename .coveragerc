@@ -1,0 +1,9 @@
+[run]
+parallel = True
+
+[report]
+omit = 
+    /usr/lib/python3/dist-packages/*
+    graphab4qgis/tests/*
+    /usr/share/qgis/python/plugins/processing/*
+    C:/OSGeo4W/apps/qgis-ltr/python/qgis/*
