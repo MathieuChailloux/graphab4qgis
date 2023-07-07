@@ -159,7 +159,6 @@ class CreateProject(GraphabAlgoProcessing):
         Create a command line depending of parameters set by the user and send it to its parent 
         to execute it
         """
-
         # Get all parameter set
         raster = self.parameterDefinition('INPUT').valueAsPythonString(parameters['INPUT'], context)
         projectName = self.parameterAsString(parameters, self.NAMEPROJECT, context)

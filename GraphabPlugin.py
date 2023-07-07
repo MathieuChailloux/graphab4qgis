@@ -406,13 +406,13 @@ class GraphabPlugin:
                     if prjFile in self.projects.keys():
                         projects[prjFile] = self.projects[prjFile]
                     else:
-                        print("reload " + str(prjFile))
+                        # print("reload " + str(prjFile))
                         projects[prjFile] = GraphabProject(self, prjFile, group)
                 else:
                     group.removeCustomProperty("GraphabProject")
 
-        print("olf proj " + str(self.projects))
-        print("new proj " + str(projects))
+        # print("olf proj " + str(self.projects))
+        # print("new proj " + str(projects))
         self.projects = projects
 
     # --------------------------------------------------------------------------

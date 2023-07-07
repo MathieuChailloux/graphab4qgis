@@ -475,7 +475,7 @@ class GraphabProject:
             linksetGroup = self.getLinksetGroup()
             for layer in linksetGroup.children():
                 if layer.name() == linksetName:
-                    print("REMOVE LINKSET " + str(linksetName))
+                    # print("REMOVE LINKSET " + str(linksetName))
                     linksetGroup.removeChildNode(layer)
                     break
             return True
