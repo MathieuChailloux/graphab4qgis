@@ -757,7 +757,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 # update the of the new field depending of the encoding set by the user
                 for f in clone_layer.getFeatures():
                     counter += 1
-                    self.progressBar.setValue((counter / total) * 100)
+                    self.progressBar.setValue(int(counter / total * 100))
                     currentValue = encoding[str(f[vector["burnInValue"]])]
                     if currentValue == '':
                         clone_layer.deleteFeature(f.id())
@@ -1125,7 +1125,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                 else:
                     currentRasterTab.append(last)
 
-            self.progressBar.setValue((counter / total) * 100)
+            self.progressBar.setValue(int(counter / total * 100))
 
             # set default parameters after subtracting
             currentGroup.clear()
