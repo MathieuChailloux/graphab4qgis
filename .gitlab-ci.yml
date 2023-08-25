@@ -83,13 +83,13 @@ deploy:
       - RUNNER: python
   tags:
     - ${RUNNER}
-  when: manual
+  when: on_success
   script:
     #install usefull programs
     - apt-get update
     - apt-get install -qfy vim zip dos2unix
     # set permissions to script
-    - chmod 777 ./scripts/get-plugin-version.sh
+    - chmod 755 ./scripts/get-plugin-version.sh
     # get-plugin-version.sh was written on windows. Convert file encoding to avoid errors
     - dos2unix  ./scripts/get-plugin-version.sh
     # compile resources
@@ -97,13 +97,8 @@ deploy:
     # get the plugin version
     - VERSION=$(./scripts/get-plugin-version.sh)
     - PACKAGE_REGISTRY_URL=${PACKAGE_REGISTRY_URL_ROOT}/${VERSION}
-    # This Makefile task copy the repo into the dist folder without useless files for release (like tests) 
-    - ls 
-    - make deploy_dist
-    - cd dist
     # zip the dist folder
-    - zip -r ../graphab4qgis-${VERSION}.zip graphab4qgis
-    - cd ..
+    - zip -r graphab4qgis-${VERSION}.zip .
     # Send the zip folder to GitLab, using automatically defined env variable to sign the request ($CI_JOB_TOKEN),
     # to get the path of the .zip folder into the Docker image (${CI_PROJECT_DIR}),
     # and the variable defined on top of this file to get the destination URL (${PACKAGE_REGISTRY_URL})
@@ -120,7 +115,7 @@ release:
       - RUNNER: python
   tags:
     - ${RUNNER}
-  when: manual
+  when: on_success
   script:
     # Needed to execute bash script scripts/get-release-notes.sh
     - apk add --no-cache --upgrade bash
