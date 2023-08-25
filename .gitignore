@@ -1,3 +1,2 @@
-./__pycache__
-./processing/__pycache__
-xml_to_python/__pycache__
+__pycache__/
+**/graphab*.jar
