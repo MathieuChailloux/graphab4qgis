@@ -98,10 +98,11 @@ deploy:
     - VERSION=$(./scripts/get-plugin-version.sh)
     - PACKAGE_REGISTRY_URL=${PACKAGE_REGISTRY_URL_ROOT}/${VERSION}
     # zip the dist folder
-    - mkdir graphab4qgis
-    - cp -r * graphab4qgis/
-    - rm -r graphab4qgis/tests/ graphab4qgis/doc/ graphab4qgis/scripts/
-    - zip -r graphab4qgis-${VERSION}.zip graphab4qgis
+    - DIST=../dist/graphab4qgis
+    - mkdir -p $DIST
+    - cp -r * $DIST
+    - rm -r $DIST/tests/ $DIST/doc/ $DIST/scripts/
+    - zip -r graphab4qgis-${VERSION}.zip $DIST
     # Send the zip folder to GitLab, using automatically defined env variable to sign the request ($CI_JOB_TOKEN),
     # to get the path of the .zip folder into the Docker image (${CI_PROJECT_DIR}),
     # and the variable defined on top of this file to get the destination URL (${PACKAGE_REGISTRY_URL})
