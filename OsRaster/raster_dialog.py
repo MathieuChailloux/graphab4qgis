@@ -31,11 +31,14 @@ import processing
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from qgis.core import QgsRasterLayer, QgsProcessing, QgsVectorLayer
+from qgis._core import QgsMapLayerProxyModel
+from qgis.core import QgsRasterLayer, QgsProcessing, QgsVectorLayer, QgsProject, QgsProcessingParameterDefinition, QgsLayerTree
+
+from qgis.gui import QgsProcessingMapLayerComboBox
 
 from PyQt5.QtCore import QFileInfo, Qt, QCoreApplication
 
-from PyQt5.QtWidgets import QTableWidgetItem, QMessageBox
+from PyQt5.QtWidgets import QTableWidgetItem, QMessageBox, QDialog
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
@@ -55,8 +58,14 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # initialize specifications about how window elements are in the beginning
 
+
+        #self.select_layer_widget = QgsProcessingMapLayerComboBox(QgsProcessingParameterDefinition("raster_dialog"))
+        
+
         # initialize connections between actions on window elements and functions
+        self.mapLayerComboBox.setFilters(QgsMapLayerProxyModel.RasterLayer)
         self.fileQgsFileWidget.fileChanged.connect(self.select_raster)
+        self.mapLayerComboBox.currentIndexChanged.connect(self.select_layer)
 
         # initialize globals variables
         self.feedback = feedback
@@ -75,6 +84,9 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
 
+        if self.mapLayerComboBox.currentLayer() is not None:
+            self.select_layer()
+
     # --------------------------------------------------------------------------
 
     def showDialog(self, raster=None, vector=False):
@@ -83,8 +95,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         if raster is not None:
             self.alreadyRaster = True
             self.fileQgsFileWidget.setEnabled(False)
+            self.mapLayerComboBox.setEnabled(False)
             self.fileLabel.setEnabled(False)
-
             fileInfo = QFileInfo(raster["file"])
             filePath = fileInfo.filePath()
             baseName = fileInfo.baseName()
@@ -109,7 +121,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         while self.exec_():
             # See if OK was pressed and wanted parameters are set
-            if self.rasterLayer is not None and self.fileInfo is not None and self.fileRaster is not None and self.fileName is not None:
+            
+            if self.rasterLayer is not None :
 
                 nodata = False
                 sameEncoding = True
@@ -184,11 +197,19 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                         )
                         continue
 
+                    # add the layer to the layermap if it was coming from a file
+                    root: QgsLayerTree = QgsProject.instance().layerTreeRoot()
+                    if root.findLayer(self.rasterLayer.id()) is None:
+                        QgsProject.instance().addMapLayer(self.rasterLayer)
+                        # hide the layer
+                        root.findLayer(self.rasterLayer.id()).setItemVisibilityChecked(False)
+                    
                     # Return every parameters needed
                     # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
                     return {
-                        "name": self.fileName,
-                        "file": self.fileRaster,
+                        "name": self.rasterLayer.name(),
+                        "layer": self.rasterLayer,
+                        "file": self.rasterLayer.source(),
                         "encoding": self.encoding,
                         "sameEncoding": sameEncoding,
                         "nodata": nodata,
@@ -205,6 +226,18 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         return None
 
+    # --------------------------------------------------------------------------
+
+    def select_layer(self):
+        """Get the selected layer"""
+        layer = self.mapLayerComboBox.currentLayer()
+        self.rasterLayer = layer
+
+        self.populateEncodingTabFromRaster(self.rasterLayer.source())
+        self.encodingTableWidget.setEnabled(True)
+        self.encodingLabel.setEnabled(True)
+
+    
     # --------------------------------------------------------------------------
 
     def select_raster(self):
@@ -244,6 +277,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             )
             return
 
+        self.mapLayerComboBox.setAdditionalLayers([rasterLayer])
+        self.mapLayerComboBox.setLayer(rasterLayer)
         self.rasterLayer = rasterLayer
         self.fileInfo = fileInfo
         self.fileName = baseName
@@ -252,6 +287,8 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.populateEncodingTabFromRaster(filePath)
         self.encodingTableWidget.setEnabled(True)
         self.encodingLabel.setEnabled(True)
+
+        
 
     # --------------------------------------------------------------------------
 
@@ -274,7 +311,6 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
     def populateEncodingTabFromRaster(self, raster=None):
         """Initialize the encode tab with the selected raster, if raster is None it clear the tab"""
-
         self.encodingTableWidget.setRowCount(0)
 
         if raster is None:
@@ -318,7 +354,9 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         }
         stringValues = processing.run("qgis:listuniquevalues", params, feedback=self.feedback)["UNIQUE_VALUES"]
         tabValues = stringValues.split(';')
-        return sorted(tabValues, key=lambda x: int(float(x)))
+        if tabValues.count("\"") == 0: #for a strange reason, when there is no result, tabValues == ["\""]
+            return sorted(tabValues, key=lambda x: int(float(x)))
+        return []
 
     # --------------------------------------------------------------------------
 

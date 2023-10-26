@@ -10,19 +10,19 @@
     <x>0</x>
     <y>0</y>
     <width>400</width>
-    <height>280</height>
+    <height>370</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>400</width>
-    <height>280</height>
+    <height>370</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
     <width>400</width>
-    <height>280</height>
+    <height>370</height>
    </size>
   </property>
   <property name="baseSize">
@@ -38,7 +38,7 @@
    <property name="geometry">
     <rect>
      <x>40</x>
-     <y>240</y>
+     <y>320</y>
      <width>341</width>
      <height>32</height>
     </rect>
@@ -59,11 +59,14 @@
   <widget class="QgsFileWidget" name="fileQgsFileWidget">
    <property name="geometry">
     <rect>
-     <x>10</x>
-     <y>30</y>
-     <width>381</width>
-     <height>27</height>
+     <x>20</x>
+     <y>100</y>
+     <width>341</width>
+     <height>21</height>
     </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
    </property>
    <property name="useLink">
     <bool>false</bool>
@@ -81,7 +84,7 @@
   <widget class="QLabel" name="fileLabel">
    <property name="geometry">
     <rect>
-     <x>10</x>
+     <x>20</x>
      <y>10</y>
      <width>381</width>
      <height>21</height>
@@ -93,12 +96,12 @@
   </widget>
   <widget class="QGroupBox" name="valueGroupBox">
    <property name="enabled">
-    <bool>false</bool>
+    <bool>true</bool>
    </property>
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>60</y>
+     <y>140</y>
      <width>381</width>
      <height>91</height>
     </rect>
@@ -107,6 +110,9 @@
     <string>Burn-in value</string>
    </property>
    <widget class="QLabel" name="typeLabel">
+    <property name="enabled">
+     <bool>true</bool>
+    </property>
     <property name="geometry">
      <rect>
       <x>10</x>
@@ -121,7 +127,7 @@
    </widget>
    <widget class="QLineEdit" name="valueLineEdit">
     <property name="enabled">
-     <bool>false</bool>
+     <bool>true</bool>
     </property>
     <property name="geometry">
      <rect>
@@ -132,7 +138,7 @@
      </rect>
     </property>
     <property name="text">
-     <string>0</string>
+     <string>1</string>
     </property>
    </widget>
    <widget class="QRadioButton" name="fieldRadioButton">
@@ -148,7 +154,7 @@
      <string>Field</string>
     </property>
     <property name="checked">
-     <bool>true</bool>
+     <bool>false</bool>
     </property>
     <attribute name="buttonGroup">
      <string notr="true">typeButtonGroup</string>
@@ -165,6 +171,9 @@
     </property>
     <property name="text">
      <string>Fixed value</string>
+    </property>
+    <property name="checked">
+     <bool>true</bool>
     </property>
     <attribute name="buttonGroup">
      <string notr="true">typeButtonGroup</string>
@@ -192,12 +201,12 @@
   </widget>
   <widget class="QGroupBox" name="optionsGroupBox">
    <property name="enabled">
-    <bool>false</bool>
+    <bool>true</bool>
    </property>
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>160</y>
+     <y>240</y>
      <width>381</width>
      <height>71</height>
     </rect>
@@ -261,6 +270,50 @@
     </property>
    </widget>
   </widget>
+  <widget class="QgsMapLayerComboBox" name="mapLayerComboBox">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>30</y>
+     <width>341</width>
+     <height>27</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>70</y>
+     <width>331</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Open a vector file</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_2">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>60</y>
+     <width>47</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>(or)</string>
+   </property>
+  </widget>
+  <zorder>fileQgsFileWidget</zorder>
+  <zorder>buttonBox</zorder>
+  <zorder>fileLabel</zorder>
+  <zorder>valueGroupBox</zorder>
+  <zorder>optionsGroupBox</zorder>
+  <zorder>mapLayerComboBox</zorder>
+  <zorder>label</zorder>
+  <zorder>label_2</zorder>
  </widget>
  <customwidgets>
   <customwidget>
@@ -272,6 +325,11 @@
    <class>QgsFileWidget</class>
    <extends>QWidget</extends>
    <header>qgsfilewidget.h</header>
+  </customwidget>
+  <customwidget>
+   <class>QgsMapLayerComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qgsmaplayercombobox.h</header>
   </customwidget>
  </customwidgets>
  <resources/>
