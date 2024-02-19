@@ -42,6 +42,9 @@ from qgis.core import (
     Qgis
 )
 
+class GraphabException(Exception):
+    def __init__(self, message):
+        super().__init__(message)
 
 class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
@@ -108,6 +111,12 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                 elif line.endswith("%\n"):
                     p += 0.1
                     feedback.setProgress(p)
+                elif "Exception in thread \"main\"" in line:
+                    resSplit = line.split("Exception in thread \"main\"")
+                    msg = resSplit[-1]
+                    exc = GraphabException(msg)
+                    feedback.pushDebugInfo("TEST {}".format(str(exc.__class__.__name__)))
+                    raise exc
                 else:
                     feedback.pushConsoleInfo(line[0:-1])
                 if feedback.isCanceled():
