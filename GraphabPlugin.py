@@ -61,7 +61,7 @@ class GraphabPlugin:
 
     PROBA_DIST = ['0.5', '0.05']
     GMETRICS = ['PC', 'EC', 'IIC']
-    LMETRICS = ['F', 'IF', 'BC']
+    LMETRICS = ['BC','CF','F','IF','CC','CCe','CCor','Dg','Ec']
     UNITS = []
 
     graphabProvider = None

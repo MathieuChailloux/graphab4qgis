@@ -33,7 +33,8 @@ __revision__ = '$Format:%H$'
 
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterEnum,
-                       QgsProcessingParameterFile)
+                       QgsProcessingParameterFile,
+                       QgsProcessingParameterNumber)
 
 from .GraphabAlgoProcessing import GraphabAlgoProcessing
 
@@ -56,6 +57,7 @@ class CreateLinkset(GraphabAlgoProcessing):
     INPUT =   'INPUT'
     NAME =    'NAME'
     TYPE =    'TYPE'
+    MAXCOST = 'MAXCOST'
     CODE =    'CODE'
     EXTCOST = 'EXTCOST'
     
@@ -96,6 +98,15 @@ class CreateLinkset(GraphabAlgoProcessing):
             )
         )
         
+        # Input for Linkset max cost
+        self.addParameter(
+            QgsProcessingParameterNumber(
+                self.MAXCOST,
+                type=QgsProcessingParameterNumber.Double,
+                optional=True
+            )
+        )
+        
         # Input for Linkset codes
         self.addParameter(
             QgsProcessingParameterString(
@@ -126,6 +137,7 @@ class CreateLinkset(GraphabAlgoProcessing):
         project = self.parameterAsFile(parameters, self.INPUT, context)
         self.linksetName = self.parameterAsString(parameters, self.NAME, context)
         typeLinkset = self.parameterAsString(parameters, self.TYPE, context)
+        maxCost = self.parameterAsDouble(parameters,self.MAXCOST,context)
         codeLinkset = self.parameterAsString(parameters, self.CODE, context)
         externalCost = self.parameterAsFile(parameters, self.EXTCOST, context)
         
@@ -141,12 +153,15 @@ class CreateLinkset(GraphabAlgoProcessing):
         if self.linksetName:
             commandToExec.append('name=' + self.linksetName)
             
+        if maxCost:
+            commandToExec.append('maxcost=' + str(maxCost))
+            
         if typeLinkset == 'cost' and codeLinkset:
             commandToExec += codeLinkset.strip().split(' ')
         elif typeLinkset == 'cost' and externalCost:
             externalCost = os.path.normcase(r''+externalCost)
             commandToExec.append('extcost=' + externalCost)
-        
+            
         super().processAlgorithm(commandToExec, context, feedback)
         
         return {}

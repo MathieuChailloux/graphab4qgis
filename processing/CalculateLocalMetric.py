@@ -182,6 +182,8 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
 
         # get patches of the specific graphGroup
         layerGraph = graphGroup.children()[0]
+        edgeLayer = graphGroup.children()[1].layer()
+        edgeLayer.reload()
 
         fieldName = self.plugin.prefix + (self.loglines[-1].split(' ')[2]) + '_' + self.graphName
 
