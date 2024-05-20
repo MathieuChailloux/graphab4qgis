@@ -129,13 +129,13 @@ class GraphabProject:
     def getLinksetGroup(self):
         projGroup = self.getProjectGroup()
         for c in projGroup.children():
-            if c.name == 'Linksets':
+            if c.name() == 'Linksets':
                 return c
         raise QgsProcessingException("Could not find 'Linksets' subgroup in project '{}'".format(self.projectGroupName))
     def getGraphGroup(self):
         projGroup = self.getProjectGroup()
         for c in projGroup.children():
-            if c.name == 'Graphs':
+            if c.name() == 'Graphs':
                 return c
         raise QgsProcessingException("Could not find 'Graphs' subgroup in project '{}'".format(self.projectGroupName))
     
