@@ -35,6 +35,7 @@ from qgis.core import (
     QgsRasterBandStats,
     QgsContrastEnhancement,
     QgsVectorLayerJoinInfo,
+    QgsProcessingException,
     QgsFillSymbol,
     QgsField
 )
@@ -127,10 +128,16 @@ class GraphabProject:
         return self.projectGroup
     def getLinksetGroup(self):
         projGroup = self.getProjectGroup()
-        return projGroup.children()[1]
+        for c in projGroup.children():
+            if c.name == 'Linksets':
+                return c
+        raise QgsProcessingException("Could not find 'Linksets' subgroup in project '{}'".format(self.projectGroupName))
     def getGraphGroup(self):
         projGroup = self.getProjectGroup()
-        return projGroup.children()[0]
+        for c in projGroup.children():
+            if c.name == 'Graphs':
+                return c
+        raise QgsProcessingException("Could not find 'Graphs' subgroup in project '{}'".format(self.projectGroupName))
     
     #--------------------------------------------------------------------------
 
