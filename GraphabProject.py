@@ -40,7 +40,7 @@ from qgis.core import (
     QgsField
 )
 
-from PyQt5.QtCore import QFileInfo, QVariant
+from qgis.PyQt.QtCore import QFileInfo, QVariant
 
 # Module to convert graphab xml file to python object
 from .xml_to_python.xmlToPython import convertXmlToPy

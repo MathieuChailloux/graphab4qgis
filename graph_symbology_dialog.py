@@ -25,7 +25,7 @@
 
 import os
 
-from PyQt5.QtWidgets import QMessageBox
+from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 from qgis.core import QgsProject
@@ -105,7 +105,7 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
         self.show()
 
         # Run the dialog event loop
-        result = self.exec_()
+        result = self.exec()
         # See if OK was pressed
         if result:
             # change symbology of graph selected

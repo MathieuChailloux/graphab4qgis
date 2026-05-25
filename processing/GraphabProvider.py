@@ -13,8 +13,8 @@
 import os
 import sys
 
-from PyQt5.QtCore import QFile, QUrl, QEventLoop
-from PyQt5.QtGui import QIcon
+from qgis.PyQt.QtCore import QFile, QUrl, QEventLoop
+from qgis.PyQt.QtGui import QIcon
 from qgis.core import QgsProcessingProvider, QgsMessageLog, Qgis, QgsFileDownloader
 from processing.core.ProcessingConfig import Setting, ProcessingConfig
 
@@ -168,7 +168,7 @@ class GraphabProvider(QgsProcessingProvider):
         downloader.downloadError.connect(downloadFailed)
 
         downloader.startDownload()
-        loop.exec_()
+        loop.exec()
 
     def getJavaCommand(self, useConfig = True):
 

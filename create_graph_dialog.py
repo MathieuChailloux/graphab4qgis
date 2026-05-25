@@ -70,7 +70,7 @@ class CreateGraphDialog(QtWidgets.QDialog, FORM_CLASS):
         self.adjustSize()
         self.show()
 
-        result = self.exec_()
+        result = self.exec()
         # See if OK was pressed
         if result:
             # get all parameters set

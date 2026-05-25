@@ -35,9 +35,9 @@ import copy
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
-from PyQt5.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox, QHeaderView
-from PyQt5.QtCore import QFileInfo, Qt, QVariant, QCoreApplication
-from PyQt5.QtGui import QTextCursor, QFontMetrics
+from qgis.PyQt.QtWidgets import QTableWidgetItem, QFileDialog, QMessageBox, QHeaderView
+from qgis.PyQt.QtCore import QFileInfo, Qt, QVariant, QCoreApplication
+from qgis.PyQt.QtGui import QTextCursor, QFontMetrics
 
 from qgis.core import (
     QgsVectorLayer,
@@ -183,7 +183,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         self.show()
 
         # keep the main window open
-        self.exec_()
+        self.exec()
 
     # --------------------------------------------------------------------------
 

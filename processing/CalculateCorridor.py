@@ -31,7 +31,7 @@ __copyright__ = '(C) 2020 by ThéMA'
 
 __revision__ = '$Format:%H$'
 
-from PyQt5.QtCore import QFileInfo
+from qgis.PyQt.QtCore import QFileInfo
 from qgis.core import (QgsProcessingParameterString,
                        QgsProcessingParameterNumber,
                        QgsProcessingParameterFile, QgsProcessingParameterEnum, QgsProject, QgsRasterLayer)

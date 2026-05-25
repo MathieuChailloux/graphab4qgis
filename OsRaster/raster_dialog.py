@@ -36,9 +36,9 @@ from qgis.core import QgsRasterLayer, QgsProcessing, QgsVectorLayer, QgsProject,
 
 from qgis.gui import QgsProcessingMapLayerComboBox
 
-from PyQt5.QtCore import QFileInfo, Qt, QCoreApplication
+from qgis.PyQt.QtCore import QFileInfo, Qt, QCoreApplication
 
-from PyQt5.QtWidgets import QTableWidgetItem, QMessageBox, QDialog
+from qgis.PyQt.QtWidgets import QTableWidgetItem, QMessageBox, QDialog
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
@@ -119,7 +119,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
             self.encodingTableWidget.setEnabled(True)
             self.encodingLabel.setEnabled(True)
 
-        while self.exec_():
+        while self.exec():
             # See if OK was pressed and wanted parameters are set
             
             if self.rasterLayer is not None :

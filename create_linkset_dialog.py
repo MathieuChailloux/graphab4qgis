@@ -29,7 +29,7 @@ import processing
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 from qgis.PyQt.QtWidgets import QFileDialog
-from PyQt5.QtWidgets import QTableWidgetItem
+from qgis.PyQt.QtWidgets import QTableWidgetItem
 
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
@@ -81,7 +81,7 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         self.adjustSize()
         self.show()
 
-        result = self.exec_()
+        result = self.exec()
         # See if OK was pressed
         if result:
             # get all parameters set
