@@ -49,6 +49,9 @@ from qgis.core import (
     QgsField
 )
 
+# Qt5 / Qt6 Compatibility
+from ..qt_compatibility import *
+
 # Import of windows that allow you to add a vector or raster file with options
 from .raster_dialog import RasterDialog
 from .vector_dialog import VectorDialog
@@ -74,16 +77,16 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         # initialize specifications about how window elements are in the beginning
         header = self.rasterTableWidget.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(HEADER_RESIZE_TO_CONTENTS)
+        header.setSectionResizeMode(0, HEADER_STRETCH)
 
         header = self.vectorTableWidget.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(HEADER_RESIZE_TO_CONTENTS)
+        header.setSectionResizeMode(0, HEADER_STRETCH)
 
         header = self.orderTableWidget.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(HEADER_RESIZE_TO_CONTENTS)
+        header.setSectionResizeMode(0, HEADER_STRETCH)
 
         # initialize connections between actions on window elements and functions
         self.mTabWidget.currentChanged.connect(self.findAction)
