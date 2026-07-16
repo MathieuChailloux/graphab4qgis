@@ -908,7 +908,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
     # --------------------------------------------------------------------------
 
     def fileSaveJSON(self):
-        
+
         path, _filter = QFileDialog.getSaveFileName(
             self,
             self.translate('osraster', 'Save parameters File'),
@@ -940,7 +940,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             with open(filePath, 'w') as file:
                 data = self.getJSONData()
                 file.write(data)
-            
+
 
     def fileImportJSON(self):
         path, _filter = QFileDialog.getOpenFileName(
@@ -971,7 +971,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             self.initWithParameters(json.loads(textFile))
 
 
-    @staticmethod 
+    @staticmethod
     def _recreate_layer(layer: dict, is_raster: bool):
         providersVector = ['postgres', 'ogr', 'spatialite', 'mssql', 'wfs', 'oapif', 'delimitedtext', 'gpx', 'grass']
         providersRaster = ['gdal'] # might add other providers
@@ -997,7 +997,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # get the raster table and initialize the rasterTableWidget
         for e in data['rasterTab']:
             self._recreate_layer(e, True)
-        self.rasterTab = data["rasterTab"] 
+        self.rasterTab = data["rasterTab"]
         QgsProject.instance().addMapLayers([e['layer'] for e in data['rasterTab']])
 
         for raster in self.rasterTab:
@@ -1009,11 +1009,11 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # get the vector table and initialize the vectorTableWidget
         for e in data['vectorTab']:
             self._recreate_layer(e, False)
-            
+
         self.vectorTab = data["vectorTab"]
         QgsProject.instance().addMapLayers([e['layer'] for e in data['vectorTab']])
-        
-            
+
+
         for vector in self.vectorTab:
             indexVector = self.vectorTableWidget.rowCount()
             self.vectorTableWidget.setRowCount(indexVector + 1)
@@ -1064,7 +1064,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
 
         allData = {
             "rasterTab":  _rasterTab,
-            "vectorTab": _vectorTab, 
+            "vectorTab": _vectorTab,
             "needOrderUpdate": self.needOrderUpdate,
             "orderTabPopulated": self.orderTabPopulated,
             "needOutputUpdate": self.needOutputUpdate,
@@ -1260,7 +1260,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
         # to respect the correct merge order
         rastersTab.reverse()
 
-        """     
+        """
         tempRaster = []
         for r in rastersTab:
             self.logTextEdit.insertPlainText(self.translate('osraster', '\n->VIRTUALIZATION\n'))
@@ -1323,7 +1323,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
             """
             # don't know if this is necessary yet (causes bugs without but different too with)
             layers = QgsProject.instance().layerTreeRoot().findLayers()
-            # gdal:merge input should be a layer, so if current input is not a layer, it is transformed into a layer. 
+            # gdal:merge input should be a layer, so if current input is not a layer, it is transformed into a layer.
             for (e, i) in enumerate(params['INPUT']):
                 if type(e) != QgsRasterLayer:
                     try:
@@ -1331,7 +1331,7 @@ class OsRaster(QtWidgets.QDialog, FORM_CLASS):
                     except ValueError :
                         params['INPUT'][i] = QgsRasterLayer(e)
             """
-            
+
             raster = processing.run("gdal:merge", params, feedback=self.feedback)['OUTPUT']
             self.progressBar.setValue(100)
 

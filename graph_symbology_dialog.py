@@ -52,12 +52,12 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
         self.colorComboBox.addItems(self.plugin.stylesTabUnabled)
 
         self.graphComboBox.currentIndexChanged.connect(self.selectGraph)
-        
+
     #--------------------------------------------------------------------------
-    
+
     def showDialog(self):
-        """Open a dialog window to choose a Graph (if it is not done yet) of a specific Project and 
-        paramters like the color ramp of circles, the scale size, the field what color depends and if 
+        """Open a dialog window to choose a Graph (if it is not done yet) of a specific Project and
+        paramters like the color ramp of circles, the scale size, the field what color depends and if
         the size depends of  the Capacity of circles or not."""
 
         # Verif if a Project has been deleted
@@ -124,7 +124,7 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
                 self.metricComboBox.addItems([field.name()])
 
     #--------------------------------------------------------------------------
-    
+
     def getInfoGraph(self):
         """Get parameters entered by the user in the Symbology window and use them to change the symbology
         of the Graph selected."""
@@ -135,7 +135,7 @@ class GraphSymbologyDialog(QtWidgets.QDialog, FORM_CLASS):
         styleName = self.colorComboBox.currentText()
         minScale = None
         maxScale = None
-        
+
         #get graphGroup choosen
         selectedgraphGroupIndex = self.graphComboBox.currentIndex()
         graphGroup = self.projectGroup.children()[0].children()[selectedgraphGroupIndex]

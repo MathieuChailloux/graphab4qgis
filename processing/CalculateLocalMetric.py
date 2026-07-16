@@ -48,7 +48,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
     Processing algorithm use to calculate metrics. It inherit of GraphabAlgoProcessing
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
-    
+
     def __init__(self, plugin):
         super().__init__(plugin)
 
@@ -78,7 +78,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
         # Input for the name of the selected Graph
         self.addParameter(
             QgsProcessingParameterString(
@@ -87,7 +87,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
         # Input for the shortcut name of metrics
         self.addParameter(
             QgsProcessingParameterEnum(
@@ -136,7 +136,7 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Create a command line depending of parameters set by the user and send it to its parent 
+        Create a command line depending of parameters set by the user and send it to its parent
         to execute it
         """
 
@@ -147,16 +147,16 @@ class CalculateLocalMetric(GraphabAlgoProcessing):
         dValue = self.parameterAsDouble(parameters, self.DPARAMETER, context)
         distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
         pValue = self.plugin.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
-        
+
         self.projectPath = os.path.normcase(r''+project)
         strDist = str(dValue)
         if distUnit == 0:
             strDist = '{' + strDist + '}'
         commandToExec = ['--project', self.projectPath, '--usegraph', self.graphName, '--lmetric', self.metricsName,
                         'd=' + strDist, 'p=' + pValue, 'beta=1']
-        
+
         super().processAlgorithm(commandToExec, context, feedback)
-        
+
         return {}
 
     def postProcessAlgorithm(self, context, feedback):

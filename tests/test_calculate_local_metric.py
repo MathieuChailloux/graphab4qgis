@@ -13,9 +13,9 @@ class TestCalculateLocalMetric(GraphabTestCase):
 
     @unittest.skip('Test not implemented yet')
     def test_processing_algo(self):
-        
+
         # TODO: test with relevant config parameters
-        config = { 
+        config = {
             'INPUT': None, # xml file that represent the Graphab project
             'GRAPHNAME': "",
             'METRICSNAME': 0,
@@ -37,10 +37,10 @@ class TestCalculateLocalMetric(GraphabTestCase):
         # post process
         post_output = alg.postProcessAlgorithm(ctx, feedback)
 
-        # make tests on the output & post_output 
+        # make tests on the output & post_output
         # TODO: replace with relevant tests
         self.assertIsNotNone(output)
-        self.assertIsNotNone(post_output) 
+        self.assertIsNotNone(post_output)
 
 if __name__ == '__main__':
     suite: unittest.TestSuite = unittest.makeSuite(TestCalculateLocalMetric)

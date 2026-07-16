@@ -45,7 +45,7 @@ class CalculateCorridor(GraphabAlgoProcessing):
     Processing algorithm use to calculate corridors. It inherit of GraphabAlgoProcessing
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
-    
+
     def __init__(self, plugin):
         super().__init__(plugin)
 
@@ -73,7 +73,7 @@ class CalculateCorridor(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
         # Input for the Linkset name
         self.addParameter(
             QgsProcessingParameterString(
@@ -109,7 +109,7 @@ class CalculateCorridor(GraphabAlgoProcessing):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Create a command line depending of parameters set by the user and send it to its parent 
+        Create a command line depending of parameters set by the user and send it to its parent
         to execute it
         """
 
@@ -126,9 +126,9 @@ class CalculateCorridor(GraphabAlgoProcessing):
 
         commandToExec = ['--project', self.projectPath, '--uselinkset', self.linksetName,
                         '--corridor', 'maxcost=' + strDist, 'format=raster']
-        
+
         super().processAlgorithm(commandToExec, context, feedback)
-        
+
         return {}
 
     def postProcessAlgorithm(self, context, feedback):

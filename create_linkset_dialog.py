@@ -47,9 +47,9 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         # http://qt-project.org/doc/qt-4.8/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
-        
+
         self.plugin = plugin
-        
+
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
 
@@ -62,9 +62,9 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
 
         self.hideAll()
-        
+
     #--------------------------------------------------------------------------
-    
+
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
         if not self.plugin.java:
@@ -112,7 +112,7 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         self.tableWidget.setColumnCount(2)
         self.tableWidget.setRowCount(len(project.codes))
         self.tableWidget.setHorizontalHeaderLabels(["Code", "Value"])
-        
+
         # Fill lines
         counter = 0
         for code in project.codes:
@@ -121,10 +121,10 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
             counter += 1
 
     #--------------------------------------------------------------------------
-    
+
     def select_cost_file(self):
         """Open a window to select the external cost file for the Linkset"""
-        
+
         # open a window to select the project
         filename, _filter = QFileDialog.getOpenFileName(self, "Select external cost file ","", '*.tif')
 
@@ -132,9 +132,9 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         if filename is not None:
             self.extFileLineEdit.setText(filename)
 
-        
+
     #--------------------------------------------------------------------------
-    
+
     def hideAll(self):
         """Hide all items which are use for a cost Linkset"""
         self.tableWidget.hide()
@@ -142,17 +142,17 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         self.extFileLineEdit.hide()
         self.extFilePushButton.hide()
         self.adjustSize()
-    
+
     #--------------------------------------------------------------------------
-    
+
     def showTabCodes(self):
         """Show items use for a Linkset with a cost tab"""
         self.hideAll()
         self.tableWidget.show()
         self.adjustSize()
-        
+
     #--------------------------------------------------------------------------
-    
+
     def showExternalFileResearch(self):
         """Show items use for a Linkset with external cost"""
         self.hideAll()
@@ -160,9 +160,9 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
         self.extFileLineEdit.show()
         self.extFilePushButton.show()
         self.adjustSize()
-    
+
     #--------------------------------------------------------------------------
-    
+
     def createLinkset(self):
         """Get all parameters set by the user and send them to the processing to create a Linkset"""
         indProject = self.projectComboBox.currentIndex()
@@ -170,14 +170,14 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # get linkset name
         linksetName = self.nameLineEdit.text()
-        
+
         # get distance type of linkset and code if the distance is cost
         if self.euclidRadioButton.isChecked():
             # create readable parameters for processing
             params = {'INPUT' : pathProject,
                       'TYPE' : 0,
                       'NAME' : linksetName}
-        
+
         elif self.costRadioButton.isChecked():
             # get all codes set into a string
             codesSTR = ''
@@ -189,16 +189,16 @@ class CreateLinksetDialog(QtWidgets.QDialog, FORM_CLASS):
                       'TYPE' : 1,
                       'NAME' : linksetName,
                       'CODE' : codesSTR}
-                      
+
         elif self.extRadioButton.isChecked():
             # create readable parameters for processing
             params = {'INPUT' : pathProject,
                       'TYPE' : 1,
                       'NAME' : linksetName,
                       'EXTCOST' : self.extFileLineEdit.text()}
-        
+
         # call the process to create a linkset with all the parameters
         self.windowProcess = processing.createAlgorithmDialog("graphab:create_linkset", params)
         self.windowProcess.show()
         self.windowProcess.runAlgorithm()
-    
+

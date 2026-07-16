@@ -50,9 +50,9 @@ class CorridorDialog(QtWidgets.QDialog, FORM_CLASS):
         self.plugin = plugin
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
-        
+
     #--------------------------------------------------------------------------
-    
+
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
         if not self.plugin.java:
@@ -74,14 +74,14 @@ class CorridorDialog(QtWidgets.QDialog, FORM_CLASS):
         if result:
             # get all parameters set
             self.calcCorridor()
-    
+
     #--------------------------------------------------------------------------
-    
+
     def select_project(self, index):
-        """Open a window to select a project if there is no project selected yet and 
+        """Open a window to select a project if there is no project selected yet and
         initialize some items with project values"""
         project = self.projects[index]
-        
+
         # populate the combo box with all available linkset
         self.linksetComboBox.clear()
         self.linksetComboBox.addItems([linkset.name for linkset in project.project.costLinks])
@@ -96,13 +96,13 @@ class CorridorDialog(QtWidgets.QDialog, FORM_CLASS):
         linksetName = self.linksetComboBox.currentText()
         distmax = self.doubleSpinBox.value()
         distUnit = self.unitComboBox.currentIndex()
-        
+
         # create readable parameters for processing
         params = {'INPUT' : pathProject,
                   'NAMELINKSET' : linksetName,
                   'DIST' : distmax,
                   'DISTUNIT' : distUnit}
-        
+
         # call the process to create a graph with all the parameters
         self.windowProcess = processing.createAlgorithmDialog("graphab:calc_corridor", params)
         self.windowProcess.show()

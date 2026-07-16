@@ -10,10 +10,10 @@ from ..processing.CreateLinkset import CreateLinkset
 from qgis.core import QgsProcessingContext, QgsProcessingFeedback
 
 class TestCreateLinkset(GraphabTestCase):
-    
+
     @unittest.skip('Test not implemented yet')
     def test_processing_algo(self):
-        
+
         # TODO: make tests with relevant config parameters
         config = {
             'INPUT': None,
@@ -42,4 +42,4 @@ class TestCreateLinkset(GraphabTestCase):
 if __name__ == '__main__':
     suite: unittest.TestSuite = unittest.makeSuite(TestCreateLinkset)
     runner = unittest.TextTestRunner(verbosity=2)
-    runner.run(suite) 
+    runner.run(suite)

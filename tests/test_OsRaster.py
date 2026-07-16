@@ -11,7 +11,7 @@ __date__ = '2023-06-23'
 __copyright__ = 'Copyright 2023, Laboratoire ThéMA'
 
 class TestOsRaster(GraphabTestCase):
-    
+
     def test_rasterize(self):
 
 
@@ -37,7 +37,7 @@ class TestOsRaster(GraphabTestCase):
         alg = Rasterize()
         context = QgsProcessingContext()
         feedback = QgsProcessingFeedback()
-        
+
         alg.initAlgorithm(config)
         output: dict[str, any] = alg.getConsoleCommands(config, context, feedback)
 

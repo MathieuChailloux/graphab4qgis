@@ -53,7 +53,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
     """
     def __init__(self, plugin = None):
         super().__init__()
-        
+
         self.executionError = False
         self.plugin = plugin
         self.loglines = []
@@ -77,7 +77,7 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
     def translate(self, context, string):
         return QCoreApplication.translate(context, string)
-        
+
     def processAlgorithm(self, parameters, context, feedback):
         """
         Execute a given command by adding the java executable at the beginning. Get the output
@@ -139,5 +139,5 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
 
 
         QgsMessageLog.logMessage(''.join(self.loglines), 'Processing', Qgis.Info)
-        
+
         return {}

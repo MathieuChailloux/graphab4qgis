@@ -37,7 +37,7 @@ class TestCalculateGlobalMetric(GraphabTestCase):
         # tests on the output
         # TODO: make relevant tests
         self.assertIsNotNone(output)
-        
+
 if __name__ == '__main__':
     suite: unittest.TestSuite = unittest.makeSuite(TestCalculateGlobalMetric)
     runner = unittest.TextTestRunner(verbosity=2)

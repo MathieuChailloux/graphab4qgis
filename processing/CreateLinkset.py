@@ -46,7 +46,7 @@ class CreateLinkset(GraphabAlgoProcessing):
     Processing algorithm use to create a new Linkset. It inherit of GraphabAlgoProcessing
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
-    
+
     def __init__(self, plugin):
         super().__init__(plugin)
 
@@ -60,7 +60,7 @@ class CreateLinkset(GraphabAlgoProcessing):
     MAXCOST = 'MAXCOST'
     CODE =    'CODE'
     EXTCOST = 'EXTCOST'
-    
+
     TYPES = ['euclid', 'cost']
 
     def initAlgorithm(self, config):
@@ -97,7 +97,7 @@ class CreateLinkset(GraphabAlgoProcessing):
                 defaultValue=0
             )
         )
-        
+
         # Input for Linkset max cost
         self.addParameter(
             QgsProcessingParameterNumber(
@@ -106,7 +106,7 @@ class CreateLinkset(GraphabAlgoProcessing):
                 optional=True
             )
         )
-        
+
         # Input for Linkset codes
         self.addParameter(
             QgsProcessingParameterString(
@@ -116,7 +116,7 @@ class CreateLinkset(GraphabAlgoProcessing):
                 optional=True
             )
         )
-        
+
         # Input for the TIF file that represent external cost
         self.addParameter(
             QgsProcessingParameterFile(
@@ -129,10 +129,10 @@ class CreateLinkset(GraphabAlgoProcessing):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Create a command line depending of parameters set by the user and send it to its parent 
+        Create a command line depending of parameters set by the user and send it to its parent
         to execute it
         """
-        
+
         # Get all parameter set
         project = self.parameterAsFile(parameters, self.INPUT, context)
         self.linksetName = self.parameterAsString(parameters, self.NAME, context)
@@ -140,30 +140,30 @@ class CreateLinkset(GraphabAlgoProcessing):
         maxCost = self.parameterAsDouble(parameters,self.MAXCOST,context)
         codeLinkset = self.parameterAsString(parameters, self.CODE, context)
         externalCost = self.parameterAsFile(parameters, self.EXTCOST, context)
-        
+
         if typeLinkset == str(0):
             typeLinkset = 'euclid'
         else:
             typeLinkset = 'cost'
-            
+
         self.projectPath = os.path.normcase(r''+project)
-            
+
         commandToExec = ['--project', self.projectPath, '--linkset', 'distance=' + typeLinkset]
-        
+
         if self.linksetName:
             commandToExec.append('name=' + self.linksetName)
-            
+
         if maxCost:
             commandToExec.append('maxcost=' + str(maxCost))
-            
+
         if typeLinkset == 'cost' and codeLinkset:
             commandToExec += codeLinkset.strip().split(' ')
         elif typeLinkset == 'cost' and externalCost:
             externalCost = os.path.normcase(r''+externalCost)
             commandToExec.append('extcost=' + externalCost)
-            
+
         super().processAlgorithm(commandToExec, context, feedback)
-        
+
         return {}
 
     def postProcessAlgorithm(self, context, feedback):

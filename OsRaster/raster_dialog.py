@@ -60,7 +60,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
 
         #self.select_layer_widget = QgsProcessingMapLayerComboBox(QgsProcessingParameterDefinition("raster_dialog"))
-        
+
 
         # initialize connections between actions on window elements and functions
         self.mapLayerComboBox.setFilters(QgsMapLayerProxyModel.RasterLayer)
@@ -121,7 +121,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
 
         while self.exec():
             # See if OK was pressed and wanted parameters are set
-            
+
             if self.rasterLayer is not None :
 
                 nodata = False
@@ -203,7 +203,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
                         QgsProject.instance().addMapLayer(self.rasterLayer)
                         # hide the layer
                         root.findLayer(self.rasterLayer.id()).setItemVisibilityChecked(False)
-                    
+
                     # Return every parameters needed
                     # If the encoding didn't change it's unnecessary to send the encoding tab so we send None
                     return {
@@ -237,7 +237,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.encodingTableWidget.setEnabled(True)
         self.encodingLabel.setEnabled(True)
 
-    
+
     # --------------------------------------------------------------------------
 
     def select_raster(self):
@@ -288,7 +288,7 @@ class RasterDialog(QtWidgets.QDialog, FORM_CLASS):
         self.encodingTableWidget.setEnabled(True)
         self.encodingLabel.setEnabled(True)
 
-        
+
 
     # --------------------------------------------------------------------------
 

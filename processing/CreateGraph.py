@@ -45,7 +45,7 @@ class CreateGraph(GraphabAlgoProcessing):
     Processing algorithm use to create a new Graph. It inherit of GraphabAlgoProcessing
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
-    
+
     def __init__(self,plugin):
         super().__init__(plugin)
 
@@ -122,7 +122,7 @@ class CreateGraph(GraphabAlgoProcessing):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Create a command line depending of parameters set by the user and send it to its parent 
+        Create a command line depending of parameters set by the user and send it to its parent
         to execute it
         """
 
@@ -132,24 +132,24 @@ class CreateGraph(GraphabAlgoProcessing):
         linksetName = self.parameterAsString(parameters, self.NAMELINKSET, context)
         distanceMax = self.parameterAsDouble(parameters, self.DIST, context)
         distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
-        
+
         self.projectPath = os.path.normcase(r''+project)
-        
+
         commandToExec = ['--project', self.projectPath, '--uselinkset', linksetName, '--graph']
 
         if self.graphName != '':
             commandToExec.append('name=' + self.graphName)
-        
+
         if distanceMax > 0:
             strDist = str(distanceMax)
             if distUnit == 0:
                 strDist = '{' + strDist + '}'
             commandToExec.append('threshold=' + strDist)
-        
+
         commandToExec.append('--topo')
-        
+
         super().processAlgorithm(commandToExec, context, feedback)
-        
+
         return {}
 
     def postProcessAlgorithm(self, context, feedback):

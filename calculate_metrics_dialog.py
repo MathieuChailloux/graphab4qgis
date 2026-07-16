@@ -48,7 +48,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.metricsNames = metricsNames
         self.typeMetrics = typeMetrics
-        
+
         self.plugin = plugin
         self.projectComboBox.currentIndexChanged.connect(self.select_project)
         self.metricComboBox.addItems(self.metricsNames)
@@ -58,9 +58,9 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # EXTREMELY IMPORTANT VARIABLE IF windowProcess NOT STOCK HE CAN'T USE POSTPROCESSALGORITHM()
         self.windowProcess = None
-        
+
     #--------------------------------------------------------------------------
-    
+
     def showDialog(self):
         """Initialize basic window and waiting for any action of the user"""
         if not self.plugin.java:
@@ -82,11 +82,11 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
             # get all parameters set
             self.calcMetric()
 
-    
+
     #--------------------------------------------------------------------------
-    
+
     def select_project(self, index):
-        """Open a window to select a project if there is no project selected yet and 
+        """Open a window to select a project if there is no project selected yet and
         initialize some items with project values"""
 
         project = self.projects[index]
@@ -96,7 +96,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
         self.graphComboBox.addItems([graph.name for graph in project.project.graphs])
 
     #--------------------------------------------------------------------------
-    
+
     def calcMetric(self):
         """Get all parameters set by the user and send them to the processing to calculate metrics"""
         indProject = self.projectComboBox.currentIndex()
@@ -104,17 +104,17 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
 
         # get name of the selected graph
         graphName = self.graphComboBox.currentText()
-        
+
         # get shortcut metrics name selected
         selectedMetricsNameIndex = self.metricComboBox.currentIndex()
-        
+
         #get value of d parameters
         dValue = self.doubleSpinBox.value()
         distUnit = self.unitComboBox.currentIndex()
 
         #get selected value for p parameter
         selectedpValueIndex = self.pComboBox.currentIndex()
-        
+
         # create readable parameters for processing
         params = {'INPUT' : pathProject,
                   'GRAPHNAME' : graphName,
@@ -122,7 +122,7 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
                   'DPARAMETER' : dValue,
                   'DISTUNIT' : distUnit,
                   'PPARAMETER' : selectedpValueIndex}
-        
+
         # call the process to create a graph with all the parameters
         if self.typeMetrics == 0:
             self.windowProcess = processing.createAlgorithmDialog("graphab:global_metric", params)
@@ -130,14 +130,14 @@ class CalculateMetricDialog(QtWidgets.QDialog, FORM_CLASS):
             self.windowProcess = processing.createAlgorithmDialog("graphab:local_metric", params)
         self.windowProcess.show()
         self.windowProcess.runAlgorithm()
-    
+
     #--------------------------------------------------------------------------
-    
+
     def updateDPParameters(self):
         """Hide or show items depending a selected parameter in a combo box"""
         # get shortcut metrics name selected
         metricsName = self.metricsNames[self.metricComboBox.currentIndex()]
-        
+
         if metricsName == 'IIC':
             # hide useless parameters if IIC metric is selected
             self.label_4.hide()

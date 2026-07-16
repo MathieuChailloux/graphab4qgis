@@ -104,18 +104,18 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
             fileInfo = QFileInfo(vector["file"])
             filePath = fileInfo.filePath()
             baseName = fileInfo.baseName()
-            
+
 
             self.fileQgsFileWidget.setFilePath(filePath)
 
-            
+
             # Load the vector layer file and stock it in a global variable
             if 'dbname' in vector['file']:
                 self.select_layer(to_update=vector)
-            else:    
+            else:
                 vectorLayer = QgsVectorLayer(filePath, baseName)
                 self.vectorLayer = vectorLayer
-            
+
             self.fileInfo = fileInfo
             self.fileName = baseName
             self.fileVector = filePath
@@ -305,7 +305,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
                     if to_update['layer'].name() == layer.name():
                         self.mapLayerComboBox.setCurrentIndex(index)
                 index += 1
-        
+
         layer = self.mapLayerComboBox.currentLayer()
         self.vectorLayer = layer
 
@@ -339,7 +339,7 @@ class VectorDialog(QtWidgets.QDialog, FORM_CLASS):
         filePath = fileInfo.filePath()
         baseName = fileInfo.baseName()
 
-        
+
         # Load the file as a vector layer and stock it in a global variable
         vectorLayer = QgsVectorLayer(filePath, baseName)
         if not vectorLayer.isValid():

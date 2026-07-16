@@ -13,9 +13,9 @@ class TestCreateGraph(GraphabTestCase):
 
     @unittest.skip('Test not implemented yet')
     def test_processing_algo(self):
-        
+
         # TODO: test with relevant config parameters
-        config = { 
+        config = {
             'INPUT': None, # xml file that represent the graphab project
             'NAMEGRAPH': '',
             'NAMELINKSET': None,
@@ -39,7 +39,7 @@ class TestCreateGraph(GraphabTestCase):
         self.assertIsNotNone(output)
         self.assertIsNotNone(post_output)
 
-    
+
 if __name__ == '__main__':
     suite: unittest.TestSuite = unittest.makeSuite(TestCreateGraph)
     runner = unittest.TextTestRunner(verbosity=2)

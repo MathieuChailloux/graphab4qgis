@@ -48,7 +48,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
     Processing algorithm use to calculate metrics. It inherit of GraphabAlgoProcessing
     that execute the command send by this class and it inherit of QgsProcessingAlgorithm
     """
-    
+
     def __init__(self, plugin):
         super().__init__(plugin)
 
@@ -79,7 +79,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
         # Input for the name of the selected Graph
         self.addParameter(
             QgsProcessingParameterString(
@@ -88,7 +88,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
         # Input for the shortcut name of metrics
         self.addParameter(
             QgsProcessingParameterEnum(
@@ -123,7 +123,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
                 optional=False
             )
         )
-        
+
         # Input for the p parameter
         self.addParameter(
             QgsProcessingParameterEnum(self.PPARAMETER,
@@ -133,7 +133,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
                 defaultValue=0
             )
         )
-        
+
         # Metric result
         self.addOutput(
             QgsProcessingOutputNumber(
@@ -145,7 +145,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
 
     def processAlgorithm(self, parameters, context, feedback):
         """
-        Create a command line depending of parameters set by the user and send it to its parent 
+        Create a command line depending of parameters set by the user and send it to its parent
         to execute it
         """
 
@@ -156,11 +156,11 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
         dValue = self.parameterAsDouble(parameters, self.DPARAMETER, context)
         distUnit = self.parameterAsInt(parameters, self.DISTUNIT, context)
         pValue = self.plugin.PROBA_DIST[self.parameterAsInt(parameters, self.PPARAMETER, context)]
-        
+
         project = os.path.normcase(r''+project)
-            
+
         commandToExec = ['--project', project, '--usegraph', graphName, '--gmetric', metricsName]
-        
+
         if metricsName != 'IIC':
             strDist = str(dValue)
             if distUnit == 0:
@@ -168,7 +168,7 @@ class CalculateGlobalMetric(GraphabAlgoProcessing):
             commandToExec += ['d=' + strDist, 'p=' + pValue]
 
         super().processAlgorithm(commandToExec, context, feedback)
-        
+
         if self.executionError:
             return {}
         else:

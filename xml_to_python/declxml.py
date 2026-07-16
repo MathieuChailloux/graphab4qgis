@@ -328,6 +328,7 @@ def parse_from_string(
     if _PY2 and isinstance(xml_string, Text):
         parseable_xml_string = xml_string.encode('utf-8')
 
+    from defusedxml import ElementTree as ET
     root = ET.fromstring(parseable_xml_string)
     _xml_namespace_strip(root)
 
@@ -388,6 +389,7 @@ def serialize_to_string(
 
     # Since element tree does not support pretty printing XML, we use minidom to do the pretty
     # printing
+    from defusedxml import minidom
     if indent:
         serialized_value = minidom.parseString(serialized_value).toprettyxml(
             indent=indent, encoding='utf-8'

@@ -113,7 +113,7 @@ class GraphabProject:
 
 
     #--------------------------------------------------------------------------
-    
+
     def getProjectGroup(self):
         # print("getProjectGroup %s"%(self.projectGroupName))
         pName = os.path.normcase(self.projectGroupName)
@@ -138,12 +138,12 @@ class GraphabProject:
             if c.name() == 'Graphs':
                 return c
         raise QgsProcessingException("Could not find 'Graphs' subgroup in project '{}'".format(self.projectGroupName))
-    
+
     #--------------------------------------------------------------------------
 
     def setSource(self, raster):
         """Load the source.tif file of a loaded Project and change its symbology."""
-        
+
         # Get the path and the name of the file to be sure the file can be load
         fileInfo = QFileInfo(raster)
         path = fileInfo.filePath()
@@ -191,7 +191,7 @@ class GraphabProject:
 
     def setVoronoi(self, voronoi, group):
         """Laod the Graph voronoi file and change its symbology."""
-        
+
         # Get the path and the name of the file to be sure the file can be load
         path = QFileInfo(voronoi).filePath()
 
@@ -199,7 +199,7 @@ class GraphabProject:
         layer = QgsVectorLayer(path, "Components")
         QgsProject.instance().addMapLayer(layer, False)
         group.addLayer(layer)
-            
+
         # Create a new symbology
         symbol = QgsFillSymbol.createSimple({'line_style': 'solid', 'style': 'no'})
 
@@ -213,9 +213,9 @@ class GraphabProject:
         # Don't set visible the layer such as the loading of a Graphab project
         QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(False)
 
-    
+
     #--------------------------------------------------------------------------
-    
+
     def setGraph(self, group, graph):
         """Load every file that compose a Graph and change symboly of them."""
 
@@ -224,7 +224,7 @@ class GraphabProject:
         if not os.path.isfile(path_to_patchesshp):
             self.createTopoPatches()
         pathPatches = QFileInfo(path_to_patchesshp).filePath()
-        
+
         # Load the file and add it to a specific group to have the same structure of a Graphab project
         layer = QgsVectorLayer(pathPatches, "Nodes")
         QgsProject.instance().addMapLayer(layer, False)
@@ -233,7 +233,7 @@ class GraphabProject:
         # If the file is loaded
         if not layer.isValid():
             return None
-            
+
         topoLinkset = os.path.join(self.projectDir, graph.name + '-topo_links.shp')
         if not os.path.isfile(topoLinkset):
             self.createTopoLinkset(graph)
@@ -261,10 +261,10 @@ class GraphabProject:
         group.setExpanded(False)
 
         return layer
-            
+
 
     #--------------------------------------------------------------------------
-    
+
     def setPatches(self, vector):
         """Load patches.shp file and change its symbology."""
 
@@ -281,7 +281,7 @@ class GraphabProject:
         # If the file is loaded
         if not layer.isValid():
             return None
-            
+
         # Change the symbology in a green
         self.plugin.GraphabStyle.colorizeFill(layer, '#65A252')
 
@@ -289,7 +289,7 @@ class GraphabProject:
 
 
     #--------------------------------------------------------------------------
-    
+
     def setLinkset(self, name, linkset, group, graphName = None, visible = False, threshold = 0):
         """Load Linkset and change symbology depending on their type."""
 
@@ -306,7 +306,7 @@ class GraphabProject:
         layer = QgsVectorLayer(path, name, "ogr")
         QgsProject.instance().addMapLayer(layer, False)
         group.addLayer(layer)
-                
+
         # Set up of the color which depends of the type of the linkset
         if(linkset.type) == 1:
             self.plugin.GraphabStyle.colorizeLine(layer, '#B8C45D')
@@ -323,14 +323,14 @@ class GraphabProject:
         # Don't set visible the layer such as the loading of a Graphab project
         QgsProject.instance().layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(visible)
 
-            
+
     #--------------------------------------------------------------------------
-    
+
     def addConcatenateField(self, layer, fieldName, firstField, secondField, separator):
         """Create a virtual field on a layer to allow to join csv with concatenate ID"""
         # add apostrophes at the beginning and the end of the separator to be sure it was count as string
         separator = "'" + separator + "'"
-        
+
         # create virtual field to concatenate 2 fields
         field = QgsField( fieldName, QVariant.String )
         layer.addExpressionField( 'concat("' + firstField + '", ' + separator + ', "' + secondField + '")', field )
@@ -415,9 +415,9 @@ class GraphabProject:
 
         self.loadCSV('patches.csv')
 
-    
+
     #--------------------------------------------------------------------------
-    
+
     def addGraphProject(self, graphName):
         """This function load a Graph that had been created when the project is already loaded"""
 
@@ -435,9 +435,9 @@ class GraphabProject:
                 self.reloadPatchCSV()
                 self.reloadLinksetCSV(graph.costLink.name)
 
-    
+
     #--------------------------------------------------------------------------
-    
+
     def addLinksetProject(self, linksetName):
         """This function load a Linkset that had been created when the project is already loaded"""
 
@@ -453,15 +453,15 @@ class GraphabProject:
                 self.setLinkset(linksetName, linkset, linksetsGroup, visible=True)
 
         self.reloadLinksetCSV(linksetName)
-    
+
     #--------------------------------------------------------------------------
-    
+
     def upgradeLoadedProject(self):
         """This function replace old project by new project after a project modif"""
 
         # reload project
         self.project = convertXmlToPy(self.projectFile)
-        
+
         return self.project
 
     def createTopoPatches(self):

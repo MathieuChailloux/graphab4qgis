@@ -95,10 +95,10 @@ class GraphabPlugin:
             self.translator.load(locale_path)
             QCoreApplication.installTranslator(self.translator)
 
-        
+
         # all available styles for Graph circles
         self.stylesTabUnabled = ["Red","Blue"]
-        
+
         # csv prefix that is important to know because it's in imported fieldnames
         self.prefix = '_'
 

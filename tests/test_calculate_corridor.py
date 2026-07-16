@@ -16,7 +16,7 @@ class TestCalculateCorridor(GraphabTestCase):
 
         # TODO: test with relevant config parameters
         config = {
-            'INPUT': None, # replace with XML file representing a Graphab project 
+            'INPUT': None, # replace with XML file representing a Graphab project
             'NAMELINKSET': None,
             'DIST': 0.0,
             'DISTUNIT': 0
