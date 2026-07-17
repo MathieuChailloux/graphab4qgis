@@ -23,10 +23,7 @@
  ***************************************************************************/
 """
 
-import os # This is needed in the pyqgis console also
-import subprocess
-
-import processing
+import os, subprocess, processing, shutil
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication
 from qgis.PyQt.QtGui import QIcon
@@ -118,13 +115,21 @@ class GraphabPlugin:
 
         self.graphabProvider = GraphabProvider(self)
         QgsApplication.processingRegistry().addProvider(self.graphabProvider)
-
+        
         javaExec = self.graphabProvider.getJavaCommand()
-        try:
-            ret = subprocess.run([javaExec, '-version'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            self.java = ret.returncode == 0
-        except:
+        if not (os.path.isfile(javaExec) or shutil.which(javaExec)):
             self.java = False
+        else:
+            try:
+                ret = subprocess.run(
+                    [javaExec, '-version'],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    shell=False,
+                )  # nosec B603 - javaExec vérifié comme exécutable existant, shell=False
+                self.java = ret.returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                self.java = False
 
         if not self.java:
             QgsMessageLog.logMessage("Java not found for Graphab plugin.\n" + javaExec + "\n", 'Extensions', Qgis.Warning)

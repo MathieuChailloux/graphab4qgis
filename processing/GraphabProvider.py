@@ -12,6 +12,7 @@
 """
 import os
 import sys
+import shutil
 
 from qgis.PyQt.QtCore import QFile, QUrl, QEventLoop
 from qgis.PyQt.QtGui import QIcon
@@ -170,7 +171,7 @@ class GraphabProvider(QgsProcessingProvider):
         downloader.startDownload()
         loop.exec()
 
-    def getJavaCommand(self, useConfig = True):
+    def getJavaCommand(self, useConfig=True):
 
         if useConfig and os.path.isfile(self.getJavaPath()):
             return self.getJavaPath()
@@ -181,21 +182,28 @@ class GraphabProvider(QgsProcessingProvider):
 
         java_exec = None
         java_path = os.getenv("JAVA_HOME")
-        if java_path != None:
-            java_exec = os.path.join(java_path, 'bin', java)
+        if java_path is not None:
+            candidate = os.path.join(java_path, 'bin', java)
+            if os.path.isfile(candidate):
+                java_exec = candidate
         else:
             if sys.platform == 'win32':
                 java_exec = self.getJavaWin(java)
                 if java_exec is None:
                     for java_dir in ["Java", "AdoptOpenJDK"]:
-                        java_path = "C:\\Program Files\\" + java_dir
+                        java_path = os.path.join("C:\\Program Files", java_dir)
                         if os.path.isdir(java_path):
                             for jdir in os.listdir(java_path):
                                 jexec = os.path.join(java_path, jdir, "bin", java)
                                 if os.path.isfile(jexec):
                                     java_exec = jexec
+
         if java_exec is None:
-            return java
+            # Résolution explicite via PATH, plutôt que de laisser subprocess le faire implicitement
+            java_exec = shutil.which(java)
+
+        if java_exec is None:
+            return java  # dernier recours, comportement inchangé
         else:
             if useConfig:
                 self.setJavaPath(java_exec)
@@ -234,11 +242,9 @@ class GraphabProvider(QgsProcessingProvider):
         try:
             rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
                                        'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment')
-            try:
-                v = str(win32api.RegQueryValueEx(rkey, varname)[0])
-                v = win32api.ExpandEnvironmentStrings(v)
-            except:
-                pass
+
+            v = str(win32api.RegQueryValueEx(rkey, varname)[0])
+            v = win32api.ExpandEnvironmentStrings(v)
         finally:
             win32api.RegCloseKey(rkey)
         return v
@@ -252,19 +258,14 @@ class GraphabProvider(QgsProcessingProvider):
         except:
             return javahomes
 
-        try:
-            rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SOFTWARE\\JavaSoft\\Java Runtime Environment')
-            versions = win32api.RegEnumKeyEx(rkey)
-            for version in versions:
-                try:
-                    vkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
-                                               'SOFTWARE\\JavaSoft\\Java Runtime Environment\\' + version[0])
-                    javahomes.append(str(win32api.RegQueryValueEx(vkey, 'JavaHome')[0]))
-                    win32api.RegCloseKey(vkey)
-                except:
-                    pass
-            win32api.RegCloseKey(rkey)
-        except:
-            pass
+        rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SOFTWARE\\JavaSoft\\Java Runtime Environment')
+        versions = win32api.RegEnumKeyEx(rkey)
+        for version in versions:
+            vkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
+                                        'SOFTWARE\\JavaSoft\\Java Runtime Environment\\' + version[0])
+            javahomes.append(str(win32api.RegQueryValueEx(vkey, 'JavaHome')[0]))
+            win32api.RegCloseKey(vkey)
+
+        win32api.RegCloseKey(rkey)
 
         return javahomes

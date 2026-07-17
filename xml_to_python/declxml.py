@@ -92,9 +92,8 @@ from typing import (  # noqa pylint: disable=unused-import
     Union,
 )
 import warnings
-from xml.dom import minidom  # type: ignore
-import xml.etree.ElementTree as ET
 
+from defusedxml import ElementTree as ET
 
 _PY2 = sys.version_info[0] == 2
 
@@ -1483,7 +1482,8 @@ def _element_get_or_add_from_parent(
 
         previous_element = existing_element
 
-    assert existing_element is not None
+    if existing_element is not None:
+        raise AssertionError
     return existing_element
 
 

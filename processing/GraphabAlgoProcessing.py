@@ -98,8 +98,9 @@ class GraphabAlgoProcessing(QgsProcessingAlgorithm):
                     fused_command,
                     stdout=subprocess.PIPE,
                     stdin=subprocess.DEVNULL,
-                    stderr=subprocess.STDOUT
-                ) as proc:
+                    stderr=subprocess.STDOUT,
+                    shell=False
+                ) as proc: # nosec B603
             reader = io.TextIOWrapper(proc.stdout, errors='ignore', encoding='utf8')
             p = 0
             line = reader.readline()

@@ -23,8 +23,7 @@
  ***************************************************************************/
 """
 
-import os # This is is needed in the pyqgis console also
-import subprocess
+import os, subprocess, re
 
 from qgis import processing
 from qgis.core import (
@@ -471,12 +470,15 @@ class GraphabProject:
 
     def createTopoLinkset(self, graph):
         cmd = self.plugin.graphabProvider.getGraphabCommand() + ['--project', self.projectFile, '--usegraph', graph.name, '--topo']
-        return subprocess.call(cmd) == 0
+        return subprocess.call(cmd,shell=False) == 0 # nosec B603
 
     def removeLinkset(self, linksetName):
         self.plugin.updateLoadedProject()
-        cmd = self.plugin.graphabProvider.getGraphabCommand() + ['--project', self.projectFile, '--removelinkset', linksetName]
-        ret = subprocess.call(cmd)
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", linksetName):
+            raise ValueError("Invalid graph name")
+        cmd = self.plugin.graphabProvider.getGraphabCommand() + [
+            '--project', self.projectFile, '--removelinkset', linksetName]
+        ret = subprocess.run(cmd,shell=False) # nosec B603
         if ret == 0:
             self.upgradeLoadedProject()
             linksetGroup = self.getLinksetGroup()
@@ -491,8 +493,9 @@ class GraphabProject:
 
     def removeGraph(self, graphName):
         self.plugin.updateLoadedProject()
-        cmd = self.plugin.graphabProvider.getGraphabCommand() + ['--project', self.projectFile, '--removegraph', graphName]
-        ret = subprocess.call(cmd)
+        cmd = self.plugin.graphabProvider.getGraphabCommand() + [
+            '--project', self.projectFile, '--removegraph', graphName]
+        ret = subprocess.call(cmd,shell=False) # nosec B603
         if ret == 0:
             self.upgradeLoadedProject()
             graphGroup = self.getGraphGroup()
