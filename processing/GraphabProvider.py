@@ -232,40 +232,63 @@ class GraphabProvider(QgsProcessingProvider):
     # the win32 libraries appear not to be part of the standard python install, but they are included in the
     # python version that comes with QGIS
     def getenv_system(self, varname):
-        v = ''
-        try:
-            import win32api
-            import win32con
-        except:
-            return v
+        import os
+        import winreg
 
-        try:
-            rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
-                                       'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment')
+        emplacements = [
+            (winreg.HKEY_CURRENT_USER, r'Environment'),
+            (winreg.HKEY_LOCAL_MACHINE,
+            r'SYSTEM\CurrentControlSet\Control\Session Manager\Environment'),
+        ]
 
-            v = str(win32api.RegQueryValueEx(rkey, varname)[0])
-            v = win32api.ExpandEnvironmentStrings(v)
-        finally:
-            win32api.RegCloseKey(rkey)
-        return v
+        for racine, chemin in emplacements:
+            try:
+                with winreg.OpenKey(racine, chemin, 0, winreg.KEY_READ) as rkey:
+                    valeur, type_val = winreg.QueryValueEx(rkey, varname)
+            except OSError:
+                continue  # clé ou variable absente : on essaie l'emplacement suivant
+
+            valeur = str(valeur)
+            if type_val == winreg.REG_EXPAND_SZ:
+                valeur = os.path.expandvars(valeur)
+            return valeur
+
+        return ''
 
     def getJavaHomesWin(self):
+        import winreg
 
         javahomes = []
-        try:
-            import win32api
-            import win32con
-        except:
-            return javahomes
+        chemins = [
+            r'SOFTWARE\JavaSoft\Java Runtime Environment',  # Java <= 8
+            r'SOFTWARE\JavaSoft\Java Development Kit',
+            r'SOFTWARE\JavaSoft\JRE',                        # Java >= 9
+            r'SOFTWARE\JavaSoft\JDK',
+        ]
 
-        rkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE, 'SOFTWARE\\JavaSoft\\Java Runtime Environment')
-        versions = win32api.RegEnumKeyEx(rkey)
-        for version in versions:
-            vkey = win32api.RegOpenKey(win32con.HKEY_LOCAL_MACHINE,
-                                        'SOFTWARE\\JavaSoft\\Java Runtime Environment\\' + version[0])
-            javahomes.append(str(win32api.RegQueryValueEx(vkey, 'JavaHome')[0]))
-            win32api.RegCloseKey(vkey)
+        for vue in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+            for chemin in chemins:
+                try:
+                    rkey = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, chemin, 0,
+                                        winreg.KEY_READ | vue)
+                except OSError:
+                    continue  # clé absente : on passe à la suivante
 
-        win32api.RegCloseKey(rkey)
+                with rkey:
+                    i = 0
+                    while True:
+                        try:
+                            version = winreg.EnumKey(rkey, i)
+                        except OSError:
+                            break  # plus de sous-clés
+                        i += 1
+                        try:
+                            with winreg.OpenKey(rkey, version, 0,
+                                                winreg.KEY_READ | vue) as vkey:
+                                home = str(winreg.QueryValueEx(vkey, 'JavaHome')[0])
+                        except OSError:
+                            continue  # pas de valeur JavaHome pour cette version
+                        if home not in javahomes:
+                            javahomes.append(home)
 
         return javahomes
