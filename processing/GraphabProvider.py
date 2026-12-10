@@ -64,12 +64,17 @@ class GraphabProvider(QgsProcessingProvider):
         """Setting should be removed here, so they do not appear anymore
         when the plugin is unloaded.
         """
-        ProcessingConfig.removeSetting('ACTIVATE_GRAPHAB')
-        ProcessingConfig.removeSetting('GRAPHAB_VERSION')
-        ProcessingConfig.removeSetting('MEMORY_GRAPHAB')
-        ProcessingConfig.removeSetting('PROC_GRAPHAB')
-        ProcessingConfig.removeSetting('JAVA_GRAPHAB')
-
+        if ProcessingConfig.getSetting('ACTIVATE_GRAPHAB'):
+            ProcessingConfig.removeSetting('ACTIVATE_GRAPHAB')
+        if ProcessingConfig.getSetting('GRAPHAB_VERSION'):
+            ProcessingConfig.removeSetting('GRAPHAB_VERSION')
+        if ProcessingConfig.getSetting('MEMORY_GRAPHAB'):
+            ProcessingConfig.removeSetting('MEMORY_GRAPHAB')
+        if ProcessingConfig.getSetting('PROC_GRAPHAB'):
+            ProcessingConfig.removeSetting('PROC_GRAPHAB')
+        if ProcessingConfig.getSetting('JAVA_GRAPHAB'):
+            ProcessingConfig.removeSetting('JAVA_GRAPHAB')
+ 
     def isActive(self):
         """Return True if the provider is activated and ready to run algorithms"""
         return ProcessingConfig.getSetting('ACTIVATE_GRAPHAB')
